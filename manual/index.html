@@ -52,6 +52,7 @@
 <li><a href="#running-the-dome-with-no-power">Running the dome with no power</a></li>
 </ul>
 </li>
+<li><a href="#controller-boards-28-dec">Controller boards (28 Dec)</a></li>
 </ul>
 </div>
 </aside><article><h1>IUB CORE dome — build manual</h1><p>Dec 26, 2026 · Md. Shahadat Hossain Shahal</p>
@@ -1391,29 +1392,19 @@
 <td>Finder 40.61</td>
 </tr>
 <tr>
-<td>U1</td>
+<td>G4</td>
 <td>Buck converter 24 → 5 V, 3 A</td>
-<td>any LM2596 or MP1584 module</td>
+<td>any LM2596 or MP1584 module, DIN-mounted</td>
 </tr>
 <tr>
-<td>U6</td>
-<td>8-channel opto-isolator board, 24 V inputs</td>
-<td>PC817 8-channel module</td>
-</tr>
-<tr>
-<td>U7</td>
-<td>Relay and lamp driver</td>
-<td>ULN2003A</td>
-</tr>
-<tr>
-<td>U2</td>
+<td>—</td>
 <td>Dome motor driver</td>
-<td>BTS7960 43 A H-bridge</td>
+<td>BTS7960 43 A H-bridge module (IBT-2)</td>
 </tr>
 <tr>
 <td>A1</td>
-<td>Wall controller</td>
-<td>ESP32-DevKitC on a screw-terminal carrier</td>
+<td>Wall controller board WB-1</td>
+<td>single-sided SMD board in this repo: ESP32-WROOM-32E, 8 opto inputs, ULN2003 (see Controller boards below)</td>
 </tr>
 <tr>
 <td>B1</td>
@@ -1467,4 +1458,12 @@
 <h3 id="running-the-dome-with-no-power">Running the dome with no power</h3>
 <p><strong>Shutter.</strong> Turn the isolator off. Fit an 8 mm hex bit in a cordless drill and put it on the hex tail shaft at the back of the shutter motor. About 1 200 turns of the motor shaft move the shutter the full way: 3 minutes at 400 rpm. The worm gearbox is self-locking, so the panels stay wherever you stop. Do not use an impact driver.</p>
 <p><strong>Dome rotation.</strong> Pull the red release lever on the dome drive down and drop it into its latch. This swings the gearmotor away from the ring so the sprocket leaves the ring chain. Push the dome round by the skirt; it takes about 120 N (12 kg force) to keep it moving. To re-engage, lift the lever out of the latch: the spring pushes the sprocket back into the chain. Turn the dome a few degrees by hand to feel it seat.</p>
-<p>After a manual move, press PARK in LOCAL (or let the PC home the dome). The dome finds its position again when it passes the home sensor.</p></article></div></main><footer class="site">IUB CORE — a 2.3 m rotating dome observatory for CASSA, Independent University, Bangladesh. Design by Md. Shahadat Hossain Shahal. Loads and sizes here are engineering estimates; have a qualified structural engineer check the design before it is built.</footer></body></html>
+<p>After a manual move, press PARK in LOCAL (or let the PC home the dome). The dome finds its position again when it passes the home sensor.</p>
+<h2 id="controller-boards-28-dec">Controller boards (28 Dec)</h2>
+<p>Both controllers are single-sided boards with surface-mount parts, so they can be etched in Bangladesh by toner transfer or milled. The only holes are two M3 mounting holes.</p>
+<ul>
+<li><strong>WB-1, wall controller (A1), 92 × 58 mm.</strong> ESP32-WROOM-32E, AMS1117-3.3, eight PC817 inputs for the key switch, buttons, E-stop and K1, ULN2003 for the charge relay and fault lamp, and connectors for the dome motor driver, encoder, home sensor and rain sensor. Schematic E-03.</li>
+<li><strong>DB-1, dome controller (A2), 72 × 56 mm.</strong> ESP32-WROOM-32E, the shutter driver signals, the hardware limit-switch loop, two hall switches, an I2C header with its own 3.3 V regulator for the AS5600 encoder and INA226 battery monitor, and the maintenance switches. Schematic E-05.</li>
+</ul>
+<p>Every signal runs on the one copper layer. Where the ground pour is cut apart, a short insulated wire link joins it: 4 on WB-1, 2 on DB-1, each about 4 mm, soldered between two round pads (blue in the assembly drawings). The <a href="/wiring/IUB-CORE-controller-boards.zip">board package</a> has the 1:1 mirrored toner-transfer prints, Gerbers, assembly drawings, parts lists and the KiCad files. Build order and checks are in its README.</p>
+<p>The motor drivers stay as separate BTS7960 modules on the DIN rail, because their current is too high for thin tracks. The board only sends them signals.</p></article></div></main><footer class="site">IUB CORE — a 2.3 m rotating dome observatory for CASSA, Independent University, Bangladesh. Design by Md. Shahadat Hossain Shahal. Loads and sizes here are engineering estimates; have a qualified structural engineer check the design before it is built.</footer></body></html>
