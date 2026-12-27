@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>7 × 7 ft roll-off-roof observatory — concept model</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1521;--panel:#142333;--line:#31495e;--text:#e8f1f5;--muted:#a9bdc9;--teal:#52dfc8;--amber:#f7bd69}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:18px 22px 12px;border-bottom:1px solid var(--line)}h1{font-size:20px;margin:0 0 3px;font-weight:650}header p{margin:0;color:var(--muted)}
+header nav{display:flex;gap:15px;align-items:center;flex-wrap:wrap;margin-bottom:8px}header nav a{color:#85dccc;text-decoration:none}header nav span{color:var(--teal);font-weight:700}
+.version-switch{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}.version-switch span{color:var(--muted);margin-right:3px}.version-switch .btn[aria-pressed="true"]{background:#116d68;border-color:#2bb6a8}
+main{display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:calc(100vh - 82px)}
+.stage{position:relative;min-height:560px;background:radial-gradient(circle at 42% 40%,#1d3447 0,#0b1521 70%)}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+.drive-window{padding:22px 20px 28px;border-top:1px solid var(--line);background:var(--bg)}.drive-window h2{font-size:18px;letter-spacing:0;text-transform:none;color:var(--text);margin:0 0 4px}.drive-window p{margin:0 0 14px}#drive-frame{display:block;width:100%;height:840px;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
+.hint{position:absolute;left:16px;bottom:16px;color:var(--muted);background:#0b1521c9;padding:7px 10px;border-radius:7px;pointer-events:none}.render-error{position:absolute;inset:20px auto auto 20px;background:#602f32;color:#fff;padding:12px;border-radius:7px}
+aside{padding:18px;border-left:1px solid var(--line);background:var(--panel);overflow:auto}h2{font-size:14px;text-transform:uppercase;letter-spacing:.09em;color:var(--teal);margin:0 0 12px}h3{font-size:14px;margin:20px 0 6px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.btn{appearance:none;border:1px solid #526b7d;border-radius:7px;background:#20384c;color:var(--text);font:inherit;padding:8px 11px;cursor:pointer}.btn:hover{background:#2b4a5f}.primary{background:#116d68;border-color:#2bb6a8}.primary:hover{background:#15847e}button:focus-visible,input:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--teal)}.readout{display:flex;justify-content:space-between;margin:15px 0 4px;color:var(--muted)}.readout strong{color:var(--text)}
+.stat{display:grid;grid-template-columns:1fr auto;gap:5px 10px;border-top:1px solid var(--line);padding-top:13px;margin-top:16px}.stat span:nth-child(odd){color:var(--muted)}
+.visibility{border-collapse:collapse;width:100%;font-size:12px;margin:8px 0 14px}.visibility th,.visibility td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.visibility th{color:var(--text)}.visibility td{color:var(--muted)}
+.legend{display:grid;grid-template-columns:13px 1fr;gap:8px 9px;align-items:start;margin:15px 0;color:var(--muted)}.swatch{height:11px;width:11px;border-radius:2px;margin-top:3px}
+p,li{color:var(--muted)}ul{padding-left:18px;margin:6px 0 0}li{margin:5px 0}.flag{color:var(--amber);font-weight:650}.small{font-size:12px}.note{border-left:3px solid var(--amber);padding-left:10px;margin:14px 0}.divider{border-top:1px solid var(--line);margin:20px 0}
+@media(max-width:850px){main{grid-template-columns:1fr}.stage{height:60vh;min-height:430px}aside{border-left:0;border-top:1px solid var(--line)}#drive-frame{height:1050px}}
+</style>
+</head>
+<body>
+<header><nav><span>7 × 7 ft roll-off roof</span><a href="dome-observatory.html">2.3 m dome · rack and pinion →</a><a href="dome-observatory-chain.html">2.3 m dome · chain →</a></nav><h1>Roll-off-roof observatory</h1><p>Interactive concept models · 7 × 7 ft floor · 5.5 ft walls · roof opens away from the door</p><div class="version-switch" role="group" aria-label="Roof drive version"><span>Drive version</span><button id="version-chain" class="btn" type="button" aria-pressed="true">1 · Side chains</button><button id="version-rack" class="btn" type="button" aria-pressed="false">2 · Center rack and pinion</button></div></header>
+<main id="observatory-main">
+<div class="stage"><canvas id="view" aria-label="Interactive three-dimensional concept model of the observatory. Click the roof to open or close it; drag to rotate the view."></canvas><div id="render-error" class="render-error" hidden>3D rendering is unavailable in this browser.</div><div class="hint">Drag to orbit · click roof to open or close · scroll to zoom</div></div>
+<aside>
+<h2>Roof motion</h2>
+<div class="row"><button id="toggle" class="btn primary" type="button">Open roof</button><button id="under" class="btn" type="button">Underside view</button><button id="cutaway" class="btn" type="button" aria-pressed="false">Walls: on</button><button id="reset" class="btn" type="button">Reset view</button></div>
+<div class="readout"><label for="opening">Opening</label><strong id="opening-value">0%</strong></div><input id="opening" type="range" min="0" max="100" value="0">
+<div class="stat"><span>Floor footprint</span><strong>7 × 7 ft</strong><span>Wall height</span><strong>5.5 ft</strong><span>Door (provisional)</span><strong>2.5 × 5 ft</strong><span>Roof plan</span><strong>8 × 8 ft</strong><span>Overhang</span><strong>6 in each side</strong><span>Clearance travel</span><strong>7.75 ft</strong><span>Main wheels</span><strong>3 per rail · 6 total</strong><span>Wall guide wheels</span><strong>1 per side · 2 total</strong></div>
+<h3>What each view shows</h3><table class="visibility"><thead><tr><th></th><th>From above</th><th>From below</th></tr></thead><tbody><tr><th>Walls on</th><td>Only parts visible through the roof opening.</td><td>Walls and floor block the interior.</td></tr><tr><th>Walls off</th><td>Exposed motor and drive, unless covered by the roof.</td><td>Underside and exposed drive; floor still blocks what is behind it.</td></tr></tbody></table>
+<div class="legend"><span class="swatch" style="background:#c7d5d7"></span><span>Moving roof</span><span class="swatch" style="background:#657f88"></span><span>Steel guide rails and six load wheels</span><span class="swatch" style="background:#698ab0"></span><span>One geared motor inside rear wall</span><span class="swatch" style="background:#edac63"></span><span>Wall-mounted support concept</span></div>
+<div class="divider"></div><div class="v1-copy"><h3>What pulls the roof?</h3><p>Each upper chain run has an attachment link bolted to the moving roof frame. The six main wheels carry the vertical weight; the chains provide horizontal motion. All parts obey the same 3D visibility rule: walls and roof block what is behind them. Turn walls off to inspect the complete drive.</p>
+<h3>One-motor concept</h3><p>A single geared motor is mounted inside the rear wall. A short reduction chain drives a cross shaft carried by two bearing blocks. Matching drive sprockets at the shaft ends pull the two roof chains together. Shaft diameter, sprocket sizes, gearing and mounts are unverified.</p></div>
+<div class="v2-copy" hidden><h3>What pulls the roof?</h3><p>A long toothed rack is fixed under the center of the moving roof. A fixed pinion just inside the rear wall meshes with those teeth and pushes the rack as it turns. The six wheels still carry the roof weight on the two side rails; the rack supplies motion.</p><h3>One centered motor</h3><p>One right-angle worm gearmotor sits <strong>inside the room</strong>, just in front of the rear wall at the centerline, driving the pinion directly on its output shaft. There is no chain and no hole through the wall. To keep the pinion in mesh over the full 7.75 ft travel from that inside position, the rack is 8.6 ft long and runs about 0.6 ft (180 mm) past the roof's front edge, under a cover. The worm gearbox is self-locking, so the roof holds wherever it stops. The rack length and pinion position are illustrative; full-stroke engagement, tooth loads, lateral guidance and anti-racking behavior must be checked before building.</p></div>
+
+<h3>Structural checks required</h3><p class="note"><span class="flag">Unverified:</span> Bracket sizes, wall anchors, wall reinforcement, rail sections, wheel loads, wind uplift, snow/rain load, motor torque, waterproofing, and safe stopping distances. The wall-mounted 8 ft rail projection is substantial; a structural engineer must size the bracket and wall system before construction.</p>
+<p class="small">The side fascia hangs below the roof edge. The door and rear ends have a flat overhang without a downturned strip, so that strip cannot sweep into the rear wall. Detail a real drainage slope, moving weather seals, drip edges, and wind hold-downs before building.</p>
+<p class="small">Geometry is illustrative, not fabrication or structural drawings. The shown diagonal braces indicate a possible load path, not an approved member layout.</p>
+</aside>
+</main>
+<section id="motor-drive" class="drive-window"><h2>Motor drive mechanism</h2><p id="drive-description">The motor, cross shaft, chains and moving roof attachment points are shown below without the room.</p><iframe id="drive-frame" title="Interactive 3D motor and roof drive mechanism" src="motor-drive-model.html?embedded=1"></iframe></section>
+<script>
+// All dimensions are feet. Change these values to revise the parametric concept.
+const SPEC={width:7,length:7,wallHeight:5.5,doorWidth:2.5,doorHeight:5,overhang:.5,roofThickness:.27,wheelRadius:.23,travel:7.75,railOut:8.0};
+const canvas=document.getElementById('view'),gl=canvas.getContext('webgl',{antialias:true,alpha:false});
+if(!gl)document.getElementById('render-error').hidden=false;
+const slider=document.getElementById('opening'),value=document.getElementById('opening-value'),toggle=document.getElementById('toggle');
+let az=-2.45,el=.58,zoom=1,opening=0,target=null,drag=null,roofHit=[],mesh=[],cutaway=false,version=1,animationToken=0;
+const C={floor:'#7e97a2',wall:'#a5b6b8',trim:'#344d60',roof:'#c7d5d7',edge:'#657e8b',wheel:'#263843',hub:'#d7e5e5',rail:'#657f88',chain:'#52666e',lug:'#788b94',bracket:'#edac63',motor:'#698ab0',door:'#526e7d',glass:'#7ca4ad',rack:'#d7b777'};
+function color(hex,k){let n=parseInt(hex.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;return `rgb(${Math.min(255,Math.round(r*k))},${Math.min(255,Math.round(g*k))},${Math.min(255,Math.round(b*k))})`}
+function addFace(pts,fill,group='fixed',alpha=1){mesh.push({pts,fill,group,alpha})}
+function box(cx,cy,cz,sx,sy,sz,fill,group='fixed'){
+ const x0=cx-sx/2,x1=cx+sx/2,y0=cy-sy/2,y1=cy+sy/2,z0=cz-sz/2,z1=cz+sz/2;
+ const p=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];
+ [[0,3,2,1],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]].forEach((f,i)=>addFace(f.map(j=>p[j]),color(fill,[.63,1.08,.82,.72,.91,.87][i]),group));
+}
+function beam(a,b,w,d,fill,group='fixed'){
+ const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],L=Math.hypot(dx,dy,dz),ux=dx/L,uy=dy/L,uz=dz/L;
+ let nx=-uy,ny=ux,nz=0;if(Math.hypot(nx,ny)<.01){nx=1;ny=0}let nl=Math.hypot(nx,ny);nx/=nl;ny/=nl;
+ let vx=uy*nz-uz*ny,vy=uz*nx-ux*nz,vz=ux*ny-uy*nx;
+ let c=[a,b],p=[];for(let q=0;q<2;q++)for(let i of [-1,1])for(let j of [-1,1])p.push([c[q][0]+i*nx*w/2+j*vx*d/2,c[q][1]+i*ny*w/2+j*vy*d/2,c[q][2]+i*nz*w/2+j*vz*d/2]);
+ [[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]].forEach((f,i)=>addFace(f.map(j=>p[j]),color(fill,[.72,.96,.86,.8,.74,1.08][i]),group));
+}
+function disc(cx,cy,cz,r,t,axis,fill,group='fixed',n=12){
+ let rings=[[],[]];for(let q=0;q<2;q++)for(let i=0;i<n;i++){let a=i*2*Math.PI/n,p=[cx,cy,cz],v=q? t/2:-t/2;if(axis==='x'){p[0]+=v;p[1]+=Math.cos(a)*r;p[2]+=Math.sin(a)*r}else if(axis==='y'){p[1]+=v;p[0]+=Math.cos(a)*r;p[2]+=Math.sin(a)*r}else{p[2]+=v;p[0]+=Math.cos(a)*r;p[1]+=Math.sin(a)*r}rings[q].push(p)}
+ addFace(rings[0],color(fill,.78),group);addFace([...rings[1]].reverse(),color(fill,1.1),group);for(let i=0;i<n;i++)addFace([rings[0][i],rings[0][(i+1)%n],rings[1][(i+1)%n],rings[1][i]],color(fill,.79+.25*Math.max(0,Math.sin(i*2*Math.PI/n))),group);
+}
+function build(){mesh=[];const s=SPEC,w=s.width/2,l=s.length/2,h=s.wallHeight,run=opening*s.travel,railX=w+.18,railZ=h+.1,roofZ=h+.785,roofW=s.width+2*s.overhang,roofL=s.length+2*s.overhang;
+ // Floor and walls. A centered door occupies an opening in the front (-Y) wall.
+ box(0,0,-.12,s.width,s.length,.24,C.floor,'floor');box(-w+.09,0,h/2,.18,s.length,h,C.wall,'wall');box(w-.09,0,h/2,.18,s.length,h,C.wall,'wall');
+ box(0,l-.09,h/2,s.width,.18,h,C.wall,'wall');
+ let jambWidth=(s.width-s.doorWidth)/2,jambX=s.doorWidth/2+jambWidth/2,headerHeight=h-s.doorHeight;
+ for(let side of [-1,1])box(side*jambX,-l+.09,h/2,jambWidth,.18,h,C.wall,'wall');
+ box(0,-l+.09,s.doorHeight+headerHeight/2,s.doorWidth,.18,headerHeight,C.wall,'wall');
+ box(0,-l-.02,s.doorHeight/2,s.doorWidth-.08,.08,s.doorHeight-.08,C.door,'wall');
+ disc(s.doorWidth/2-.27,-l-.085,2.7,.07,.055,'y',C.hub,'wall',12);
+ // Fixed rails and wall-only support. The orange triangulation is schematic.
+ for(let side of [-1,1]){let x=side*railX;
+  box(x,3.95,railZ,.20,15.8,.16,C.rail); // -3.95 to 11.85
+  // rear-wall anchored cantilever: two anchor plates and triangulated braces per rail
+  box(x,l+.08,4.3,.66,.15,2.2,C.bracket);
+  beam([x,l,3.15],[x,7.45,railZ],.16,.16,C.bracket);
+  beam([x,l,5.13],[x,7.45,railZ],.16,.16,C.bracket);
+  beam([x,7.45,railZ],[x,11.55,railZ],.19,.15,C.bracket);
+  beam([x,l,2.55],[x,11.35,railZ],.13,.13,C.bracket);
+  // One lateral guide wheel per side at the rear wall; these are not counted as main load wheels.
+  disc(x+side*.26,l+.20,railZ+.07,.12,.10,'x',C.wheel,'wheel');
+ }
+ // Moving roof slab, raised edges, six main wheels.
+ box(0,run,roofZ,roofW,roofL,s.roofThickness,C.roof,'roof');
+ // Only side fascia hangs down. An end fascia would sweep through the rear wall.
+ for(let side of [-1,1]){
+  box(side*(roofW/2-.075),run,roofZ-.36,.15,roofL,.85,C.edge,'roof');
+ }
+ for(let side of [-1,1]){
+  box(side*(roofW/2-.10),run,roofZ+.12,.20,roofL,.16,C.edge,'roof');
+  for(let y0 of [-2.8,0,2.8]){let y=y0+run;
+   disc(side*(railX+.04),y,railZ+.31,s.wheelRadius,.17,'x',C.wheel,'wheel');
+   disc(side*(railX+.135),y,railZ+.31,.075,.025,'x',C.hub,'wheel');
+   box(side*railX,y,roofZ-.23,.12,.16,.18,C.trim,'wheel');
+  }
+ }
+ if(version===2){
+  // Moving center rack under the roof, 8.6 ft long: it runs 0.6 ft past the roof's front edge so the
+  // pinion can sit INSIDE the rear wall (y = 3.15 ft) and still stay in mesh over the full 7.75 ft travel.
+  const rackZ=roofZ-.31,toothZ=roofZ-.47,pinionY=3.15,pinionZ=roofZ-.87,pinionR=.34,theta=run/pinionR,rackL=roofL+.6,rackC=-.3;
+  box(0,run+rackC,rackZ,.32,rackL,.13,C.rack,'rack');
+  for(let y=-rackL/2+.12;y<rackL/2-.10;y+=.25)box(0,y+run+rackC,toothZ,.38,.13,.16,C.rack,'rack');
+  for(let y of [-3.95,-3.2,0,3.2])box(0,y+run,roofZ-.18,.44,.22,.25,C.trim,'rack');
+  // Fixed right-angle worm gearmotor INSIDE the room, coaxial with the pinion; no chain, no wall penetration.
+  disc(0,pinionY,pinionZ,pinionR,.30,'x',C.motor,'drive',20);
+  for(let k=0;k<12;k++){let a=theta+k*2*Math.PI/12;
+   beam([0,pinionY+(pinionR-.025)*Math.cos(a),pinionZ+(pinionR-.025)*Math.sin(a)],[0,pinionY+(pinionR+.07)*Math.cos(a),pinionZ+(pinionR+.07)*Math.sin(a)],.10,.09,C.hub,'drive');
+  }
+  disc(.24,pinionY,pinionZ,.06,.32,'x',C.hub,'drive');
+  box(.52,pinionY,pinionZ,.36,.44,.44,C.trim,'motor');
+  box(.52,pinionY,pinionZ-.62,.36,.36,.82,C.motor,'motor');
+  box(-.34,pinionY,pinionZ,.14,.30,.30,C.trim,'drive');
+  box(.15,l-.21,pinionZ-.25,1.25,.07,1.05,C.bracket);
+  beam([.52,l-.21,pinionZ-.62],[.52,pinionY+.18,pinionZ-.62],.12,.12,C.bracket);
+  beam([-.34,l-.21,pinionZ],[-.34,pinionY+.15,pinionZ],.12,.12,C.bracket);
+ }else{
+ // One wall-mounted geared motor drives a supported cross shaft through a short reduction chain.
+ const driveY=l-1.0,returnY=11.35,shaftZ=h-.28,motorY=driveY-.12,motorZ=4.25,r=.24,topZ=shaftZ+r,bottomZ=shaftZ-r,pitch=.34,phase=run%pitch,theta=run/r,motorTheta=run/.16;
+ box(-.62,l-.18,motorZ,.98,.16,.90,C.bracket,'fixed');
+ beam([-.62,l-.18,motorZ],[-.62,motorY,motorZ],.13,.13,C.bracket);
+ box(-.66,motorY,motorZ,.86,.70,.62,C.motor,'motor');
+ box(-.08,motorY,motorZ,.42,.58,.54,C.trim,'motor');
+ disc(.26,motorY,motorZ,.16,.12,'x',C.motor,'drive');
+ disc(.26,driveY,shaftZ,.24,.12,'x',C.motor,'drive');
+ for(let k=0;k<4;k++){
+  let a=motorTheta+k*Math.PI/2,b=theta+k*Math.PI/2;
+  beam([.36,motorY,motorZ],[.36,motorY+.12*Math.cos(a),motorZ+.12*Math.sin(a)],.026,.026,C.hub,'drive');
+  beam([.36,driveY,shaftZ],[.36,driveY+.19*Math.cos(b),shaftZ+.19*Math.sin(b)],.026,.026,C.hub,'drive');
+ }
+ for(let side of [-1,1])beam([.26,motorY+side*.16,motorZ],[.26,driveY+side*.24,shaftZ],.055,.065,C.chain,'drive');
+ disc(0,driveY,shaftZ,.07,2*railX+.36,'x',C.hub,'drive');
+ beam([-railX,driveY+.08*Math.cos(theta),shaftZ+.08*Math.sin(theta)],[railX,driveY+.08*Math.cos(theta),shaftZ+.08*Math.sin(theta)],.025,.025,C.motor,'drive');
+ // Two bearing blocks transmit shaft loads into the rear-wall frame.
+ for(let side of [-1,1]){let bx=side*(w-.55);
+  box(bx,l-.16,shaftZ-.15,.55,.16,.78,C.bracket,'fixed');
+  beam([bx,l-.16,shaftZ-.16],[bx,driveY,shaftZ-.16],.16,.16,C.bracket);
+  box(bx,driveY,shaftZ-.08,.32,.43,.36,C.trim,'drive');
+  disc(bx,driveY,shaftZ,.12,.35,'x',C.hub,'drive');
+ }
+ for(let side of [-1,1]){let x=side*railX;
+  for(let y0 of [driveY,returnY]){
+   disc(x+side*.15,y0,shaftZ,r,.16,'x',C.motor,'drive');
+   let a=(y0===driveY?theta:-theta);
+   for(let k=0;k<4;k++){let t=a+k*Math.PI/2;beam([x+side*.25,y0,shaftZ],[x+side*.25,y0+.19*Math.cos(t),shaftZ+.19*Math.sin(t)],.035,.035,C.hub,'drive')}
+  }
+  // Links on the upper and lower runs advance in opposite directions.
+  for(let y=driveY+.45;y<returnY-.25;y+=pitch){
+   let up=driveY+.45+((y-driveY-.45+phase)%(returnY-driveY-.70));
+   let down=driveY+.45+((y-driveY-.45-phase+(returnY-driveY-.70))%(returnY-driveY-.70));
+   box(x+side*.31,up,topZ,.10,.21,.075,C.chain,'drive');
+   box(x+side*.31,down,bottomZ,.10,.21,.075,C.chain,'drive');
+  }
+  let carriageY=driveY+.22+run;
+  // Special chain attachment link -> bolted lug -> bracket on the moving roof frame.
+  box(x+side*.31,carriageY,topZ,.32,.45,.18,C.lug,'lug');
+  box(x+side*.31,carriageY,topZ+.17,.26,.36,.13,C.lug,'lug');
+  beam([x+side*.31,carriageY,topZ+.2],[x,carriageY,roofZ-.14],.13,.13,C.lug,'lug');
+  box(x,carriageY,roofZ-.17,.61,.54,.14,C.trim,'lug');
+  for(let dy of [-.14,.14])disc(x+side*.16,carriageY+dy,topZ+.25,.045,.055,'z',C.hub,'lug',8);
+ }
+ }
+}
+function project(p){let ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el),u=p[0]*ca-p[1]*sa,v=p[0]*sa+p[1]*ca;return [cw/2+u*scale,ch*.54+(v*se-p[2]*ce)*scale,v*ce+p[2]*se]}
+let cw=0,ch=0,scale=1,program=null,buffer=null,shaderLoc={};
+if(gl){
+ try{
+  const vertexSource='attribute vec3 aPosition; attribute vec3 aColor; uniform vec4 uCamera; uniform vec2 uScale; varying vec3 vColor; void main(){float ca=uCamera.x,sa=uCamera.y,ce=uCamera.z,se=uCamera.w;float u=aPosition.x*ca-aPosition.y*sa;float v=aPosition.x*sa+aPosition.y*ca;float vertical=aPosition.z*ce-v*se;float depth=v*ce+aPosition.z*se;gl_Position=vec4(u*uScale.x,vertical*uScale.y-0.08,-depth/30.0,1.0);vColor=aColor;}';
+  const fragmentSource='precision mediump float; varying vec3 vColor; void main(){gl_FragColor=vec4(vColor,1.0);}';
+  function shader(type,source){let sh=gl.createShader(type);gl.shaderSource(sh,source);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));return sh}
+  program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vertexSource));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragmentSource));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+  buffer=gl.createBuffer();shaderLoc={position:gl.getAttribLocation(program,'aPosition'),color:gl.getAttribLocation(program,'aColor'),camera:gl.getUniformLocation(program,'uCamera'),scale:gl.getUniformLocation(program,'uScale')};
+ }catch(error){document.getElementById('render-error').hidden=false;document.getElementById('render-error').textContent='3D rendering could not start in this browser.';console.error(error)}
+}
+function resize(){let dpr=Math.min(2,window.devicePixelRatio||1),r=canvas.getBoundingClientRect();cw=r.width;ch=r.height;canvas.width=Math.max(1,Math.round(cw*dpr));canvas.height=Math.max(1,Math.round(ch*dpr));scale=Math.min(cw/27,ch/18)*zoom;if(gl)gl.viewport(0,0,canvas.width,canvas.height);draw()}
+function rgb(fill){let n=fill.match(/\d+/g).map(Number);return [n[0]/255,n[1]/255,n[2]/255]}
+function draw(){if(!gl||!program||!cw)return;build();let data=[];
+ for(let f of mesh){if(cutaway&&f.group==='wall')continue;let c=rgb(f.fill);for(let i=1;i<f.pts.length-1;i++)for(let p of [f.pts[0],f.pts[i],f.pts[i+1]])data.push(p[0],p[1],p[2],c[0],c[1],c[2])}
+ gl.clearColor(.043,.082,.129,1);gl.clearDepth(1);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.useProgram(program);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW);
+ gl.enableVertexAttribArray(shaderLoc.position);gl.vertexAttribPointer(shaderLoc.position,3,gl.FLOAT,false,24,0);
+ gl.enableVertexAttribArray(shaderLoc.color);gl.vertexAttribPointer(shaderLoc.color,3,gl.FLOAT,false,24,12);
+ gl.uniform4f(shaderLoc.camera,Math.cos(az),Math.sin(az),Math.cos(el),Math.sin(el));gl.uniform2f(shaderLoc.scale,2*scale/cw,2*scale/ch);gl.drawArrays(gl.TRIANGLES,0,data.length/6);
+ let w=(SPEC.width+2*SPEC.overhang)/2,l=(SPEC.length+2*SPEC.overhang)/2,y=opening*SPEC.travel,z=SPEC.wallHeight+.785+(el<0?-SPEC.roofThickness/2:SPEC.roofThickness/2);
+ roofHit=[[[-w,y-l,z],[w,y-l,z],[w,y+l,z],[-w,y+l,z]].map(project)];
+}
+function inside(poly,x,y){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){let a=poly[i],b=poly[j];if(((a[1]>y)!=(b[1]>y))&&(x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]))c=!c}return c}
+function notifyDrive(){document.getElementById('drive-frame').contentWindow?.postMessage({type:'observatory-state',version,opening},location.origin==='null'?'*':location.origin)}
+function setVersion(n){version=n;animationToken++;for(let [id,v] of [['version-chain',1],['version-rack',2]])document.getElementById(id).setAttribute('aria-pressed',String(n===v));document.querySelector('.v1-copy').hidden=n!==1;document.querySelector('.v2-copy').hidden=n!==2;document.getElementById('drive-description').textContent=n===1?'The motor, cross shaft, chains and moving roof attachment points are shown below without the room.':'The centered motor and pinion (inside the rear wall), the moving toothed rack and the roof attachment points are shown below without the room.';draw();notifyDrive()}
+function setOpening(n,notify=true){opening=Math.max(0,Math.min(1,n));slider.value=Math.round(opening*100);value.textContent=`${Math.round(opening*100)}%`;toggle.textContent=opening>.5?'Close roof':'Open roof';draw();if(notify)notifyDrive()}
+function animateTo(n){let token=++animationToken,t0=performance.now(),start=opening,duration=Math.max(100,1000*Math.abs(n-start));function step(t){if(token!==animationToken)return;let u=Math.min(1,(t-t0)/duration),sm=u*u*(3-2*u);setOpening(start+(n-start)*sm);if(u<1)requestAnimationFrame(step)}requestAnimationFrame(step)}
+toggle.onclick=()=>animateTo(opening>.5?0:1);slider.oninput=()=>{animationToken++;setOpening(Number(slider.value)/100)};
+document.getElementById('version-chain').onclick=()=>setVersion(1);document.getElementById('version-rack').onclick=()=>setVersion(2);
+document.getElementById('drive-frame').addEventListener('load',notifyDrive);
+window.addEventListener('message',e=>{if(e.origin!==location.origin&&location.origin!=='null')return;if(e.data?.type==='drive-opening'){animationToken++;setOpening(e.data.opening,false)}if(e.data?.type==='drive-version'&&[1,2].includes(e.data.version))setVersion(e.data.version)});
+document.getElementById('reset').onclick=()=>{az=-2.45;el=.58;zoom=1;cutaway=false;document.getElementById('cutaway').textContent='Walls: on';document.getElementById('cutaway').setAttribute('aria-pressed','false');resize()};
+document.getElementById('under').onclick=()=>{az=-2.45;el=-.63;zoom=.96;resize()};
+document.getElementById('cutaway').onclick=e=>{cutaway=!cutaway;e.currentTarget.textContent=`Walls: ${cutaway?'off':'on'}`;e.currentTarget.setAttribute('aria-pressed',String(cutaway));draw()};
+canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,az,el,moved:false};canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>4)drag.moved=true;if(drag.moved){az=drag.az+dx*.008;el=Math.max(-1.3,Math.min(1.3,drag.el+dy*.006));draw()}});
+canvas.addEventListener('pointerup',e=>{if(drag&&!drag.moved){let r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(roofHit.some(p=>inside(p,x,y)))animateTo(opening>.5?0:1)}drag=null});
+canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.6,Math.min(2.1,zoom*Math.exp(-e.deltaY*.001)));resize()},{passive:false});
+new ResizeObserver(resize).observe(canvas);resize();
+</script>
+</body>
+</html>

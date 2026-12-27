@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IUB CORE — Build manual</title><meta name="description" content="Step-by-step build manual for the IUB CORE 2.3 m dome: parts, fabrication, electronics, assembly and commissioning.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css">
+</head><body><nav class="site"><a class="logo" href="/"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><path d="M4 22a12 12 0 0 1 24 0z" fill="#e8ecf5"/><rect x="14" y="9" width="4" height="13" fill="#0b1020"/><rect x="3" y="22" width="26" height="6" rx="1" fill="#f2a93b"/></svg>IUB CORE</a><button class="burger" onclick="this.parentNode.classList.toggle('open')" aria-label="Menu">☰</button><div class="links"><a href="/">Home</a><a href="/dome/">Explore 3D</a><a href="/parts/">Parts</a><a href="/manual/" class=on>Build manual</a><a href="/feasibility/">Feasibility</a><a href="/drawings/">Drawings</a><a href="/downloads/">Downloads</a></div></nav><main><div class="doc"><aside class="toc"><b>Contents</b><div class="toc">
+<ul>
+<li><a href="#how-to-use-this-manual">How to use this manual</a></li>
+<li><a href="#design-loads-and-sizing">Design loads and sizing</a></li>
+<li><a href="#engineering-audit">Engineering audit</a><ul>
+<li><a href="#second-audit-part-by-part-for-building">Second audit: part by part, for building</a></li>
+<li><a href="#loads-after-the-audit">Loads after the audit</a></li>
+<li><a href="#still-to-prove-by-testing">Still to prove by testing</a></li>
+</ul>
+</li>
+<li><a href="#parts-make-buy-or-import">Parts: make, buy or import</a><ul>
+<li><a href="#structure-and-rotation">Structure and rotation</a></li>
+<li><a href="#shutter">Shutter</a></li>
+<li><a href="#shutter-panel-coupling-21">Shutter panel coupling (2:1)</a></li>
+<li><a href="#shutter-weatherproofing">Shutter weatherproofing</a></li>
+<li><a href="#dome-drive-and-electrical">Dome drive and electrical</a></li>
+<li><a href="#fasteners-and-consumables">Fasteners and consumables</a></li>
+</ul>
+</li>
+<li><a href="#fabrication">Fabrication</a></li>
+<li><a href="#electronics-and-control">Electronics and control</a><ul>
+<li><a href="#wiring-rules">Wiring rules</a></li>
+<li><a href="#what-the-firmware-must-do">What the firmware must do</a></li>
+</ul>
+</li>
+<li><a href="#assembly-sequence">Assembly sequence</a></li>
+<li><a href="#commissioning-maintenance-and-safety">Commissioning, maintenance and safety</a><ul>
+<li><a href="#commissioning-tests">Commissioning tests</a></li>
+<li><a href="#emergency-close-by-hand">Emergency close by hand</a></li>
+<li><a href="#storm-drill-cyclone-warning">Storm drill (cyclone warning)</a></li>
+<li><a href="#maintenance">Maintenance</a></li>
+<li><a href="#safety-rules">Safety rules</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</aside><article><h1>IUB CORE dome — build manual</h1><p>Dec 26, 2026 · Md. Shahadat Hossain Shahal</p>
+<h2 id="how-to-use-this-manual">How to use this manual</h2>
+<p>This manual takes the IUB CORE 2.3 m dome from bare roof slab to first powered rotation. It is written for the CASSA team doing the assembly, with cutting, rolling, welding and machining sent to local Dhaka workshops.</p>
+<ul>
+<li><strong>Units:</strong> millimetres, newtons, N·m and kilograms unless stated. Angles on the slit are measured from the zenith, positive toward the rear.</li>
+<li><strong>Part codes</strong> follow the construction drawings: A rooftop base, B wall frame, C cladding and door, D rotation, E dome frame, F skin, G/H shutter, K pier, L drives, M electronics.</li>
+<li><strong>Every part is labelled MAKE, BUY or IMPORT.</strong> MAKE parts have a drawing and the workshop process to ask for. BUY parts list what to ask for at a Dhaka market. IMPORT parts give a specification to order against.</li>
+<li><strong>The 3D model is the master geometry.</strong> Where this manual and the model disagree, the model wins and the manual gets corrected.</li>
+<li><strong>Prices are estimates in BDT</strong> for planning only. Confirm with vendors before buying.</li>
+</ul>
+<h2 id="design-loads-and-sizing">Design loads and sizing</h2>
+<p>A storm, not the drives, sets the hardest loads: at Dhaka’s design wind the dome is lifted with about 7.7 kN more than it weighs. The drives are small: about 11 W turns the dome and about 10 N·m opens the shutter. These are hand checks from the model geometry. A structural engineer should confirm the roof slab, the anchors and the storm restraints before the build.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+<th>Basis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rotating dome mass</td>
+<td>≈ 254 kg</td>
+<td>About 430 kg rotating after the second audit (shutter panels 57 kg: lower 17, upper 40). The storm loads below used 254 kg, so the real dome’s weight resists uplift better than assumed</td>
+</tr>
+<tr>
+<td>Design wind speed</td>
+<td>65.7 m/s, 3 s gust</td>
+<td>BNBC 2020 basic wind speed for Dhaka (confirm against Table 6.2.8 of the code)</td>
+</tr>
+<tr>
+<td>Design wind pressure</td>
+<td>≈ 2.25 kPa</td>
+<td>q = 0.613 V² × Kd 0.85, Kz ≈ 1.0 on the roof</td>
+</tr>
+<tr>
+<td>Uplift on the dome</td>
+<td>10.2 kN, net 7.7 kN after weight</td>
+<td>Cp ≈ −1.0 over the 1.2 m-radius plan</td>
+</tr>
+<tr>
+<td>Sideways storm load</td>
+<td>≈ 7.9 kN</td>
+<td>Cf 0.6 on wall plus dome projected area</td>
+</tr>
+<tr>
+<td>Overturning at the roof</td>
+<td>≈ 11 kN·m, ≈ 2.3 kN tension per post</td>
+<td>12 posts on a 1.15 m radius</td>
+</tr>
+<tr>
+<td>Operating wind (15 m/s)</td>
+<td>≈ 0.4 kN sideways</td>
+<td>Normal observing limit</td>
+</tr>
+<tr>
+<td>Dome drive</td>
+<td>150 N at the ring, 4.0 N·m and 27.5 rpm at the 13T sprocket, ≈ 11 W</td>
+<td>4°/s; rolling 2 %, brush seal 60 N, guide rollers 40 N</td>
+</tr>
+<tr>
+<td>Shutter drive</td>
+<td>392 N total (196 N per chain), 10.4 N·m and 15 rpm at the drive shaft</td>
+<td>Both panels lifted together at the 60° front slope, 50 s full travel</td>
+</tr>
+<tr>
+<td>Shutter energy</td>
+<td>≈ 1.1 Wh per open and close</td>
+<td>40 % drive efficiency</td>
+</tr>
+<tr>
+<td>Shutter chain loops</td>
+<td>08B-1, 332 links each (path 4 223 mm = 332.5 pitches)</td>
+<td>Take-up absorbs the half pitch; safety factor on breaking load ≈ 90</td>
+</tr>
+<tr>
+<td>Dome ring chain</td>
+<td>08B-1, 540 links</td>
+<td>Pitch line r 1 091.5 mm; needs a 2.6 mm shim strip under the chain</td>
+</tr>
+</tbody>
+</table>
+<h2 id="engineering-audit">Engineering audit</h2>
+<p>The audit found 21 gaps that would stop the dome being built or working as drawn. 13 are now fixed in the model and checked for clearance: a full 360° sweep of the dome and every shutter position. Most of the rest are covered by this manual, one (the drive-arm clamp) still needs a detail drawing, and two need a structural engineer’s sign-off: the storm restraint and the roof anchors.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Area</th>
+<th>Gap</th>
+<th>Fix</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Shutter chain</td>
+<td>A tight chain pulls toward the chord of its arc, and so does gravity. The inner run had its guide on the wrong side, and nothing held either run to the curve</td>
+<td>Captive channel per side: two 4 mm laser-cut steel cheeks, a 25 mm UHMW floor arc under the inner run and a separator arc under the outer run. 11 M6 through-bolts per side tie it to the slit arch</td>
+<td>Fixed in model</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Shutter chain</td>
+<td>No tension adjustment, and the path is 332.5 pitches, which no chain matches</td>
+<td>Front idler on a ±10 mm tangential take-up with two M8 jack screws; 332-link loops</td>
+<td>Fixed in model</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Shutter drive</td>
+<td>The drive shaft stopped 6 mm short of the rear sprockets, and the bearings sat on nothing</td>
+<td>Gearbox with a through output, jaw couplings, Ø20 keyed half shafts, a 2-bolt flange bearing on each inner cheek and a UHMW bush in each outer cheek</td>
+<td>Fixed in model</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Shutter panels</td>
+<td>Wheels only rest on the flange tops and rails, so wind can lift the panels off</td>
+<td>Keeper rollers under a 25 × 5 lip welded along each flange top, and under each rail’s horizontal leg</td>
+<td>Fixed in model</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Shutter panels</td>
+<td>No way to close the slit if the motor, battery or controller fails</td>
+<td>Hand crank on the motor’s rear shaft and a written emergency-close procedure</td>
+<td>Fixed in model</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Shutter chains</td>
+<td>The two chains must move the panel square, or it racks and jams</td>
+<td>Rear sprockets keyed to the half shafts; drive-arm links marked and set at the same link count on both sides during assembly</td>
+<td>Covered in manual</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Shutter drive arm</td>
+<td>How the arm grips the chain is not specified</td>
+<td>Clamp plate over two outer links with 08B extended-pin links, M5 bolts with nylocs</td>
+<td>To fix</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Dome ring chain</td>
+<td>A chain wrapped inside a ring is pulled off the flange by its own tension, and 541.25 pitches will not close the loop</td>
+<td>540 links on a 2.6 mm steel shim strip; tack-weld every 4th outer link to the strip, one connecting link left free</td>
+<td>Fixed in model</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Dome drive</td>
+<td>A rolled ring runs out by a few mm, which would jam a rigidly mounted sprocket</td>
+<td>Gearmotor on a pivot plate with a spring pushing the sprocket into the chain</td>
+<td>Fixed in model</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Guide rollers</td>
+<td>No way to adjust them to a ring that is not perfectly round</td>
+<td>Slotted axle tabs (±3 mm) on all 6 guide rollers</td>
+<td>Fixed in model</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Storm restraint</td>
+<td>In a design storm each guide-roller bracket sees about 2.6 kN, about 1 200 MPa in its 6 mm plate. Four hold-down clips each carry 1.9 kN of uplift, which overloads the curb leg</td>
+<td>12 hold-down clips, always engaged (1.1 kN worst clip, 100 MPa in the curb leg), plus 4 storm-lock pins fitted when a cyclone warning is issued. With no clips the dome would start to tip at about 131 km/h</td>
+<td>Engineer to check</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Roof anchors</td>
+<td>M12 expansion anchors in a 125 mm slab, drilled through the roof waterproofing</td>
+<td>Bonded (chemical) M12 anchors at 80 mm embedment, no through-drilling, membrane patched and sealed at each plate; engineer to confirm the slab</td>
+<td>Engineer to check</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Lightning and earthing</td>
+<td>A steel structure on a roof is not bonded to earth</td>
+<td>25 × 3 GI tape from 4 base plates to the building earth; a sprung earth brush on the curb bonds the dome through the ring</td>
+<td>Fixed in model</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Rain at the sill</td>
+<td>Water running off the lower panel drips over the sill into the dome</td>
+<td>Drip lip folded down along the lower panel’s front edge, so water leaves outside the sill seal</td>
+<td>Fixed in model</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Monsoon humidity</td>
+<td>A sealed steel dome in Dhaka will condense on the optics</td>
+<td>Two louvred vents with insect mesh, a small extract fan, optional dehumidifier</td>
+<td>Fixed in model</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Charging</td>
+<td>Bare contacts in the rain; no charger, fuse or battery spec</td>
+<td>Sprung brass contacts at park, live only when parked; 24 V LiFePO4 battery, charger and inline fuses</td>
+<td>Fixed in model</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Control</td>
+<td>No link between the rotating shutter controller and the fixed controller, and no safety logic</td>
+<td>ESP32 at each end with a radio heartbeat; auto-close on rain, low battery or lost link (section 6)</td>
+<td>Covered in manual</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Fasteners</td>
+<td>Only the roof anchors exist in the model</td>
+<td>Full fastener and consumables schedule (section 4)</td>
+<td>Covered in manual</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Dome skin</td>
+<td>Gore joints fall between ribs, and the fixing pattern is not given</td>
+<td>Stitch screws at 150 mm along each cap strip, self-drilling screws into ribs, butyl tape at every lap</td>
+<td>Covered in manual</td>
+</tr>
+<tr>
+<td>20</td>
+<td>Handling</td>
+<td>Every piece has to go up the building’s stairs</td>
+<td>Ring and arches in segments of 2 m and 15 kg or less, joined with bolted splice plates</td>
+<td>Covered in manual</td>
+</tr>
+<tr>
+<td>21</td>
+<td>Rotation clearance</td>
+<td>A sweep of the dome through 360° found the guide-roller brackets’ base plates in the path of the hold-down clips, so the dome could not turn a full circle</td>
+<td>Brackets now hang from the curb’s vertical leg below the clips’ path; charging contacts moved clear of the clips</td>
+<td>Fixed in model</td>
+</tr>
+</tbody>
+</table>
+<h3 id="second-audit-part-by-part-for-building">Second audit: part by part, for building</h3>
+<p>Every part was checked for how a local workshop would make it, what holds it, and the load it really carries. Masses and centroids came from the model. The audit found 11 problems that the animation hid; all are fixed in the model. After the fixes, the shutter motion check (9 positions), the 360° rotation sweep (72 positions) and the telescope sweep (38 poses, closest 143 mm) show no clashes. Every gap under 3 mm is a designed contact: wheels on rails, rollers on the ring, brushes on skins.</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Problem found</th>
+<th>How it would fail</th>
+<th>Change made</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wall posts B-01</td>
+<td>SHS 40 × 40 × 2.5 posts on 2-bolt plates had no bracing</td>
+<td>Storm wind bends each post at 203 MPa; the wall racks</td>
+<td>X-braces of flat 30 × 5 in 5 bays (9.2 kN per brace, 62 MPa); M12 anchors to 100 mm embedment</td>
+</tr>
+<tr>
+<td>Rotating ring E-01</td>
+<td>A channel can’t be rolled flanges-up in a local shop</td>
+<td>Twisted, wavy ring; the dome rocks on its rollers</td>
+<td>Fabricated: plasma-cut 6 mm plate web + two 40 × 6 flats rolled the easy way</td>
+</tr>
+<tr>
+<td>Dome skin F-01</td>
+<td>Trapezoidal sheet can’t follow a sphere: ribs stay parallel, gores taper</td>
+<td>Cut ribs at every seam leak; panels buckle</td>
+<td>32 flat-sheet gores, 0.5 mm, lapped 30 mm, sealant + rivets, 40 mm cap strips</td>
+</tr>
+<tr>
+<td>Skin bottom edge</td>
+<td>The skin drained into the ring channel, which is open on top</td>
+<td>A full gutter overflows into the dome</td>
+<td>Rim flashing D-12: tucked behind the skin, out over the channel, drips outside the skirt</td>
+</tr>
+<tr>
+<td>Upper panel H</td>
+<td>Wheels, keepers and coupling bearings hung from the 0.6 mm skirt sheet</td>
+<td>Skirt tears at the bolts; panel drops off its rail</td>
+<td>5 mm side plates H-10 bolted to the side rails carry all of them</td>
+</tr>
+<tr>
+<td>Lower panel G</td>
+<td>Wheel and keeper brackets hung from the skin and skirt</td>
+<td>Same as above</td>
+<td>5 mm stringers G-08 under every bow carry wheels, keepers and drive arms</td>
+</tr>
+<tr>
+<td>Keeper brackets G-06, H-08</td>
+<td>3 mm brackets</td>
+<td>Storm suction 2.6–3.9 kN per panel bends them at 360–541 MPa</td>
+<td>6 mm, 30 wide (72–108 MPa); keepers are 625-2RS ball bearings</td>
+</tr>
+<tr>
+<td>Guide roller brackets D-06</td>
+<td>8 mm uprights</td>
+<td>A 100 km/h gust with storm pins out bends them at 199 MPa</td>
+<td>12 × 60 uprights with gusset (88 MPa)</td>
+</tr>
+<tr>
+<td>Guide rollers D-05</td>
+<td>Rollers 1 mm above the chain shim; eccentric bush 2 mm from the chain</td>
+<td>Ring level tolerance ±3 mm makes them rub or jam</td>
+<td>Ø60 × 14 rollers further in, adjusted in a slotted tab: 5 mm and 4 mm clear</td>
+</tr>
+<tr>
+<td>Lap brush H-06</td>
+<td>Bristles stopped 14 mm short of the lower panel</td>
+<td>Wind-driven rain through the panel lap</td>
+<td>Brush reaches the lower skin</td>
+</tr>
+<tr>
+<td>Tight gaps</td>
+<td>Drive-arm clamp 0.5 mm above its chain guide; coupling clamp 1.5 mm from the upper guide</td>
+<td>Jams once paint, rust or tolerance adds 1 mm</td>
+<td>Opened to 1.5 mm and 3 mm</td>
+</tr>
+</tbody>
+</table>
+<h3 id="loads-after-the-audit">Loads after the audit</h3>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+<th>Limit or rating</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shutter drive, worst position (fully open, panels pulling back)</td>
+<td>462 N·m incl. 50 km/h wind and friction: 424 N chain force</td>
+<td>—</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>Gearbox output torque</td>
+<td>11.2 N·m at 14 rpm</td>
+<td>NMRV040 i = 100 rated 36 N·m</td>
+<td>3.2× margin</td>
+</tr>
+<tr>
+<td>Shutter motor</td>
+<td>42 W</td>
+<td>60–120 W specified</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>Hand crank, power cut</td>
+<td>1 188 turns, under 3 N on a 100 mm crank</td>
+<td>—</td>
+<td>use a cordless drill on the hex: 3 min</td>
+</tr>
+<tr>
+<td>Coupling chain tension</td>
+<td>about 100 N per side</td>
+<td>08B working load about 1 800 N</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>Load roller</td>
+<td>352 N each</td>
+<td>PU Ø75 roller about 1 500 N</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>Braced post uplift (design storm)</td>
+<td>8.3 kN</td>
+<td>2 × M12 bonded anchors</td>
+<td>engineer to confirm the roof slab</td>
+</tr>
+</tbody>
+</table>
+<h3 id="still-to-prove-by-testing">Still to prove by testing</h3>
+<p>The model can only show that parts fit and move. These have to be proven on real parts before the dome goes on the roof:</p>
+<ol>
+<li>Full-size wooden mock-up of one shutter side: coupling chain tension, wheels on the flange, keepers under the lips.</li>
+<li>One trial gore bent over two ribs: check it seats without wrinkling, and seal one seam for the hose test.</li>
+<li>Trial assembly of the ring on its rollers on the ground: round to ±3 mm, level to ±1 mm.</li>
+<li>Hose test of the closed shutter and the rim flashing (Shutter weatherproofing, below).</li>
+<li>Load test: hang 1.5× the storm keeper load (750 N) on one keeper bracket; pull the braced wall bay with a come-along to 10 kN.</li>
+<li>An engineer signs off the roof slab, anchors and earthing.</li>
+</ol>
+<p>Optional saving: the upper panel’s side plates add 14 kg. Plasma-cut lightening holes (40% of the area) would save about 5 kg.</p>
+<h2 id="parts-make-buy-or-import">Parts: make, buy or import</h2>
+<p>The dome needs about 450 kg of steel, 25 m² of profile sheet, 16 m of 08B chain, two small gearmotors and a 24 V battery. Almost all of it can be bought or made in Dhaka. Only the shutter worm gearbox and the UHMW plastic are worth importing. The planning total is roughly ৳ 3.0–4.5 lakh, excluding the telescope.</p>
+<p>Prices are planning estimates, not quotes. Get three quotes for every MAKE item, and confirm market prices on the day. Where a Dhaka market is named, it is the usual place to start looking, not a vendor recommendation.</p>
+<h3 id="structure-and-rotation">Structure and rotation</h3>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Part</th>
+<th>Specification</th>
+<th>Qty</th>
+<th>Source</th>
+<th>Est. ৳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A-01</td>
+<td>Base plates</td>
+<td>150 × 150 × 12 MS plate, 2 holes Ø14</td>
+<td>12</td>
+<td>MAKE: cut and drill (plasma or laser shop)</td>
+<td>3 000–5 000</td>
+</tr>
+<tr>
+<td>A-02</td>
+<td>Roof anchors</td>
+<td>M12 bonded anchors, 80 mm embedment, resin cartridge</td>
+<td>24 + 2 cartridges</td>
+<td>BUY: Hilti or Fischer dealer</td>
+<td>6 000–12 000</td>
+</tr>
+<tr>
+<td>B-01</td>
+<td>Posts</td>
+<td>SHS 40 × 40 × 2.5, 1 359.5 long, shop-welded to plates</td>
+<td>12 (16.3 m)</td>
+<td>BUY steel stockist, Old Dhaka (Nawabpur, Bangshal); MAKE weld</td>
+<td>6 000–9 000</td>
+</tr>
+<tr>
+<td>B-02/03/04</td>
+<td>Wall rings</td>
+<td>Base 50 × 50 × 6, mid girt 40 × 40 × 5, curb 65 × 65 × 6 angle, rolled to r 1 176</td>
+<td>3 rings, 2 pieces each</td>
+<td>MAKE: section rolling shop (Dholaikhal, Keraniganj)</td>
+<td>12 000–20 000</td>
+</tr>
+<tr>
+<td>D-01</td>
+<td>Load rollers</td>
+<td>Ø75 × 30 polyurethane on 6201-2RS bearings, M12 axle</td>
+<td>12</td>
+<td>BUY trolley-wheel shops (Nawabpur), or MAKE cast PU on a turned hub</td>
+<td>10 000–18 000</td>
+</tr>
+<tr>
+<td>D-05</td>
+<td>Guide rollers</td>
+<td>×60 × 14 nylon, 6201-2RS, M12 axle in a slotted tab</td>
+<td>6</td>
+<td>MAKE: lathe work from nylon 6 rod</td>
+<td>3 000–5 000</td>
+</tr>
+<tr>
+<td>E-01</td>
+<td>Rotating ring</td>
+<td>Fabricated channel 85 × 40 × 6: 6 mm plate web plasma-cut in 4 segments, two 40 × 6 flats rolled the easy way and welded on as flanges</td>
+<td>7.2 m</td>
+<td>MAKE: plasma-cut web + rolled flats (a channel can’t be rolled flanges-up)</td>
+<td>10 000–18 000</td>
+</tr>
+<tr>
+<td>D-07</td>
+<td>Hold-down clips</td>
+<td>8 mm strap 60 wide + 10 mm hook, welded under the web</td>
+<td>8</td>
+<td>MAKE</td>
+<td>2 000–3 000</td>
+</tr>
+<tr>
+<td>D-10</td>
+<td>Storm locks</td>
+<td>Block 30 × 40 × 60 on the curb, Ø16 pin</td>
+<td>4</td>
+<td>MAKE</td>
+<td>1 500–2 500</td>
+</tr>
+<tr>
+<td>E-02</td>
+<td>Slit flanges</td>
+<td>6 mm plate arcs, 120 deep, 2 pieces per side + splice plates</td>
+<td>2 sides</td>
+<td>MAKE: CNC plasma or laser</td>
+<td>8 000–14 000</td>
+</tr>
+<tr>
+<td>E-03/04</td>
+<td>Arches and ribs</td>
+<td>Angle 40 × 40 × 5, rolled to R 1 110–1 150</td>
+<td>2 arches, 8 ribs</td>
+<td>MAKE: section rolling</td>
+<td>8 000–14 000</td>
+</tr>
+<tr>
+<td>C-01, F-01</td>
+<td>Profile sheet</td>
+<td>Colour-coated 0.47 mm trapezoidal, white; dome skin: flat 0.5 mm colour-coated sheet in 32 gores (only the walls are trapezoidal)</td>
+<td>≈ 25 m²</td>
+<td>BUY sheet dealer (PHP, KDS, AKS); MAKE gores cut flat to template</td>
+<td>25 000–45 000</td>
+</tr>
+</tbody>
+</table>
+<h3 id="shutter">Shutter</h3>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Part</th>
+<th>Specification</th>
+<th>Qty</th>
+<th>Source</th>
+<th>Est. ৳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L-03</td>
+<td>Chain channel cheeks</td>
+<td>4 mm MS plate arcs, r 1 006–1 092, ≈ 2 m long, with end bosses</td>
+<td>4</td>
+<td>MAKE: laser cut</td>
+<td>6 000–10 000</td>
+</tr>
+<tr>
+<td>L-03</td>
+<td>Chain guide arcs</td>
+<td>UHMW-PE (PE-1000) 25 mm sheet, CNC-routed floor and separator arcs</td>
+<td>4 + 4</td>
+<td>IMPORT sheet (India), or use cast nylon 6 locally; route at a CNC shop</td>
+<td>20 000–35 000</td>
+</tr>
+<tr>
+<td>L-04</td>
+<td>Roller chain</td>
+<td>08B-1, 332 links per loop, 2 connecting links</td>
+<td>2 loops (8.5 m)</td>
+<td>BUY bearing and chain shops (Nawabpur)</td>
+<td>6 000–12 000</td>
+</tr>
+<tr>
+<td>L-04</td>
+<td>Sprockets</td>
+<td>08B 13T: 2 keyed Ø20 bore (drive), 2 with a pressed 6201 (idler)</td>
+<td>4</td>
+<td>BUY plain-bore and have them bored and keyed</td>
+<td>3 000–6 000</td>
+</tr>
+<tr>
+<td>L-05</td>
+<td>Drive gearmotor</td>
+<td>Worm gearbox NMRV040 1:100, self-locking, Ø18 hollow output (shaft turned to Ø18 where it enters); 24 V DC motor 60–90 W</td>
+<td>1</td>
+<td>IMPORT (gearmotor suppliers)</td>
+<td>12 000–22 000</td>
+</tr>
+<tr>
+<td>L-05</td>
+<td>Shafts and couplings</td>
+<td>Ø20 bright bar with 6 × 6 keyway; L-075 jaw couplings; 2-bolt flange bearings UCFL204</td>
+<td>2 + 2 + 2</td>
+<td>BUY Nawabpur; MAKE keyways</td>
+<td>4 000–7 000</td>
+</tr>
+<tr>
+<td>G/H</td>
+<td>Shutter wheels</td>
+<td>×40 × 16 nylon on 608-2RS bearings</td>
+<td>16</td>
+<td>MAKE: lathe</td>
+<td>4 000–7 000</td>
+</tr>
+<tr>
+<td>G/H</td>
+<td>Keeper rollers</td>
+<td>×16 × 10 nylon on M6 shoulder bolts</td>
+<td>16</td>
+<td>MAKE: lathe</td>
+<td>2 000–3 000</td>
+</tr>
+</tbody>
+</table>
+<h3 id="shutter-panel-coupling-21">Shutter panel coupling (2:1)</h3>
+<p>The two shutter panels are geared together by a chain loop on each side, so the lower panel always moves exactly twice as far as the upper one (104° against 52°). There is no latch: both panels open and close in one motion and park 19.4° past the zenith. It works like a forklift mast or a telescopic drawer slide.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Part</th>
+<th>Make or buy</th>
+<th>Qty</th>
+<th>Spec</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L-17</td>
+<td>Coupling chain loop</td>
+<td>Buy</td>
+<td>2</td>
+<td>08B-1, 232 links, nickel-plated, 2 extended-pin links each</td>
+</tr>
+<tr>
+<td>L-18</td>
+<td>Coupling sprocket</td>
+<td>Buy</td>
+<td>4</td>
+<td>08B 11 T, bored Ø12, cross-pinned</td>
+</tr>
+<tr>
+<td>L-19</td>
+<td>Axle and hanger</td>
+<td>Make</td>
+<td>4</td>
+<td>Ø12 stainless axle in two 6201-2RS; 6 mm hanger plate on the upper skirt; rear hangers slotted with an M8 jack screw for tension</td>
+</tr>
+<tr>
+<td>L-20</td>
+<td>Outer-run guide and arms</td>
+<td>Make</td>
+<td>2 + 10</td>
+<td>UHMW strip 15 wide on 20 × 6 arms, carried by the upper panel</td>
+</tr>
+<tr>
+<td>L-21</td>
+<td>Fixed inner-run guide and brackets</td>
+<td>Make</td>
+<td>2 + 16</td>
+<td>UHMW strip 15 wide on 4 mm brackets bolted to the upper rails</td>
+</tr>
+<tr>
+<td>L-22</td>
+<td>Coupling anchor</td>
+<td>Make</td>
+<td>2</td>
+<td>4 × 44 × 96 plate on the upper rail at 27.5° past the zenith; pins the inner run</td>
+</tr>
+<tr>
+<td>L-23</td>
+<td>Lower-panel clamp</td>
+<td>Make</td>
+<td>2</td>
+<td>Block welded to the lower panel’s rear corner; pins the outer run</td>
+</tr>
+</tbody>
+</table>
+<p>How it works: the inner run is pinned to the dome, so it acts as a fixed rack that the upper panel’s sprockets roll along. The outer run is pinned to the lower panel. When the drive chain moves the lower panel, the loop turns and carries the upper panel at half the speed. Before cutting steel, build one side full size in wood and check that the tension stays even over the whole travel.</p>
+<h3 id="shutter-weatherproofing">Shutter weatherproofing</h3>
+<p>With the shutter closed, every way into the slit must make water climb an upstand or pass a brush seal. The sides are closed by the 120 mm flange upstands under the panel skirts. The front is closed by the sill seal and drip lip, and the joint between the panels by the lap brush. The rear end of the slit is closed by the parts below.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Part</th>
+<th>Make or buy</th>
+<th>Spec</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E-12</td>
+<td>Slit end dam</td>
+<td>Make</td>
+<td>5 mm plate cut to the skin curve, 640 wide, 73–135 high (top at r 1 212)</td>
+<td>Welded between the flanges across the rear end of the slit; PU sealant along the skin</td>
+</tr>
+<tr>
+<td>I-03</td>
+<td>End dam cap</td>
+<td>Make</td>
+<td>UHMW strip 13 × 7</td>
+<td>Top edge of the dam</td>
+</tr>
+<tr>
+<td>H-09</td>
+<td>Upper panel rear hood</td>
+<td>Make</td>
+<td>0.6 mm end plate: down to r 1 192 between the flanges, r 1 240 over each flange (laps 7 mm over the flange seal), r 1 235 over the coupling lanes</td>
+<td>Rear edge of the upper panel, riveted and sealed</td>
+</tr>
+<tr>
+<td>I-04</td>
+<td>Brush seals</td>
+<td>Buy</td>
+<td>8 mm bristle along the hood’s bottom edge; 25 mm bristle under each upper skirt, down to 5 mm above the rail</td>
+<td>Rear hood and both upper skirts</td>
+</tr>
+</tbody>
+</table>
+<p>How it works: rain blown in from behind must pass under the hood brush and then climb over the dam to reach the slit. The hood clears the skin ribs by 4 mm, so it never rubs as the panel travels. Seal every rivet and screw through the shutter skins with PU sealant and an EPDM washer.</p>
+<p>Check after fitting: close the shutter and spray water from a hose for 5 minutes at each side, at the back and at the panel joint, with the dome turned to four positions. Nothing should drip inside.</p>
+<h3 id="dome-drive-and-electrical">Dome drive and electrical</h3>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Part</th>
+<th>Specification</th>
+<th>Qty</th>
+<th>Source</th>
+<th>Est. ৳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L-01</td>
+<td>Ring chain</td>
+<td>08B-1, 540 links, on a 2.6 × 16 MS shim strip</td>
+<td>6.9 m</td>
+<td>BUY Nawabpur</td>
+<td>5 000–9 000</td>
+</tr>
+<tr>
+<td>L-02</td>
+<td>Dome gearmotor</td>
+<td>24 V worm gearmotor, ≈ 30 rpm, ≥ 10 N·m rated, on a sprung pivot plate</td>
+<td>1</td>
+<td>BUY or IMPORT; a used car wiper motor is a fallback</td>
+<td>4 000–12 000</td>
+</tr>
+<tr>
+<td>M-01</td>
+<td>Battery</td>
+<td>24 V LiFePO4, 20–50 Ah, with BMS</td>
+<td>1</td>
+<td>BUY (IPS and solar battery sellers)</td>
+<td>13 000–20 000</td>
+</tr>
+<tr>
+<td>M-02</td>
+<td>Controllers</td>
+<td>ESP32 DevKit (one on the dome, one fixed)</td>
+<td>2 + 1 spare</td>
+<td>BUY TechShopBD, BDTronics</td>
+<td>1 500–2 500</td>
+</tr>
+<tr>
+<td>M-03</td>
+<td>Motor drivers</td>
+<td>BTS7960 43 A H-bridge modules</td>
+<td>2</td>
+<td>BUY</td>
+<td>1 200–2 000</td>
+</tr>
+<tr>
+<td>M-04</td>
+<td>Sensors</td>
+<td>Limit switches IP67 ×6, hall sensor + magnet, rain sensor, encoders on motors</td>
+<td>set</td>
+<td>BUY</td>
+<td>3 000–6 000</td>
+</tr>
+<tr>
+<td>M-05</td>
+<td>Charging and earth</td>
+<td>Sprung brass contacts, 24 V LiFePO4 charger, fuses, earth brush, 25 × 3 GI tape</td>
+<td>set</td>
+<td>BUY</td>
+<td>4 000–8 000</td>
+</tr>
+</tbody>
+</table>
+<h3 id="fasteners-and-consumables">Fasteners and consumables</h3>
+<table>
+<thead>
+<tr>
+<th>Use</th>
+<th>Fastener or material</th>
+<th>Qty</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wall rings to posts (cleats)</td>
+<td>M10 × 30, 8.8, galvanised, nyloc</td>
+<td>72</td>
+</tr>
+<tr>
+<td>Ring, rib and flange splices</td>
+<td>M10 × 30, 8.8 (countersunk under the ring web)</td>
+<td>92</td>
+</tr>
+<tr>
+<td>Roller and guide axles</td>
+<td>M12 × 80 / × 100, 8.8, nyloc</td>
+<td>18</td>
+</tr>
+<tr>
+<td>Chain channel to slit arch</td>
+<td>M6 × 70, A2 stainless, nyloc</td>
+<td>22</td>
+</tr>
+<tr>
+<td>Chain channel floor</td>
+<td>M6 × 45, A2 stainless, nyloc</td>
+<td>22</td>
+</tr>
+<tr>
+<td>Shutter wheels and keepers</td>
+<td>M8 and M6 shoulder bolts</td>
+<td>32</td>
+</tr>
+<tr>
+<td>Take-up jack screws</td>
+<td>M8 × 40 with lock nuts</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Skin to ribs and frame</td>
+<td>#12 self-drilling hex screws with EPDM washers</td>
+<td>≈ 450</td>
+</tr>
+<tr>
+<td>Skin cap-strip stitching</td>
+<td>#10 stitching screws, every 150 mm</td>
+<td>≈ 320</td>
+</tr>
+<tr>
+<td>Seals</td>
+<td>Butyl tape 15 mm (30 m), PU sealant (6 tubes), foam closures, EPDM brush strip</td>
+<td>set</td>
+</tr>
+<tr>
+<td>Finish</td>
+<td>Zinc-rich primer and white enamel for all MS parts</td>
+<td>≈ 8 L</td>
+</tr>
+</tbody>
+</table>
+<p>Specification sources checked Dec 2026: ESP32 DevKit <a href="https://techshopbd.com/product/esp32-development-board-cp2102-chip-38-pin">TechShopBD</a> and <a href="https://bdtronics.com/esp32-wroom32-development-board-with-bluetooth-and-wifi.html">BDTronics</a> listings; 24 V LiFePO4 <a href="https://bikroy.com/297-24v-battery">Bikroy</a> listings. All other prices are estimates to confirm by quote.</p>
+<h2 id="fabrication">Fabrication</h2>
+<p>Three tolerances decide whether the dome turns and the shutter runs: the curb must be level to ±3 mm, the rotating ring round to ±3 mm, and the two slit flanges parallel to ±2 mm. Everything else is ordinary fabrication. Do a full trial assembly of the ring, rollers and arches on the workshop floor before anything goes up to the roof.</p>
+<table>
+<thead>
+<tr>
+<th>Part group</th>
+<th>Process</th>
+<th>Where</th>
+<th>Check before it leaves the shop</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base plates, gussets, clips, brackets</td>
+<td>Plasma or laser cut, drill, deburr</td>
+<td>CNC cutting shop</td>
+<td>Hole positions ±0.5 mm against the drawing</td>
+</tr>
+<tr>
+<td>Posts on plates</td>
+<td>Square cut, weld post to plate with 4 mm fillet all round</td>
+<td>Fabrication shop</td>
+<td>Post square to plate within 1 mm over 1 m</td>
+</tr>
+<tr>
+<td>Wall rings and curb</td>
+<td>Roll angle to radius in 2 halves, add bolted cleats at the posts</td>
+<td>Section rolling shop</td>
+<td>Lay out on the floor against a chalk circle; radius ±3 mm</td>
+</tr>
+<tr>
+<td>Rotating ring</td>
+<td>Roll in 4 segments, drill splice holes as a set, countersink the web</td>
+<td>Section rolling shop</td>
+<td>Assembled ring round to ±3 mm; web flat; no bolt head below the web</td>
+</tr>
+<tr>
+<td>Slit flanges and arches</td>
+<td>Cut flanges as arcs in 2 pieces each, roll the arch angles, weld angle to flange</td>
+<td>CNC shop, then fabrication shop</td>
+<td>Both sides clamped back-to-back: profiles match within 1 mm</td>
+</tr>
+<tr>
+<td>Chain channel cheeks</td>
+<td>Laser cut 4 mm arcs with all holes, cut in matched pairs</td>
+<td>Laser shop</td>
+<td>Cheek pairs drilled together; take-up slots 20 mm long</td>
+</tr>
+<tr>
+<td>Chain guide arcs</td>
+<td>CNC-route the UHMW floor and separator arcs from 25 mm sheet</td>
+<td>CNC router shop</td>
+<td>Chain slots 13.8 mm wide; chain slides through by hand</td>
+</tr>
+<tr>
+<td>Ribs</td>
+<td>Roll angle 40 × 40 × 5 to R 1 150</td>
+<td>Section rolling shop</td>
+<td>Against a plywood template of the dome radius</td>
+</tr>
+<tr>
+<td>Shafts, wheels, rollers</td>
+<td>Turn, bore, key; press bearings</td>
+<td>Lathe shop (Dholaikhal)</td>
+<td>Shafts run true within 0.1 mm; keyways 6 × 6</td>
+</tr>
+<tr>
+<td>Dome skin gores</td>
+<td>Cut 32 flat gores from 0.5 mm flat sheet to template; bend each along its meridian over the ribs</td>
+<td>Any sheet-metal workshop with a shear and a folder</td>
+<td>Lay one gore on the frame before cutting all 16</td>
+</tr>
+<tr>
+<td>Shutter panels</td>
+<td>Bend skirts, rivet skin to bows and rails</td>
+<td>Fabrication shop</td>
+<td>Panel sits on its rails with no rocking</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Finish:</strong> blast or wire-brush all MS parts, then zinc-rich primer and two coats of white enamel. Touch up every site weld and drill hole. Hot-dip galvanising is better for the wall frame if the budget allows.</p>
+<p><strong>Trial assembly on the ground:</strong> set the curb on blocks and the 12 rollers on it, lower the rotating ring on, fit the arches and ribs, and turn it by hand. Mark every joint with matching punch marks, then dismantle into pieces of 2 m and 15 kg or less for the stairs.</p>
+<h2 id="electronics-and-control">Electronics and control</h2>
+<p>Two ESP32 boards run the dome. One is fixed in the wall control box and talks to the observatory PC as an ASCOM Alpaca dome over Wi-Fi. The other rides on the dome and drives the shutter. They talk over ESP-NOW radio, so no cable crosses the rotating joint. The dome closes itself if the radio link, the battery or the weather says so.</p>
+<table>
+<thead>
+<tr>
+<th>Unit</th>
+<th>Lives in</th>
+<th>Drives</th>
+<th>Reads</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fixed controller (ESP32 #1)</td>
+<td>Wall control box, mains-powered 24 V supply</td>
+<td>Dome gearmotor through a BTS7960 driver; battery charger output to the park contacts</td>
+<td>Motor encoder, home hall sensor, rain sensor, E-stop, Wi-Fi to the PC</td>
+</tr>
+<tr>
+<td>Dome controller (ESP32 #2)</td>
+<td>Shelf at the back of the ring, 24 V LiFePO4 battery</td>
+<td>Shutter gearmotor through a BTS7960 driver</td>
+<td>Open and closed limit switches; battery voltage and current; motor current</td>
+</tr>
+<tr>
+<td>PC</td>
+<td>Control room</td>
+<td>Sends Alpaca commands from NINA, SGP or Voyager</td>
+<td>Dome azimuth, shutter state</td>
+</tr>
+</tbody>
+</table>
+<h3 id="wiring-rules">Wiring rules</h3>
+<ol>
+<li>Battery positive goes through a 15 A fuse and an isolator switch before anything else.</li>
+<li>Each controller takes 5 V from its own buck converter; motor and logic grounds meet at one point only.</li>
+<li>Limit switches are wired normally closed, so a cut wire reads as “switch hit” and stops the motor.</li>
+<li>The E-stop cuts motor power directly in hardware, not through the ESP32.</li>
+<li>Motor leads 1.5 mm², signal leads 0.5 mm² shielded, every cable through an IP65 gland, ferrules on every terminal.</li>
+<li>The park contacts carry the charger output (29.2 V for an 8-cell LiFePO4) through a Schottky diode on the dome side, and are live only when the home sensor says the dome is parked.</li>
+</ol>
+<h3 id="what-the-firmware-must-do">What the firmware must do</h3>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Response</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Slew command</td>
+<td>Move at up to 4°/s; stop within a 2° deadband; while tracking, lead the telescope by 120 s</td>
+</tr>
+<tr>
+<td>Position</td>
+<td>Count motor encoder pulses: one dome turn = 540 ÷ 13 = 41.54 sprocket turns. Reset at the home sensor every time it passes</td>
+</tr>
+<tr>
+<td>Open or close</td>
+<td>Run the shutter until its limit switch; stop at once if motor current exceeds the set limit; full travel ≈ 50 s</td>
+</tr>
+<tr>
+<td>Radio link lost for 60 s</td>
+<td>Dome controller closes the shutter</td>
+</tr>
+<tr>
+<td>Rain sensor wet</td>
+<td>Close the shutter, then park the dome</td>
+</tr>
+<tr>
+<td>Battery below 24.0 V</td>
+<td>Close the shutter and refuse to open until recharged</td>
+</tr>
+<tr>
+<td>Idle</td>
+<td>Park the dome over the charging contacts</td>
+</tr>
+<tr>
+<td>Power or motor failure</td>
+<td>Close by hand: fit the crank on the shutter motor’s tail shaft (emergency procedure in section 8)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="assembly-sequence">Assembly sequence</h2>
+<p>The build on the roof takes 14 stages, and each stage ends with a check that must pass before the next one starts. The numbers match the Build steps on the 3D page. Plan on a crew of four for about two weeks, plus a welder for stages 2 to 4.</p>
+<ol>
+<li><strong>Set out (A).</strong> Mark the dome centre and a 1 150 mm circle on the slab. Mark the 12 post positions, then check every chord between neighbours. <em>Tools:</em> chalk line, steel tape, trammel. <em>Check:</em> each position on the circle within ±2 mm.</li>
+<li><strong>Base plates and anchors (A).</strong> Stand each post-and-plate unit on its mark and drill through the plate holes: 14 mm, 85 mm deep, never through the slab. Blow the holes out, set the bonded anchors and leave them to cure for 24 h. Grout the plates level and seal the membrane round each one. <em>Tools:</em> SDS drill, blow pump, laser level. <em>Check:</em> all plate tops within ±2 mm of each other.</li>
+<li><strong>Posts and wall rings (B).</strong> Fit the base ring, mid girt and curb to the posts with their cleats. Tighten everything only once the curb is level. <em>Check:</em> curb level ±3 mm all round; posts plumb within 2 mm.</li>
+<li><strong>Pier (K).</strong> Set the pier plate on its four M16 bonded anchors at the dome centre, clear of every other part. <em>Check:</em> pier top level to 0.5 mm; no contact with any part of the wall or dome.</li>
+<li><strong>Cladding, vents and door (C).</strong> Fix the profile sheet with its foam closures and drip flashing, cut the vent openings, then hang the door. <em>Check:</em> the door swings and locks; no light shows through the rib closures.</li>
+<li><strong>Earthing.</strong> Bolt the 25 × 3 GI tape lugs to four base plates and run them to the building earth. <em>Check:</em> below 10 Ω to earth with an earth tester.</li>
+<li><strong>Rollers and guides (D).</strong> Fit the 12 load rollers and 6 guide brackets on the curb, with each roller axle at mid-slot. <em>Check:</em> all roller tops within ±1 mm of a level plane.</li>
+<li><strong>Rotating ring, chain and clips (E-01, L-01, D-07).</strong> Bolt the ring segments together on the rollers. Fit the shim strip, wrap the 540-link chain, close it, and tack-weld every 4th outer link. Fit the 12 hold-down clips, one every 30°, with 6 mm under the curb leg. <em>Check:</em> turn by hand; the ring is round to ±3 mm, nothing rubs, and the guide rollers are set to 0.5 mm clearance.</li>
+<li><strong>Dome drive and park (L-02).</strong> Mount the gearmotor on its pivot plate with the spring in mesh, then fit the home sensor, charging contacts, earth brush and storm-lock blocks. <em>Check:</em> 3 full turns under power; the storm pins drop in freely at park.</li>
+<li><strong>Slit arches and ribs (E).</strong> Bolt both arches to the ring, then the ribs, mid ring and sill beam. Fit the keeper lips. <em>Check:</em> flanges parallel and 640 mm apart within ±2 mm along their full length.</li>
+<li><strong>Dome skin (F).</strong> Fit one gore and check it before fitting the rest. Lay butyl tape on every lap; fit cap strips and stitch at 150 mm. Fit the skirt and brush seal. <em>Check:</em> hose test from outside with the lights off inside.</li>
+<li><strong>Shutter drive (L-03 to L-07).</strong> Bolt the chain channels to the arches, thread the 332-link loops, and set the tension with the jack screws to 5 mm sag at mid-span. Fit the gearbox, couplings, half shafts and bearings. <em>Check:</em> drive arms at the same link count on both sides; no tight spots over a full cycle by hand.</li>
+<li><strong>Shutter panels (G, H).</strong> Fit the rails, then the upper panel, then the lower panel with its keepers and drive arms. Fit the 2:1 coupling (sprockets and guides on the upper panel, fixed guide and anchors on the upper rails, clamps on the lower panel), tension both coupling chains, then set the limit switches. <em>Check:</em> five full open and close cycles by hand crank before any power; panels cannot be lifted off at any point.</li>
+<li><strong>Electronics (M).</strong> Fit both controllers, the battery and the rain sensor, then connect to the PC. <em>Check:</em> the commissioning tests in section 8.</li>
+</ol>
+<h2 id="commissioning-maintenance-and-safety">Commissioning, maintenance and safety</h2>
+<p>The dome is ready for use when it passes all eight tests below on two separate days. After that it needs about an hour of checks a month, plus a storm drill before every cyclone warning.</p>
+<h3 id="commissioning-tests">Commissioning tests</h3>
+<ol>
+<li>Ten full dome turns each way at 4°/s: no binding, motor current steady, home found every turn.</li>
+<li>Pointing: slew to 0°, 90°, 180° and 270° and check against marks on the curb; error under 1°.</li>
+<li>Twenty shutter cycles: each open and close within 50 ± 5 s, both limits trip, both panels stay in step every time (lower panel 104°, upper panel 52°).</li>
+<li>Unplug the dome controller’s radio antenna: the shutter must close within 60 s.</li>
+<li>Wet the rain sensor: the shutter closes and the dome parks.</li>
+<li>Discharge the battery to 24.0 V: the shutter closes and will not reopen.</li>
+<li>Hand crank from fully open to fully closed with the power isolated.</li>
+<li>Hose test with the shutter closed and the dome at four positions: no water inside.</li>
+</ol>
+<h3 id="emergency-close-by-hand">Emergency close by hand</h3>
+<ol>
+<li>Switch off the dome isolator.</li>
+<li>Fit the crank on the hex at the shutter motor’s tail shaft.</li>
+<li>Turn until the closed limit switch clicks: about 1 200 turns through the 1:100 worm, so use a cordless drill with a hex socket if one is to hand.</li>
+<li>Tag the isolator and log the fault before switching back on.</li>
+</ol>
+<h3 id="storm-drill-cyclone-warning">Storm drill (cyclone warning)</h3>
+<ol>
+<li>Close the shutter and park the dome.</li>
+<li>Raise the four storm-lock pins through the ring web and fit their R-clips.</li>
+<li>Isolate the battery and the mains supply.</li>
+<li>After the storm, check the clips, pins and skin fixings before removing the pins.</li>
+</ol>
+<h3 id="maintenance">Maintenance</h3>
+<table>
+<thead>
+<tr>
+<th>Interval</th>
+<th>Task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Monthly</td>
+<td>Wipe and lightly oil both shutter chains and the ring chain; check shutter chain sag (5 mm); clean the rain sensor</td>
+</tr>
+<tr>
+<td>Quarterly</td>
+<td>Check guide-roller clearance and re-set the guide rollers; check that the hold-down clips are not rubbing; check the charging contacts for corrosion</td>
+</tr>
+<tr>
+<td>Before monsoon</td>
+<td>Hose test; re-seal any lap that leaked; clear the vents’ insect mesh</td>
+</tr>
+<tr>
+<td>Yearly</td>
+<td>Re-torque all M10 and M12 bolts; inspect welds and touch up paint; earth resistance test; battery capacity test</td>
+</tr>
+</tbody>
+</table>
+<h3 id="safety-rules">Safety rules</h3>
+<ul>
+<li>Isolate the battery and the mains before touching the chains, sprockets or rollers. Both drives can start from the PC without warning.</li>
+<li>Never stand under an open shutter panel while someone works its drive.</li>
+<li>Wear a harness clipped to the roof railing when working outside the wall.</li>
+<li>No hot work on the roof without a fire watch and an extinguisher; the roof membrane burns.</li>
+</ul></article></div></main><footer class="site">IUB CORE — a 2.3 m rotating dome observatory for CASSA, Independent University, Bangladesh. Design by Md. Shahadat Hossain Shahal. Loads and sizes here are engineering estimates; have a qualified structural engineer check the design before it is built.</footer></body></html>

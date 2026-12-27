@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explore the dome in 3D</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><script>window.__EXPLORE__ = true;</script>
+<meta name="claude:search" content="An animated 3D walkthrough of a 2.3 m rotating dome observatory being assembled part by part, from rooftop base plates to the shutter. It then shows the rotation rollers, the two-panel shutter opening and a cutaway, with chapter controls, x-ray and free camera. Includes a rendered film, a build-order table, mechanism notes and open items.">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<style>
+:root{
+  --bg:#0b1020; --panel:#121a30; --panel2:#18223d; --ink:#e8ecf5; --mute:#9aa6c2; --line:#26314f;
+  --accent:#f2a93b; --accent2:#5cc8ff; --red:#ff5a4f; --ok:#4fd18b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent2)}
+header.top{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;padding:18px 24px 10px;max-width:1500px;margin:auto}
+header.top h1{font-size:22px;margin:0;letter-spacing:.2px}
+header.top .sub{color:var(--mute);font-size:14px}
+.wrap{max-width:1500px;margin:auto;padding:0 24px 40px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px}
+@media (max-width:1000px){.stage{grid-template-columns:1fr}}
+.viewer{position:relative;background:#060912;border-radius:14px;overflow:hidden;aspect-ratio:16/9;border:1px solid var(--line)}
+.viewer canvas{display:block;width:100%;height:100%}
+.labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font-size:12.5px;font-weight:600;
+  background:rgba(10,15,30,.82);border:1px solid rgba(255,255,255,.18);padding:3px 8px;border-radius:6px;color:#fff;transition:opacity .2s}
+.lbl::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:18px;background:rgba(255,255,255,.55)}
+.lbl.concept{border-color:var(--accent);color:#ffd8a0}
+.lbl .dot{display:none}
+.cap{position:absolute;left:22px;bottom:22px;max-width:62%;background:rgba(8,12,26,.80);backdrop-filter:blur(4px);
+  border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px 16px 13px}
+.cap .k{font-size:11.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent);font-weight:700}
+.cap .t{font-size:21px;font-weight:700;margin-top:2px}
+.cap .d{font-size:13.5px;color:#c9d2e6;margin-top:3px}
+.brand{position:absolute;right:20px;top:16px;text-align:right;font-size:12px;color:#aeb8d2;line-height:1.35}
+.brand b{display:block;font-size:15px;color:#fff;letter-spacing:.5px}
+.prog{position:absolute;left:0;right:0;top:0;height:3px;background:rgba(255,255,255,.06)}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#ffd27a)}
+.endcard{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  background:radial-gradient(ellipse at center,rgba(6,9,18,.25),rgba(6,9,18,.85));opacity:0;pointer-events:none}
+.endcard h2{font-size:40px;margin:0;letter-spacing:1px}
+.endcard p{margin:6px 0 0;color:#c9d2e6;font-size:16px}
+.loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:14px}
+.controls{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.controls button{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font:inherit;font-size:13.5px;cursor:pointer}
+.controls button:hover{border-color:#3a4a75}
+.controls button.on{background:#2a3a66;border-color:#4a62a8}
+.controls input[type=range]{flex:1;min-width:200px;accent-color:var(--accent)}
+.controls .time{font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px;min-width:92px;text-align:right}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;min-height:0}
+.side h3{margin:2px 4px 10px;font-size:14px;color:var(--mute);text-transform:uppercase;letter-spacing:1.2px}
+.chapters{overflow:auto;max-height:560px;margin:0;padding:0;list-style:none}
+.chapters li{display:flex;gap:10px;padding:7px 8px;border-radius:8px;cursor:pointer;align-items:flex-start}
+.chapters li:hover{background:var(--panel2)}
+.chapters li.on{background:#22305a}
+.chapters li .n{flex:0 0 26px;height:22px;border-radius:6px;background:#1d2747;color:var(--mute);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.chapters li.on .n{background:var(--accent);color:#111}
+.chapters li.done .n{color:var(--ok)}
+.chapters li .tt{font-size:13.5px;font-weight:600;line-height:1.3}
+.chapters li .ids{font-size:11.5px;color:var(--mute)}
+.chapters li.sep{cursor:default;padding:10px 8px 4px;color:var(--accent);font-size:11.5px;letter-spacing:1.3px;text-transform:uppercase;font-weight:700}
+.chapters li.sep:hover{background:none}
+.info{margin-top:12px;border-top:1px solid var(--line);padding-top:12px;font-size:13.5px;color:#cbd3e6}
+.info b{color:#fff}
+section{margin-top:34px}
+section h2{font-size:19px;margin:0 0 12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h3{margin:0 0 6px;font-size:15.5px}
+.card p{margin:6px 0;color:#c9d2e6}
+video{width:100%;border-radius:12px;border:1px solid var(--line);background:#000;display:block}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.8px}
+td.id{color:var(--accent);font-weight:700;white-space:nowrap}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px}
+.pill.open{background:#4a1f22;color:#ff9a92}.pill.conf{background:#4a3a14;color:#ffd47a}.pill.cor{background:#35204d;color:#d8b4ff}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font-size:14px}
+.kv div:nth-child(odd){color:var(--mute)}
+.note{color:var(--mute);font-size:13px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+/* film mode: viewer only */
+body.film header.top,body.film .controls,body.film .side,body.film section,body.film footer{display:none}
+body.film .wrap{padding:0;max-width:none}
+body.film .stage{display:block}
+body.film .viewer{border-radius:0;border:0;width:100vw;height:100vh;aspect-ratio:auto}
+body.film .cap{left:48px;bottom:44px}
+body.film .cap .t{font-size:30px}.body.film .cap .d{font-size:17px}
+body.film .cap .k{font-size:14px}
+body.film .cap .d{font-size:18px}
+body.film .lbl{font-size:16px;padding:4px 10px}
+body.film .brand{font-size:15px;right:40px;top:30px}
+body.film .brand b{font-size:20px}
+body.explore .cap,body.explore .brand,body.explore .endcard,body.explore .prog,body.explore .labels{display:none!important}
+body.explore .controls .time{min-width:250px}
+body.explore .side{padding:0;overflow:hidden}
+body.explore .xtabs{display:flex;border-bottom:1px solid var(--line)}
+body.explore .xtabs button{flex:1;background:none;border:0;color:var(--mute);padding:12px 8px;font:600 13.5px system-ui,sans-serif;cursor:pointer;border-bottom:2px solid transparent}
+body.explore .xtabs button.on{color:var(--ink);border-bottom-color:var(--accent)}
+body.explore .xpane{flex:1;min-height:0;overflow:auto;padding:14px;display:flex;flex-direction:column}
+body.explore .xpane .chapters{max-height:none;flex:1;min-height:0}
+body.explore .xpane .card.live{margin:0;border:0;padding:0;background:none}
+body.explore .xpane .lvgrid{grid-template-columns:1fr}
+body.explore .xpane .note{font-size:12px;color:var(--mute)}
+@media (max-width:1000px){body.explore .side{height:auto!important;max-height:none}body.explore .xpane .chapters{max-height:420px}}
+footer{max-width:1500px;margin:20px auto 40px;padding:0 24px;color:var(--mute);font-size:12.5px}
+.card.live{margin-top:12px;background:#0d1220;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card.live h3{margin:0 0 10px}
+.lvgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.lvk{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:#f2a93b;margin-bottom:4px}
+.lvrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:13px}
+.lvrow input[type=number]{width:62px;background:#0a0f1a;color:inherit;border:1px solid var(--line);border-radius:6px;padding:5px}
+.lvrow button,.controls #live{background:#151c2c;color:inherit;border:1px solid var(--line);border-radius:7px;padding:6px 10px;cursor:pointer;font-size:12px}
+.lvrow button.on,.controls #live.on{border-color:#f2a93b;color:#f2a93b}
+#lv-mount,#lv-dome,#lv-shut,#lv-beam{font-size:13px;line-height:1.5}
+.lvmsg{margin-top:12px;padding:8px 10px;background:#121a2a;border-radius:8px;font-size:13px;color:#cfd6e4}
+@media (max-width:760px){.lvgrid{grid-template-columns:1fr}}
+
+nav.site{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:18px;padding:10px 24px;background:rgba(11,16,32,.92);
+ backdrop-filter:blur(8px);border-bottom:1px solid #26314f;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+nav.site .logo{display:flex;align-items:center;gap:8px;color:#e8ecf5;font-weight:800;letter-spacing:.4px;text-decoration:none;margin-right:auto}
+nav.site .links{display:flex;gap:4px;flex-wrap:wrap}
+nav.site .links a{color:#9aa6c2;text-decoration:none;padding:6px 10px;border-radius:7px}
+nav.site .links a:hover{color:#e8ecf5;background:#18223d}
+nav.site .links a.on{color:#111;background:#f2a93b;font-weight:600}
+nav.site .burger{display:none;background:none;border:1px solid #26314f;color:#e8ecf5;border-radius:7px;padding:4px 10px;font-size:16px}
+@media (max-width:860px){nav.site{flex-wrap:wrap}nav.site .burger{display:block}nav.site .links{display:none;width:100%;flex-direction:column}
+ nav.site.open .links{display:flex}}
+</style>
+</head>
+<body>
+<nav class="site"><a class="logo" href="/"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><path d="M4 22a12 12 0 0 1 24 0z" fill="#e8ecf5"/><rect x="14" y="9" width="4" height="13" fill="#0b1020"/><rect x="3" y="22" width="26" height="6" rx="1" fill="#f2a93b"/></svg>IUB CORE</a><button class="burger" onclick="this.parentNode.classList.toggle('open')" aria-label="Menu">☰</button><div class="links"><a href="/">Home</a><a href="/dome/" class=on>Explore 3D</a><a href="/parts/">Parts</a><a href="/manual/">Build manual</a><a href="/feasibility/">Feasibility</a><a href="/drawings/">Drawings</a><a href="/downloads/">Downloads</a></div></nav>
+<div class="wrap"><h1 style="font-size:22px;margin:16px 0 4px">The dome in 3D</h1><p style="margin:0 0 12px;color:var(--mute)">Drag to orbit, scroll to zoom, right-drag to pan. Step the timeline back and forth to add the parts in build order (← → keys work too). At the end the control room takes over: point the telescope, turn the dome, open the shutter.</p>
+  <div class="stage">
+    <div>
+      <div class="viewer" id="viewer">
+        <div class="loading" id="loading">Loading the 3D model…</div>
+        <div class="labels" id="labels"></div>
+        <div class="prog"><i id="progbar"></i></div>
+        <div class="brand"><b>IUB CORE</b>2.3 m dome observatory</div>
+        <div class="cap" id="cap" style="opacity:0"><div class="k" id="capk"></div><div class="t" id="capt"></div><div class="d" id="capd"></div></div>
+        <div class="endcard" id="endcard"><h2>IUB CORE</h2><p>2.3 m rotating dome observatory · CASSA, Independent University, Bangladesh</p><p style="font-size:14px;color:#9aa6c2">Prepared for the sponsored research grant of Syed Ashraf Uddin, PhD</p></div>
+      </div>
+      <div class="controls">
+        <button id="play">❚❚ Pause</button>
+        <input type="range" id="scrub" min="0" max="1000" value="0">
+        <span class="time" id="time">0:00 / 0:00</span>
+        <button id="xray" title="Make the skin and wall see-through">X-ray</button>
+        <button id="cut" title="Cut the building in half">Cutaway</button>
+        <button id="free" title="Drag to look around yourself">Free camera</button>
+        <button id="live" title="Drive the dome, shutter and telescope yourself">Control room</button>
+        <button id="look" class="on" title="Bloom, reflections, light shafts and colour grade. Turn off on slow devices.">Cinematic</button>
+      </div>
+      <div class="card live" id="liveCard" style="display:none">
+        <h3>Control room</h3>
+        <div class="lvgrid">
+          <div><div class="lvk">Telescope</div><div id="lv-mount"></div>
+            <div class="lvrow">Alt <input id="lv-el" type="number" value="45" min="0" max="90"> Az <input id="lv-A" type="number" value="135" min="0" max="359"> <button id="lv-goaa">Go</button></div>
+            <div class="lvrow">HA <input id="lv-ha" type="number" value="-2" step="0.5" min="-6" max="6"> h Dec <input id="lv-dec" type="number" value="20" min="-60" max="90"> <button id="lv-gohd">Go</button></div>
+            <div class="lvrow"><button data-go="aa,89,0">Zenith</button><button data-go="hd,-4,-5">Orion rising</button><button data-go="aa,30,180">South 30°</button><button data-go="aa,25,270">West 25°</button><button data-go="hd,1.5,60">North, high</button></div>
+            <div class="lvrow"><button id="lv-track">Track on/off</button><button id="lv-park">Park</button></div></div>
+          <div><div class="lvk">Dome</div><div id="lv-dome"></div>
+            <div class="lvrow"><button id="lv-follow" class="on">Dome follows: on</button> <input id="lv-az" type="range" min="0" max="359" value="0" style="flex:1"></div>
+            <div class="lvk" style="margin-top:10px">Shutter</div><div id="lv-shut"></div>
+            <div class="lvrow"><button id="lv-open">Open</button><button id="lv-stop">Stop</button><button id="lv-close">Close</button></div>
+            <div class="lvk" style="margin-top:10px">Light path</div><div id="lv-beam"></div>
+            <div class="lvrow">Time <button data-warp="1" class="on">×1</button><button data-warp="10">×10</button><button data-warp="60">×60</button><button data-warp="300">×300</button></div></div>
+        </div>
+        <div class="lvmsg" id="lv-msg"></div>
+        <p class="note">How the dome follows: every half second it works out where the telescope's light path meets the dome. That uses the real geometry: the mount's axes sit 238 mm north of the centre, and the tube sits 416 mm out from the polar axis. It then takes the azimuth of that point. After a slew the dome goes straight there. While tracking it waits until the error passes 2° or the beam starts to clip. Then it moves just past the target, using where the telescope will be in 2 minutes, and stops again. Rates: mount slews at up to 3.7°/s, the dome at up to 4°/s (about 90 s a turn), and the shutter opens in about 50 s. Tracking turns the polar axis at 15.04″ a second. The beam is green when all of the 356 mm aperture clears the slit, amber when part is cut off and red when most is.</p>
+      </div>
+      <div class="legend">
+        <span style="--c:#e9e9e2">Profile sheet</span><span style="--c:#4b5160">MS steel frame</span><span style="--c:#d77a1c">PU load rollers</span>
+        <span style="--c:#e8e2c8">Nylon wheels</span><span style="--c:#24426d">Pier</span><span style="--c:#f29e1f">Drive units</span><span style="--c:#2e4d73">Motors</span><span style="--c:#1f1f21">Roller chain</span><span style="--c:#1f7350">Battery</span>
+      </div>
+    </div>
+    <aside class="side">
+      <h3>Chapters</h3>
+      <ul class="chapters" id="chapters"></ul>
+      <div class="info" id="info"></div>
+    </aside>
+  </div>
+
+  <section>
+    <h2>Film</h2>
+    <video id="film" controls preload="metadata" poster="/dome/poster.jpg" src="/dome/IUB-CORE-dome-build.mp4"></video>
+    <p class="note">The build sequence as a rendered film, 1920 × 1080. It was rendered on 23 Dec 2026, before the 2:1 shutter coupling and the second engineering audit, so a few shutter parts differ from the 3D model above.</p>
+  </section>
+
+  <section>
+    <h2>How it goes together</h2>
+    <div class="card"><table id="steps"><thead><tr><th>#</th><th>Stage</th><th>Parts</th><th>What happens</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section>
+    <h2>The mechanisms</h2>
+    <div class="grid2">
+      <div class="card"><h3>Rotation</h3>
+        <p>The dome sits on a rolled 75×40 channel ring, web down, flanges up. Twelve Ø75 PU load rollers carry it. Their axles point at the dome centre, so each wheel rolls along the ring. Six Ø50 nylon guide rollers on vertical axles bear on the inner flange and keep the dome centred. Four hook-shaped clips hang under the curb with a 6 mm gap against wind uplift.</p>
+        <p><b>Drive:</b> an 08B roller chain is fixed round the inside of the ring's inner flange and acts as a rack. A gearmotor on a wall post turns a 13-tooth sprocket in it. It can't slip, so the encoder count stays true. A home sensor and two spring charging contacts sit at the park position, with the slit to the front.</p></div>
+      <div class="card"><h3>Shutter</h3>
+        <p>The 600 mm slit is open to the sky from the sill (EL 1,660) to 361 mm past the zenith. The cut-out in the dome runs on to 32.7° past the zenith. That last part is the lane for the drive arms, and the parked panels always cover it.</p>
+        <p><b>Opening:</b> the chain drive pulls the lower panel (800 wide, R 1,290) up the upstands. A 2:1 coupling chain on each side makes the upper panel (940 wide, R 1,335, 68.5° long) move at half that speed, so both panels move at once and arrive together at park, 19.4° past the zenith. <b>Closing</b> is the same motion in reverse. Nothing latches or lets go: the coupling holds the panels in step the whole way.</p></div>
+      <div class="card"><h3>Shutter drive — all inside</h3>
+        <p>An 08B chain loop runs along the inside edge of each slit arch on UHMW guides, from an idler near the sill to a drive sprocket at the back of the slit. One self-locking worm gearmotor sits on the shaft that joins the two rear sprockets, inside the dome, with a torque arm to the arch. It moved there from under the sill because a 0.6 m telescope swings through that space.</p>
+        <p>Each side of the lower panel has a drive arm that reaches down into the slit and clamps to its chain. Driving both sides stops the panel from twisting. The upper panel has no motor of its own. Limit switches at both ends of the arm's travel stop the motor.</p>
+        <p><b>Power:</b> a 24 V LiFePO4 battery rides on a shelf at the back of the ring, more than 900 mm from the telescope's axes. It charges through the contacts whenever the dome is parked, as Pulsar and NexDome domes do.</p></div>
+      <div class="card"><h3>Telescope</h3>
+        <p>Celestron EdgeHD 14: 356 mm aperture, f/11, a 787 mm tube 400 mm across, 21 kg. It sits on a Sky-Watcher EQ8-R Pro, a German equatorial mount for 50 kg, set to 23.8° latitude. Behind the tube: a motorised SCT focuser that moves the camera (not the mirror), a filter wheel and a ToupTek full-frame camera.</p>
+        <p>The pier stands on the dome centre. The mount's axes then cross 238 mm north of it, at EL 1,500. The tube is clamped where it balances, and the stock pair of 10 kg weights sits about 0.5 m out on the bar. Everything swings within about 0.8 m of the axes. Swept over the whole sky, the telescope clears the dome, shutter drive and battery.</p>
+        <p class="note">The mount's housing sizes, the pivot height and the focuser and filter-wheel bodies are estimates from photos. Confirm the EQ8-R Pro pier-adapter drawing before the pier is cut. The PlaneWave CDK600 version is kept separately.</p></div>
+      <div class="card"><h3>Sizing (preliminary)</h3>
+        <p>Both panels together ≈ 33 kg (estimate, weigh when built). On the back slope that is ≈ 320 N in the chain, ≈ 8.5 N·m at a 13-tooth sprocket. Use a 24 V worm gearmotor of ≥ 20 N·m at ~15 rpm: the shutter opens in about 50 s.</p>
+        <p>Rotating dome ≈ 250 kg (estimate). Rolling and guide friction ≈ 100–150 N, ≈ 4 N·m at the sprocket. Use a gearmotor of ≥ 10 N·m at ~25 rpm: one full turn in about 90 s.</p>
+        <p class="note">These are first estimates for choosing motors, not checked designs.</p></div>
+      <div class="card"><h3>Key dimensions</h3>
+        <div class="kv">
+          <div>Dome</div><div>Hemisphere R 1,150 (Ø 2.30 m)</div>
+          <div>Wall</div><div>1,500 high, 12 posts SHS 40×40×2.5</div>
+          <div>Total height</div><div>≈ 2.65 m above the roof slab</div>
+          <div>Slit</div><div>600 wide, sill at EL 1,660; open to 361 mm past zenith; cut-out to 32.7°</div>
+          <div>Door</div><div>1,000 × 1,300, curved, opens outward</div>
+          <div>Cladding</div><div>Colour-coated trapezoidal profile sheet 0.47 mm, ribs vertical</div>
+          <div>Fixing</div><div>Rooftop: steel expansion / chemical anchors, no plastic plugs</div>
+          <div>Steel + sheet</div><div>≈ 600 kg (from the parts list)</div>
+        </div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Still open</h2>
+    <div class="card"><table id="open"><thead><tr><th>Item</th><th>Status</th><th>Note</th></tr></thead><tbody>
+      <tr><td>Motor models and gear ratios</td><td><span class="pill conf">To confirm</span></td><td>Sizing above is preliminary; weigh the panels and the dome when built.</td></tr>
+      <tr><td>2:1 panel coupling</td><td><span class="pill conf">To confirm</span></td><td>Modelled and clearance-checked through the full travel. Build a full-size mock-up of one side and set the chain tension before cutting steel.</td></tr>
+      <tr><td>Rain seal between panels and upstands</td><td><span class="pill conf">To confirm</span></td><td>The wheels now run on UHMW wear caps on the upstands; the seal moves to brush strips inside the panel skirts.</td></tr>
+      <tr><td>Dome skin method</td><td><span class="pill open">Open</span></td><td>Model shows factory-curved profile-sheet strips; a faceted dome or plain GP sheet are the alternatives.</td></tr>
+      <tr><td>Wall post length</td><td><span class="pill cor">Correction</span></td><td>1,359.5 mm, not 1,379, to suit the roller stack.</td></tr>
+      <tr><td>Shutter wheel size</td><td><span class="pill conf">To confirm</span></td><td>Ø40 in the model; Ø19 on the drawings is too small.</td></tr>
+      <tr><td>Pier position and mount adapter</td><td><span class="pill conf">To confirm</span></td><td>Pier on the dome centre, top EL 1,250, from estimated EQ8-R Pro dimensions. Get the pier-adapter drawing; set the room's north before setting out the pier.</td></tr>
+    </tbody></table></div>
+  </section>
+</div>
+<footer class="site">IUB CORE — a 2.3 m rotating dome observatory for CASSA, Independent University, Bangladesh. Design by Md. Shahadat Hossain Shahal. Loads and sizes here are engineering estimates; have a qualified structural engineer check the design before it is built.</footer>
+
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { Reflector } from "three/addons/objects/Reflector.js";
+
+const FILM = new URLSearchParams(location.search).has("film");
+if (FILM) document.body.classList.add("film");
+// Explore mode (the website): free camera, the timeline only scrubs the build, the control room runs on the finished dome
+const EXPLORE = !FILM && (window.__EXPLORE__ === true || new URLSearchParams(location.search).has("explore"));
+if (EXPLORE) document.body.classList.add("explore");
+
+/* ---------------- geometry metadata (mm, Sculta Z-up) ---------------- */
+const META = {"rollers": [{"name": "roller_0", "c": [1104.0532194484051, 295.8301685521812, 1422.5], "axis": [0.9659258262890683, 0.25881904510252074, 0]}, {"name": "roller_1", "c": [808.2230508962239, 808.2230508962238, 1422.5], "axis": [0.7071067811865476, 0.7071067811865475, 0]}, {"name": "roller_2", "c": [295.8301685521812, 1104.0532194484051, 1422.5], "axis": [0.25881904510252074, 0.9659258262890683, 0]}, {"name": "roller_3", "c": [-295.8301685521813, 1104.0532194484051, 1422.5], "axis": [-0.25881904510252085, 0.9659258262890683, 0]}, {"name": "roller_4", "c": [-808.2230508962238, 808.2230508962239, 1422.5], "axis": [-0.7071067811865475, 0.7071067811865476, 0]}, {"name": "roller_5", "c": [-1104.053219448405, 295.83016855218153, 1422.5], "axis": [-0.9659258262890682, 0.258819045102521, 0]}, {"name": "roller_6", "c": [-1104.0532194484051, -295.83016855218125, 1422.5], "axis": [-0.9659258262890683, -0.2588190451025208, 0]}, {"name": "roller_7", "c": [-808.223050896224, -808.2230508962238, 1422.5], "axis": [-0.7071067811865477, -0.7071067811865475, 0]}, {"name": "roller_8", "c": [-295.8301685521811, -1104.0532194484051, 1422.5], "axis": [-0.25881904510252063, -0.9659258262890683, 0]}, {"name": "roller_9", "c": [295.8301685521807, -1104.0532194484051, 1422.5], "axis": [0.2588190451025203, -0.9659258262890684, 0]}, {"name": "roller_10", "c": [808.2230508962236, -808.223050896224, 1422.5], "axis": [0.7071067811865474, -0.7071067811865477, 0]}, {"name": "roller_11", "c": [1104.0532194484051, -295.83016855218114, 1422.5], "axis": [0.9659258262890683, -0.2588190451025207, 0]}], "guides": [{"name": "guide_roller_0", "c": [1069.5, 0.0, 1489]}, {"name": "guide_roller_1", "c": [534.7500000000001, 926.2141693474571, 1489]}, {"name": "guide_roller_2", "c": [-534.7499999999998, 926.2141693474572, 1489]}, {"name": "guide_roller_3", "c": [-1069.5, 1.3097597516880943e-13, 1489]}, {"name": "guide_roller_4", "c": [-534.7500000000005, -926.2141693474568, 1489]}, {"name": "guide_roller_5", "c": [534.7500000000001, -926.2141693474571, 1489]}], "lwheels": [{"name": "lw_L0", "c": [-323.0, -1235.1243114664949, 1708.3939066983721]}, {"name": "lw_L1", "c": [-323.0, -1134.0142971121597, 2031.950805121871]}, {"name": "lw_L2", "c": [-323.0, -949.8478722898776, 2316.5470621041904]}, {"name": "lw_L3", "c": [-323.0, -696.1135813799141, 2541.3385457875947]}, {"name": "lw_R0", "c": [323.0, -1235.1243114664949, 1708.3939066983721]}, {"name": "lw_R1", "c": [323.0, -1134.0142971121597, 2031.950805121871]}, {"name": "lw_R2", "c": [323.0, -949.8478722898776, 2316.5470621041904]}, {"name": "lw_R3", "c": [323.0, -696.1135813799141, 2541.3385457875947]}], "uwheels": [{"name": "uw_L0", "c": [-450, -549.9982737586779, 2566.537340585164]}, {"name": "uw_L1", "c": [-450, -169.32697719608785, 2687.9934237164935]}, {"name": "uw_L2", "c": [-450, 230.118708556895, 2677.728907674473]}, {"name": "uw_L3", "c": [-450, 604.0496283465395, 2536.8818864723253]}, {"name": "uw_R0", "c": [450, -549.9982737586779, 2566.537340585164]}, {"name": "uw_R1", "c": [450, -169.32697719608785, 2687.9934237164935]}, {"name": "uw_R2", "c": [450, 230.118708556895, 2677.728907674473]}, {"name": "uw_R3", "c": [450, 604.0496283465395, 2536.8818864723253]}], "sprockets": [{"name": "spr_front_L", "c": [-300.0, -1043.9271418041203, 1702.91888054114], "r": 26.533992327263395}, {"name": "spr_rear_L", "c": [-300.0, 557.58895397899, 2405.5686102532513], "r": 26.533992327263395}, {"name": "spr_front_R", "c": [300.0, -1043.9271418041203, 1702.91888054114], "r": 26.533992327263395}, {"name": "spr_rear_R", "c": [300.0, 557.58895397899, 2405.5686102532513], "r": 26.533992327263395}], "coupling": {"XCP": 420.0, "RCP": 1250.0, "SPF": -0.5437747817513533, "SPR": 0.5802172565329949, "anchor": 0.4799655442984406, "lower": -0.5160414999371636}, "C": [0.0, 0.0, 1500.0], "R": 1150.0, "RL": 1290.0, "RU": 1335.0, "LOW": [-1.4812085762900278, -0.5116956300996975], "UPP": [-0.5717000497832626, 0.6230825429619757], "PARK": [0.33780847672350256, 1.5325910694687408], "PARK_L": [0.33780847672350256, 1.3073214229138328], "STAGE1": 0.9095085265067652, "STAGE2": 0.9095085265067652, "U_F": -1.3788101090755203, "U_R": 0.5519080160656472, "R_O": 1090.0, "R_I": 1036.9320153454732, "XC": 300.0, "XT": 0.0, "A": [-1043.9271418041203, 202.91888054113988], "B": [557.58895397899, 905.5686102532512], "HANG_L": -1.3229595730117016, "AZ_A": 22.0, "SC": 1064.9567645550178, "R13": 26.533992327263395, "R11": 22.53910613381482, "UE": 0.5707226654021458, "SKY_END": 0.33780847672350256, "R_RAIL": 1180.0, "R_ARCH": 1104.581368664165, "TILT": 66.2, "LAT": 23.8, "PIER_Y": 0.0, "SHIFT_Y": -237.88951364095448};
+const g = (x, y, z) => new THREE.Vector3(x / 1000, z / 1000, -y / 1000);   // Sculta mm -> scene m (Y up)
+const PIVOT = new THREE.Vector3(0, 1.5, 0);                                  // sphere centre
+const D2R = Math.PI / 180;
+const S1 = META.STAGE1, S2 = META.STAGE2;          // rad: lower alone, then both together
+
+
+/* ---------------- build steps ---------------- */
+const STEPS = [
+ {k:"Build 1", t:"Rooftop base plates", ids:"A-01 … A-04", parts:["plates","grout","anchors","earth_tape"], d:"12 base plates, 150×150×12, on non-shrink grout pads. Each is held by two M12 bonded (chemical) anchors at 80 mm, never drilled through the slab. Four plates carry 25×3 GI earth tape to the building earth."},
+ {k:"Build 2", t:"Wall posts", ids:"B-01", parts:["posts"], d:"12 posts of SHS 40×40×2.5, 1,359.5 long. The two either side of the door are the door jambs."},
+ {k:"Build 3", t:"Base ring and mid girt", ids:"B-02 · B-03 · B-06", parts:["base_ring","mid_girt","splices"], d:"Rolled angle rings tie the posts together. The mid girt stops at the door; the base ring passes under it as the threshold."},
+ {k:"Build 4", t:"Top curb ring", ids:"B-04 · B-05", parts:["top_curb","door_header","wall_braces"], d:"Rolled 65×65×6 angle at EL 1,377.5. The dome turns on this ring, so it must be level to ±3 mm all round. Five bays get X-braces of 30×5 flat: without them the thin posts would bend in a storm."},
+ {k:"Build 5", t:"Telescope pier", ids:"K-01 … K-05", parts:["pier_base","pier_anchors","pier_gussets","pier_column","pier_top"], d:"Ø273×8 pipe, 1,250 to its top plate, on a 450×450×25 plate with four M16 chemical anchors, on the dome centre. It never touches the building."},
+ {k:"Build 6", t:"Profile sheet walls", ids:"C-01 · C-11 · C-12 · C-13", parts:["drip_flashing","cladding","closures","jamb_flashing","vent_inlets","vent_fan"], d:"Colour-coated trapezoidal sheet, ribs vertical, 37 ribs around. Foam closures seal the ribs at top and bottom."},
+ {k:"Build 7", t:"Curved door", ids:"C-02 … C-09", parts:["door_frame","door_stiles","door_skin","hinges","door_hasp","door_sweep"], d:"The door follows the wall's curve, is clad in the same sheet, and swings outward on three hinges."},
+ {k:"Build 8", t:"Load and guide rollers", ids:"D-01 … D-06", parts:["roller_brackets","roller_axles","roller_*","guide_brackets","guide_eccentrics","guide_roller_*"], d:"12 Ø75 PU rollers with their axles pointing at the dome centre, so each one rolls along the ring. 6 Ø60 guide rollers keep the dome centred. Their 12 mm brackets hang from the curb below the hold-down clips' path; each roller's axle sits in a slotted tab to set it to the ring."},
+ {k:"Build 9", t:"Rotating ring and its chain", ids:"E-01 · D-07 · L-01", parts:["base_ring_rot","ring_splices","hold_downs","ring_chain_shim","ring_chain","ring_chain_rollers_a","ring_chain_rollers_b","charge_shoes","home_magnet"], d:"Fabricated channel: a 6 mm plate web plasma-cut in four segments with two rolled 40×6 flats welded on as flanges (a channel can't be rolled this way locally). 540 links of 08B chain on a 2.6 mm shim strip form the drive rack. Twelve hook clips under the curb hold the dome down; four storm pins lock it in place in a storm."},
+ {k:"Build 10", t:"Dome drive", ids:"L-01 · L-02 · M-01", parts:["az_bracket","az_pivot","az_spring","az_gearbox","az_motor","az_sprocket","home_sensor","charge_posts","earth_brush","storm_lock_blocks","storm_lock_pins","control_box","estop","rain_sensor"], d:"A gearmotor on a pivot plate drives a 13-tooth sprocket in the ring chain; a spring keeps it in mesh as the ring runs out of round. Home sensor, charging contacts and an earth brush sit at park. Four storm-lock pins pin the dome down before a cyclone."},
+ {k:"Build 11", t:"Slit arches and upstands", ids:"E-02 · E-03 · E-07", parts:["slit_arches","slit_flange_L","slit_flange_R","flange_splices","flange_seals","slit_end_dam","slit_end_cap","flange_keeper_lips","sill_beam","stops"], d:"Two arches frame the 600 mm slit. 120 mm upstands, plasma-cut from 6 mm plate in two pieces each, carry the lower panel's wheels on UHMW wear caps. A 25×5 lip along each one keeps the panel from lifting. A 5 mm end dam with a UHMW cap closes the slit across its rear end, so wind-driven rain can't run in from behind."},
+ {k:"Build 12", t:"Dome ribs and mid ring", ids:"E-04 … E-06 · E-08", parts:["dome_ribs","gussets","mid_ring"], d:"Eight rolled ribs run from the base ring to the slit arches, braced by a ring at 45°."},
+ {k:"Build 13", t:"Dome skin", ids:"F-01 · F-03", parts:["dome_skin_side_R","dome_skin_side_L","dome_skin_rear","dome_skin_front","gore_caps","rim_flashing"], d:"32 flat-sheet gores, each bent along its meridian, lapped and sealed with a cap strip over every seam. A rim flashing at the bottom carries rain out over the ring channel to drip outside the skirt. The slit cut-out runs 32.7° past the zenith."},
+ {k:"Build 14", t:"Skirt and brush seal", ids:"D-08 · D-09", parts:["skirt","skirt_brush"], d:"The skirt laps 75 mm over the wall, with a brush seal, so rain cannot get into the roller ring."},
+ {k:"Build 15", t:"Shutter drive, inside", ids:"L-03 … L-07", parts:["chain_guide_cheeks","chain_guide_brackets","chain_guide_bolts","chain_guides","chain_guide_tensioners","spr_*","shutter_shafts","shutter_bearings","shutter_couplings","shutter_chains","cross_shaft","shutter_gearbox","shutter_motor","cross_shaft_mounts","shutter_hand_crank","battery_shelf","shutter_controller","battery","battery_straps","limit_switches"], d:"A chain loop runs along each side of the slit inside a captive channel: two steel cheeks with UHMW arcs under each run, so the tight run cannot pull off the curve. A jack-screw take-up at the front idler sets the tension. One self-locking worm gearmotor at the back drives both rear sprockets through jaw couplings and half shafts. Battery and controller sit on a shelf at the back of the ring, out of the telescope's reach."},
+ {k:"Build 16", t:"Upper shutter rails", ids:"H-05", parts:["upper_rails","upper_rail_stops"], d:"Two rolled rails on posts, from in front of the zenith down to 87° at the back. Rubber stops set the upper panel's closed position."},
+ {k:"Build 17", t:"Lower shutter panel", ids:"G-01 … G-09", parts:["lower_skin","lower_skirt_L","lower_skirt_R","lower_rail_L_a","lower_rail_L_b","lower_rail_R_a","lower_rail_R_b","lower_bows","lower_wheel_brackets","lw_*","lower_drive_arms","lower_coupling_clamps","lower_keepers","lower_keeper_brackets","lower_drip_lip","sill_seal","lower_stringers"], d:"800 wide. Two 5 mm stringers carry everything: 8 wheels on the upstands, 8 keeper bearings under the lips, and the drive arms that clamp to the chain loops. A coupling clamp on each rear corner pins the coupling chain's outer run."},
+ {k:"Build 18", t:"Upper shutter panel", ids:"H-01 … H-09", parts:["upper_skin","upper_skirt_L","upper_skirt_R","upper_rail_L_a","upper_rail_L_b","upper_rail_R_a","upper_rail_R_b","upper_bows","uw_*","upper_keepers","upper_keeper_brackets","lap_brush","upper_rear_hood","upper_seal_brushes","upper_coupling_hangers","upper_coupling_axles","upper_coupling_sprockets","upper_coupling_guide","upper_coupling_guide_arms","upper_coupling_chain","coupling_fixed_guide","coupling_guide_brackets","coupling_anchors","upper_side_plates","upper_wheel_axles"], d:"940 wide and 68.5° long, so it covers the drive-arm lane when closed. It has no motor. Two sprockets on each side carry a chain loop: its inner run is pinned to the dome, its outer run to the lower panel, so the upper panel always moves half as far as the lower one. A rear hood with a brush seal hangs from its back edge behind the end dam, and brush strips run under both skirts. Two 5 mm side plates carry its wheels, keeper bearings and coupling bearings, so nothing hangs from the thin skirt sheet."},
+ {k:"Build 19", t:"Sky-Watcher EQ8-R Pro", ids:"K-06", parts:["tel_w_*","tel_m_*"], d:"German equatorial head set to 23.8° latitude: its RA axis points due north at the celestial pole. No wedge is needed. Two 10 kg weights sit about 0.5 m out on the bar to balance the telescope."},
+ {k:"Build 20", t:"EdgeHD 14 and camera", ids:"K-07 · K-08", parts:["tel_o_*"], d:"Celestron EdgeHD 14 (356 mm, f/11) on a Losmandy dovetail. Behind it: a motorised SCT focuser, a filter wheel and a ToupTek full-frame camera. The dovetail is clamped where the tube balances."},
+];
+const T_INTRO = 3.5, T_STEP = 2.9;
+STEPS.forEach((s, i) => { s.t0 = T_INTRO + i * T_STEP; });
+const TB = T_INTRO + STEPS.length * T_STEP;           // build end
+const M = {
+  rot:  {t0: TB,       dur: 13, k:"Mechanism 1", t:"Turning the dome", ids:"D-01 … D-07 · L-01", d:"A gearmotor on the wall drives a 13-tooth sprocket in the roller chain fixed round the ring. The ring rolls over 12 load rollers; 6 guide rollers keep it centred."},
+  drv:  {t0: TB + 13,  dur: 9,  k:"Mechanism 2", t:"The shutter drive, inside", ids:"L-03 … L-07", d:"One worm gearmotor at the back of the slit turns a shaft through both rear sprockets, driving a chain loop along each side of the slit. The battery rides on the dome. (Telescope hidden here.)"},
+  shut: {t0: TB + 22,  dur: 15, k:"Mechanism 3", t:"Opening the shutter", ids:"G · H · L-03", d:"The chain drive lifts the lower panel; the 2:1 coupling chains move the upper panel at half speed, so both slide back together and park behind the zenith. Nothing is driven from outside."},
+  cut:  {t0: TB + 37,  dur: 9,  k:"Cutaway", t:"Inside the observatory", ids:"K · E · L", d:"The telescope rides on its own pier, clear of the building. The slit opens from the horizon to 18° past the zenith; the dome turns to follow the telescope."},
+  close:{t0: TB + 46,  dur: 10, k:"Ready", t:"Closed and weather-tight", ids:"", d:"The telescope goes home: counterweight down, tube at the pole. Closing is the same motion in reverse; the coupling keeps both panels in step."},
+};
+const TEND = M.close.t0 + M.close.dur;
+
+/* ---------------- helpers ---------------- */
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const ease = x => { x = clamp(x); return 1 - Math.pow(1 - x, 3); };
+const ramp = (t, a, b) => smooth((t - a) / (b - a));
+const fmtT = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+/* ---------------- renderer / scene ---------------- */
+const viewer = document.getElementById("viewer");
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(FILM ? 1 : Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.localClippingEnabled = true;
+viewer.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+const bgTex = (() => {                       // night-sky gradient with a few stars
+  const c = document.createElement("canvas"); c.width = 1024; c.height = 512;
+  const x = c.getContext("2d"); const gr = x.createLinearGradient(0, 0, 0, 512);
+  gr.addColorStop(0, "#050816"); gr.addColorStop(.55, "#0d1734"); gr.addColorStop(1, "#1c2a4d");
+  x.fillStyle = gr; x.fillRect(0, 0, 1024, 512);
+  let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 260; i++) { const y = rnd() * 330; x.fillStyle = `rgba(255,255,255,${0.25 + rnd() * 0.6 * (1 - y / 330)})`; x.fillRect(rnd() * 1024, y, rnd() < .1 ? 2 : 1, rnd() < .1 ? 2 : 1); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
+scene.background = bgTex;
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.75;
+
+const camera = new THREE.PerspectiveCamera(34, 16 / 9, 0.05, 200);
+const hemi = new THREE.HemisphereLight(0xbcd2ff, 0x2a2a30, 0.9); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff1dc, 2.4);
+sun.position.set(5, 9, 6); sun.castShadow = true;
+sun.shadow.mapSize.set(FILM ? 2048 : 2048, FILM ? 2048 : 2048);
+Object.assign(sun.shadow.camera, { left: -3.5, right: 3.5, top: 3.5, bottom: -3.5, near: 1, far: 25 });
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.01;
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0x9fb8ff, 0.6); fill.position.set(-6, 3, -4); scene.add(fill);
+
+// surrounding roof (beyond the modelled slab)
+const roof = new THREE.Mesh(new THREE.CircleGeometry(9, 64), new THREE.MeshStandardMaterial({ color: 0x23262e, roughness: 1 }));
+roof.rotation.x = -Math.PI / 2; roof.position.y = -0.126; roof.receiveShadow = true; scene.add(roof);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.enabled = false; controls.target.set(0, 1.3, 0);
+
+/* ---------------- groups ---------------- */
+
+const world = new THREE.Group(); scene.add(world);
+const rotG = new THREE.Group(); world.add(rotG);                 // everything that turns with the dome
+const lowG = new THREE.Group(); const upG = new THREE.Group();   // shutter panels (pivot about x through the centre)
+for (const gp of [lowG, upG]) { gp.position.copy(PIVOT); rotG.add(gp); }
+
+const telTilt = new THREE.Group(); telTilt.position.copy(PIVOT).add(new THREE.Vector3(0, 0, -META.SHIFT_Y / 1000)); telTilt.rotation.x = META.TILT * D2R; world.add(telTilt);   // polar axis
+const telHA = new THREE.Group(); telTilt.add(telHA); const telDec = new THREE.Group(); telHA.add(telDec);
+const ROT_NAMES = /^(base_ring_rot|ring_splices|flange_|hold_downs|skirt|skirt_brush|slit_|dome_|gussets|mid_ring|sill_|gore_caps|rim_flashing|flange_seals|stops|upper_rails|upper_rail_stops|ring_chain|charge_shoes|home_magnet|battery|shutter_|cross_shaft|transfer_chains|chain_guide|limit_switches|spr_|coupling_)/;
+const LOW_NAMES = /^(lower_|lw_)/;
+const UP_NAMES = /^(upper_skin|upper_skirt|upper_rail_[LR]_|upper_bows|uw_|lap_brush|upper_keeper|upper_coupling|upper_rear_hood|upper_seal|upper_side|upper_wheel)/;
+const XRAY = /^(cladding|closures|dome_skin|skin_crests|gore_caps|lower_skin|lower_skirt|upper_skin|upper_skirt|door_skin|skirt$|drip_flashing|jamb_flashing)/;
+
+const parts = {};        // name -> {holder, mesh, mats, appear}
+const mats = [];
+const spinners = [];     // {holder, axis, kind}
+
+function holderFor(name, mesh) {
+  const box = new THREE.Box3().setFromObject(mesh);
+  const c = box.getCenter(new THREE.Vector3());
+  const h = new THREE.Group(); h.name = name + "_h";
+  const meta = [...META.rollers, ...META.guides, ...(META.lwheels || []), ...(META.uwheels || []), ...(META.sprockets || [])].find(m => m.name === name);
+  if (name === "az_sprocket") c.copy(g(META.SC * Math.cos(META.AZ_A * D2R), META.SC * Math.sin(META.AZ_A * D2R), 1500 - 31.5));
+  if (meta) c.copy(g(...meta.c));
+  return { h, c };
+}
+
+function addPart(name, mesh) {
+  const { h, c } = holderFor(name, mesh);
+  let parent = world;
+  if (UP_NAMES.test(name)) parent = upG; else if (LOW_NAMES.test(name)) parent = lowG; else if (ROT_NAMES.test(name)) parent = rotG;
+  else if (/^tel_o_/.test(name)) parent = telDec; else if (/^tel_m_/.test(name)) parent = telHA;
+  // holder sits at the part centre, expressed in the parent's frame
+  const pc = c.clone(); if ([lowG, upG, telDec, telHA].includes(parent)) pc.sub(PIVOT);
+  h.position.copy(pc); h.userData.base = pc.clone();
+  mesh.position.set(-c.x, -c.y, -c.z);
+  mesh.castShadow = !/roof_slab/.test(name); mesh.receiveShadow = true;
+  const pm = [];
+  mesh.material = mesh.material.clone();
+  mesh.material.side = THREE.DoubleSide;
+  if (/TBD/.test(name)) { mesh.material.transparent = true; mesh.material.emissive = new THREE.Color(0x550000); }
+  pm.push(mesh.material); mats.push(mesh.material); const sk = SURF_OF(name); if (sk) patchSurface(mesh.material, sk); window.__allMats = mats;
+  h.add(mesh); parent.add(h);
+  parts[name] = { holder: h, mesh, mats: pm, name };
+  if (/^roller_\d/.test(name)) { const m = META.rollers.find(r => r.name === name); spinners.push({ h, axis: new THREE.Vector3(m.axis[0], 0, -m.axis[1]).normalize(), kind: "roller" }); }
+  if (/^guide_roller_\d/.test(name)) spinners.push({ h, axis: new THREE.Vector3(0, 1, 0), kind: "guide" });
+  if (/^lw_/.test(name)) spinners.push({ h, axis: new THREE.Vector3(1, 0, 0), kind: "lw" });
+  if (/^uw_/.test(name)) spinners.push({ h, axis: new THREE.Vector3(1, 0, 0), kind: "uw" });
+  if (/^spr_/.test(name)) spinners.push({ h, axis: new THREE.Vector3(1, 0, 0), kind: "spr" });
+  if (name === "az_sprocket") spinners.push({ h, axis: new THREE.Vector3(0, 1, 0), kind: "az" });
+}
+
+/* ================= LOOK: procedural PBR, instancing, reflections, bloom, volumetrics, grading ================= */
+let LOOK = !new URLSearchParams(location.search).has("plain");
+// ---- procedural PBR surfaces: no UVs in the model, so surfaces are computed from object-space position in the shader
+const NOISE_GLSL = `
+float h3(vec3 p){ p = fract(p*0.3183099+0.1); p *= 17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+float vn(vec3 x){ vec3 i = floor(x), f = fract(x); f = f*f*(3.0-2.0*f);
+  return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x), mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
+             mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x), mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y), f.z); }
+float fbm(vec3 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++){ s += a*vn(p); p = p*2.03+vec3(1.7,9.2,3.1); a *= 0.5; } return s; }`;
+const SURF = {   // albedo spread, roughness range, bump, scale (per metre), streak stretch
+  sheet:    {alb: [0.90, 1.0], rough: [0.45, 0.72], bump: 0.10, sc: 7.0,  st: [1, 6, 1], metal: 0.35},
+  steel:    {alb: [0.80, 1.03], rough: [0.42, 0.75], bump: 0.18, sc: 22.0, st: [1, 1, 1], metal: 0.55},
+  concrete: {alb: [0.62, 1.08], rough: [0.78, 0.98], bump: 0.55, sc: 9.0,  st: [1, 1, 1], metal: 0.0},
+  shiny:    {alb: [0.96, 1.02], rough: [0.18, 0.32], bump: 0.04, sc: 30.0, st: [1, 1, 1], metal: 0.9},
+};
+function patchSurface(mat, kind) {
+  const S = SURF[kind]; if (!S || !mat.isMeshStandardMaterial || mat.userData.surf) return;
+  mat.userData.surf = kind; mat.metalness = Math.max(mat.metalness, S.metal * 0.6);
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.uSurf = {value: LOOK ? 1 : 0}; mat.userData.shader = sh;
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vObjP;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvObjP = position;");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vObjP; uniform float uSurf;\n${NOISE_GLSL}`)
+      .replace("#include <color_fragment>", `#include <color_fragment>
+        vec3 sp = vObjP*${S.sc.toFixed(2)}*vec3(${S.st.map(v => (1 / v).toFixed(3)).join(",")});
+        float nA = fbm(sp*0.35), nB = fbm(sp*2.7);
+        float alb = mix(${S.alb[0].toFixed(3)}, ${S.alb[1].toFixed(3)}, nA*0.75+nB*0.25);
+        diffuseColor.rgb *= mix(1.0, alb, uSurf);`)
+      .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
+        roughnessFactor = mix(roughnessFactor, mix(${S.rough[0].toFixed(3)}, ${S.rough[1].toFixed(3)}, fbm(sp*1.3)), uSurf);`)
+      .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+        { float e = 0.02; vec3 q = sp*3.0; float b0 = fbm(q);
+          vec3 gr = vec3(fbm(q+vec3(e,0,0))-b0, fbm(q+vec3(0,e,0))-b0, fbm(q+vec3(0,0,e))-b0)/e;
+          normal = normalize(normal - uSurf*${S.bump.toFixed(3)}*0.12*(gr - dot(gr, normal)*normal)); }`);
+  };
+  mat.customProgramCacheKey = () => "surf-" + kind;
+  mat.needsUpdate = true;
+}
+const SURF_OF = n =>
+  /^(roof_slab|grout)/.test(n) ? "concrete" :
+  /^(cladding|dome_skin|skin_crests|gore_caps|lower_skin|upper_skin|lower_skirt|upper_skirt|door_skin|drip_flashing|jamb_flashing|closures|skirt$)/.test(n) ? "sheet" :
+  /^(tel_o_(corrector|primary|secondary)|cross_shaft|shutter_shafts|roller_axles|charge_posts|chain_guide_bolts|chain_guide_tensioners)/.test(n) ? "shiny" :
+  /^(posts|base_ring|mid_girt|top_curb|door_|slit_|dome_ribs|mid_ring|sill_|gussets|plates|anchors|splices|roller_brackets|guide_brackets|hold_downs|pier_|az_bracket|battery_shelf|chain_guide_brackets|chain_guide_cheeks|upper_rails|lower_rail|upper_rail|lower_bows|upper_bows|lower_drive_arms|cross_shaft_mounts|stops|base_ring_rot)/.test(n) ? "steel" : null;
+
+// ---- surroundings, built procedurally with instancing
+const lookG = new THREE.Group(); scene.add(lookG);
+let seedL = 99; const rL = () => (seedL = (seedL * 16807) % 2147483647) / 2147483647;
+roof.visible = false;
+const concreteMat = new THREE.MeshStandardMaterial({color: 0x3a3d44, roughness: 0.9, transparent: true, opacity: 0.78});
+patchSurface(concreteMat, "concrete");
+// planar reflection: a wet rooftop round the dome
+let mirror = null;
+{
+  const ring = new THREE.RingGeometry(1.35, 11, 96, 1); ring.rotateX(-Math.PI / 2);
+  mirror = new Reflector(ring, {clipBias: 0.003, textureWidth: 1024, textureHeight: 1024, color: 0x6d7480});
+  mirror.position.y = -0.124; lookG.add(mirror);
+  const top = new THREE.Mesh(ring.clone(), concreteMat); top.position.y = -0.122; top.receiveShadow = true; lookG.add(top);
+}
+// parapet + railing posts + rails (instanced)
+{
+  const R = 10.5, postGeo = new THREE.CylinderGeometry(0.022, 0.022, 1.05, 8), n = 120;
+  const posts = new THREE.InstancedMesh(postGeo, new THREE.MeshStandardMaterial({color: 0x9aa1ab, metalness: 0.85, roughness: 0.35}), n);
+  const m = new THREE.Matrix4();
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; m.makeTranslation(Math.cos(a) * R, 0.4, Math.sin(a) * R); posts.setMatrixAt(i, m); }
+  lookG.add(posts);
+  for (const y of [0.45, 0.92]) { const rail = new THREE.Mesh(new THREE.TorusGeometry(R, 0.018, 6, 160), posts.material); rail.rotation.x = Math.PI / 2; rail.position.y = y; lookG.add(rail); }
+  const wall = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.15, R + 0.15, 0.35, 96, 1, true), concreteMat.clone()); wall.material.side = THREE.DoubleSide; wall.material.transparent = false; wall.position.y = 0.05; lookG.add(wall);
+}
+// rooftop clutter: AC units and water tanks, scattered with a fixed seed
+{
+  const ac = new THREE.InstancedMesh(new THREE.BoxGeometry(0.9, 0.6, 0.45), new THREE.MeshStandardMaterial({color: 0xbfc4ca, roughness: 0.6, metalness: 0.3}), 10);
+  const tank = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.55, 0.55, 1.2, 28), new THREE.MeshStandardMaterial({color: 0x2a3b66, roughness: 0.5, metalness: 0.2}), 4);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(1, 1, 1);
+  for (let i = 0; i < 10; i++) { const a = 0.6 + i * 0.32 + rL() * 0.1, r = 8.6 + rL() * 1.0; q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), -a); m.compose(new THREE.Vector3(Math.cos(a) * r, 0.18, Math.sin(a) * r), q, s); ac.setMatrixAt(i, m); }
+  for (let i = 0; i < 4; i++) { const a = 4.0 + i * 0.35, r = 8.4; m.makeTranslation(Math.cos(a) * r, 0.48, Math.sin(a) * r); tank.setMatrixAt(i, m); }
+  ac.castShadow = tank.castShadow = true; lookG.add(ac, tank);
+}
+// Dhaka skyline: ~420 buildings in one instanced mesh, lit windows drawn by the shader (they bloom)
+const cityMat = new THREE.MeshStandardMaterial({color: 0x0c0f16, roughness: 0.9, metalness: 0.1});
+cityMat.onBeforeCompile = sh => {
+  sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vWP; varying float vSeed;")
+    .replace("#include <begin_vertex>", "#include <begin_vertex>\nvec4 wp4 = modelMatrix*instanceMatrix*vec4(position,1.0); vWP = wp4.xyz; vSeed = float(gl_InstanceID);");
+  sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vWP; varying float vSeed;\n${NOISE_GLSL}`)
+    .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+      { vec2 cell = vec2(floor((vWP.x+vWP.z)*0.85), floor(vWP.y*0.62));
+        vec2 f = fract(vec2((vWP.x+vWP.z)*0.85, vWP.y*0.62));
+        float win = step(0.25,f.x)*step(f.x,0.75)*step(0.3,f.y)*step(f.y,0.8);
+        float lit = step(0.8, h3(vec3(cell, vSeed)));
+        vec3 wc = mix(vec3(1.0,0.62,0.28), vec3(0.75,0.85,1.0), step(0.75, h3(vec3(cell.yx, vSeed+3.0))));
+        totalEmissiveRadiance += win*lit*wc*1.8*step(0.5, vWP.y+14.0); }`);
+};
+{
+  const N = 420, city = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), cityMat, N), m = new THREE.Matrix4(), q = new THREE.Quaternion();
+  for (let i = 0; i < N; i++) { const a = rL() * Math.PI * 2, r = 75 + Math.pow(rL(), 0.7) * 120, w = 8 + rL() * 14, h = 6 + Math.pow(rL(), 2.4) * 30, d = 6 + rL() * 10;
+    q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), rL() * 3); m.compose(new THREE.Vector3(Math.cos(a) * r, h / 2 - 16, Math.sin(a) * r), q, new THREE.Vector3(w, h, d)); city.setMatrixAt(i, m); }
+  lookG.add(city);
+}
+scene.fog = new THREE.FogExp2(0x0b1226, 0.012);
+// ---- emissive status lights (bloom) and a red work lamp with a light cone
+const ledMat = c => new THREE.MeshStandardMaterial({color: 0x000000, emissive: c, emissiveIntensity: 4, toneMapped: true});
+const LEDS = [];
+function addLed(partName, offset, color) { LEDS.push({partName, offset, mesh: new THREE.Mesh(new THREE.SphereGeometry(0.008, 12, 8), ledMat(color))}); }
+addLed("control_box", [0, 0.06, 0.07], 0x33ff66); addLed("control_box", [0.03, 0.06, 0.07], 0xffaa22);
+addLed("shutter_controller", [0, 0.07, 0.04], 0x33ff66); addLed("battery", [0.12, 0.08, 0.09], 0x40a0ff);
+addLed("az_motor", [0, 0.07, 0.05], 0xff3322);
+const lamp = new THREE.Group(); lamp.position.set(-0.78, 1.32, -0.78); lookG.add(lamp);
+lamp.add(new THREE.Mesh(new THREE.SphereGeometry(0.022, 16, 10), ledMat(0xff2a12)));
+const lampLight = new THREE.PointLight(0xff2a12, 0.9, 2.6, 2); lamp.add(lampLight);
+// fake volumetric cones: additive, fade along the cone and at its edges, with slow drifting dust
+const VOL = {vertexShader: `varying vec2 vUv; varying vec3 vN; varying vec3 vV; varying vec3 vWp;
+    void main(){ vUv = uv; vec4 wp = modelMatrix*vec4(position,1.0); vWp = wp.xyz; vN = normalize(mat3(modelMatrix)*normal); vV = normalize(cameraPosition-wp.xyz); gl_Position = projectionMatrix*viewMatrix*wp; }`,
+  fragmentShader: `uniform vec3 uCol; uniform float uAmt; uniform float uTime; varying vec2 vUv; varying vec3 vN; varying vec3 vV; varying vec3 vWp; ${NOISE_GLSL}
+    void main(){ float along = pow(vUv.y, 1.6); float edge = pow(abs(dot(normalize(vN), normalize(vV))), 1.8);
+      float dust = 0.65 + 0.35*fbm(vWp*6.0 + vec3(0.0, uTime*0.15, uTime*0.05));
+      gl_FragColor = vec4(uCol*uAmt*along*edge*dust, 1.0); }`};
+function volCone(r0, r1, len, col) {
+  const geo = new THREE.CylinderGeometry(r0, r1, len, 40, 1, true); geo.translate(0, -len / 2, 0);
+  const mat = new THREE.ShaderMaterial({...VOL, uniforms: {uCol: {value: new THREE.Color(col)}, uAmt: {value: 0.0}, uTime: {value: 0}}, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false});
+  return new THREE.Mesh(geo, mat);
+}
+const lampCone = volCone(0.015, 0.55, 1.4, 0xff3a1a); lampCone.position.copy(lamp.position); lampCone.lookAt(new THREE.Vector3(0, 0.2, 0)); lampCone.rotateX(-Math.PI / 2); lookG.add(lampCone);
+// moonlight shaft through the open slit (follows the dome)
+const moonDir = new THREE.Vector3().copy(sun.position).normalize();
+const shaft = volCone(0.30, 0.42, 3.2, 0x9fc2ff); scene.add(shaft);
+const slitLocal = new THREE.Vector3(0, PIVOT.y + 1.0, 0.42);
+// ---- post-processing: bloom + output + colour grade (lift / gamma / gain, split-toning, saturation, vignette, grain)
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(16, 16, {type: THREE.HalfFloatType, samples: FILM ? 0 : 4}));
+composer.addPass(new RenderPass(scene, camera));
+// guard: a single NaN/Inf pixel (grazing reflections, half-float overflow) would be smeared into black blocks by bloom
+composer.addPass(new ShaderPass({uniforms: {tDiffuse: {value: null}},
+  vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
+  fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
+    void main(){ vec4 c = texture2D(tDiffuse, vUv);
+      bool bad = any(isnan(c)) || any(isinf(c)) || any(greaterThan(abs(c), vec4(6e4)));
+      gl_FragColor = bad ? vec4(0.0, 0.0, 0.0, 1.0) : clamp(c, 0.0, 64.0); }`}));
+const bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), 0.42, 0.5, 1.05); composer.addPass(bloom);
+composer.addPass(new OutputPass());
+const grade = new ShaderPass({uniforms: {tDiffuse: {value: null}, uTime: {value: 0}, uAmt: {value: 1}},
+  vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime; uniform float uAmt; varying vec2 vUv;
+    float rnd(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)) + uTime*7.0)*43758.5453); }
+    void main(){ vec3 c0 = texture2D(tDiffuse, vUv).rgb, c = c0;
+      vec3 lift = vec3(0.010,0.015,0.03), gain = vec3(0.99,0.97,0.95), gam = vec3(0.97,1.0,1.04);
+      c = pow(max(c*gain + lift*(1.0-c), 0.0), gam);
+      float l = dot(c, vec3(0.2126,0.7152,0.0722));
+      c += mix(vec3(-0.012,0.004,0.03), vec3(0.03,0.01,-0.025), smoothstep(0.15,0.75,l));      // teal shadows, warm highlights
+      c = mix(vec3(l), c, 1.08); c = (c-0.5)*1.06+0.5;                                          // saturation, contrast
+      vec2 d = vUv-0.5; c *= mix(1.0, 1.0-dot(d,d)*0.9, 0.85);                                  // vignette
+      c += (rnd(vUv*vec2(1920.0,1080.0))-0.5)*0.018;                                            // fine grain
+      gl_FragColor = vec4(mix(c0, c, uAmt), 1.0); }`});
+composer.addPass(grade);
+function lookResize(w, h) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); bloom.resolution.set(w * 0.5, h * 0.5); if (mirror) mirror.getRenderTarget().setSize(Math.min(1024, w), Math.min(1024, h)); }
+function lookFrame(t, shutterOpen) {
+  if (!LOOK) return;
+  for (const L of LEDS) if (!L.mesh.parent && parts[L.partName]) { L.mesh.position.set(...L.offset); parts[L.partName].holder.add(L.mesh); }
+  for (const L of LEDS) L.mesh.visible = !!parts[L.partName] && parts[L.partName].holder.visible;
+  lampCone.material.uniforms.uTime.value = t; lampCone.material.uniforms.uAmt.value = 0.22;
+  // shaft: from the slit, along the key light, only while the slit is open
+  rotG.updateMatrixWorld(true); const p = rotG.localToWorld(slitLocal.clone());
+  shaft.position.copy(p).addScaledVector(moonDir, 0.15); shaft.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), moonDir);
+  const facing = Math.max(0, rotG.localToWorld(new THREE.Vector3(0, 0, 1)).sub(rotG.localToWorld(new THREE.Vector3())).normalize().dot(new THREE.Vector3(moonDir.x, 0, moonDir.z).normalize()));
+  shaft.material.uniforms.uAmt.value = 0.16 * shutterOpen * (0.35 + 0.65 * facing); shaft.material.uniforms.uTime.value = t; shaft.visible = shutterOpen > 0.02;
+  grade.uniforms.uTime.value = FILM ? t : performance.now() / 1000;
+}
+window.__lk = () => ({lookG, shaft, mirror, cam: camera.position.toArray()});
+function setLook(on) {
+  LOOK = on; lookG.visible = on; shaft.visible = on; roof.visible = !on; scene.fog = on ? scene.fog || new THREE.FogExp2(0x0b1226, 0.012) : null;
+  for (const L of LEDS) L.mesh.visible = on;
+  for (const m of mats) if (m.userData.shader) m.userData.shader.uniforms.uSurf.value = on ? 1 : 0;
+  concreteMat.userData.shader && (concreteMat.userData.shader.uniforms.uSurf.value = 1);
+  const b = document.getElementById("look"); if (b) b.classList.toggle("on", on);
+}
+
+/* ---------------- moving chain rollers (the chain plates are part of the model) ---------------- */
+const rollerMat = new THREE.MeshStandardMaterial({ color: 0xd0d3d8, metalness: 0.9, roughness: 0.3 });
+const rollerGeo = new THREE.CylinderGeometry(0.00425, 0.00425, 0.0078, 10); rollerGeo.rotateZ(Math.PI / 2);
+function loopFn(ua, ub, ro, ri) {                 // closed chain path round two sprockets on the slit arc (Sculta y, z-WALL in mm)
+  const rc = (ro + ri) / 2, h = (ro - ri) / 2;
+  const L1 = (ub - ua) * ro, L2 = Math.PI * h, L3 = (ub - ua) * ri, L = L1 + L2 + L3 + L2;
+  const N = u => [Math.sin(u), Math.cos(u)], Tg = u => [Math.cos(u), -Math.sin(u)];
+  const at = s => {
+    s = ((s % L) + L) % L;
+    if (s < L1) { const u = ua + s / ro; return [ro * Math.sin(u), ro * Math.cos(u)]; } s -= L1;
+    if (s < L2) { const f = s / h, n = N(ub), t = Tg(ub), c = [rc * n[0], rc * n[1]]; return [c[0] + h * (Math.cos(f) * n[0] + Math.sin(f) * t[0]), c[1] + h * (Math.cos(f) * n[1] + Math.sin(f) * t[1])]; } s -= L2;
+    if (s < L3) { const u = ub - s / ri; return [ri * Math.sin(u), ri * Math.cos(u)]; } s -= L3;
+    const f = s / h, n = N(ua), t = Tg(ua), c = [rc * n[0], rc * n[1]];
+    return [c[0] + h * (-Math.cos(f) * n[0] - Math.sin(f) * t[0]), c[1] + h * (-Math.cos(f) * n[1] - Math.sin(f) * t[1])];
+  };
+  return { at, L };
+}
+function stadiumFn(A, B, r) {
+  const dy = B[0] - A[0], dz = B[1] - A[1], D = Math.hypot(dy, dz), d = [dy / D, dz / D], n = [-d[1], d[0]], L = 2 * D + 2 * Math.PI * r;
+  const at = s => {
+    s = ((s % L) + L) % L;
+    if (s < D) return [A[0] + r * n[0] + d[0] * s, A[1] + r * n[1] + d[1] * s]; s -= D;
+    if (s < Math.PI * r) { const f = s / r; return [B[0] + r * (Math.cos(f) * n[0] + Math.sin(f) * d[0]), B[1] + r * (Math.cos(f) * n[1] + Math.sin(f) * d[1])]; } s -= Math.PI * r;
+    if (s < D) return [B[0] - r * n[0] - d[0] * s, B[1] - r * n[1] - d[1] * s]; s -= D;
+    const f = s / r; return [A[0] + r * (-Math.cos(f) * n[0] - Math.sin(f) * d[0]), A[1] + r * (-Math.cos(f) * n[1] - Math.sin(f) * d[1])];
+  };
+  return { at, L };
+}
+const chainSets = [];
+function addChain(fn, xmm) {
+  const n = Math.floor(fn.L / 12.7);
+  const im = new THREE.InstancedMesh(rollerGeo, rollerMat, n); im.frustumCulled = false; rotG.add(im);
+  chainSets.push({ fn, n, im, x: xmm / 1000 });
+}
+for (const sx of [-1, 1]) {
+  addChain(loopFn(META.U_F, META.U_R, META.R_O, META.R_I), sx * META.XC);
+}
+const _m4 = new THREE.Matrix4();
+function placeChains(travelMain, travelTransfer, vis) {
+  chainSets.forEach((c, k) => {
+    c.im.visible = vis;
+    const tr = travelMain, step = c.fn.L / c.n;
+    for (let i = 0; i < c.n; i++) { const p = c.fn.at(i * step + tr); _m4.makeTranslation(c.x, (1500 + p[1]) / 1000, -p[0] / 1000); c.im.setMatrixAt(i, _m4); }
+    c.im.instanceMatrix.needsUpdate = true;
+  });
+}
+const concept = new THREE.Group(); concept.userData.items = [];
+/* ---------------- labels ---------------- */
+const labelsEl = document.getElementById("labels");
+const LABELS = [];
+function label(text, posFn, t0, t1, cls = "") {
+  const el = document.createElement("div"); el.className = "lbl " + cls; el.textContent = text; labelsEl.appendChild(el);
+  LABELS.push({ el, posFn, t0, t1 });
+}
+const wpos = (obj, off = new THREE.Vector3()) => () => obj.localToWorld(off.clone());
+const fixed = v => () => v.clone();
+
+/* ---------------- timeline state ---------------- */
+let T = 0, playing = !FILM && !EXPLORE, xrayUser = false, cutUser = false, freeCam = EXPLORE;
+const camKeys = [];
+function key(t, p, l) { camKeys.push({ t, p: new THREE.Vector3(...p), l: new THREE.Vector3(...l) }); }
+// intro + build orbit
+key(0, [6.4, 3.9, 8.4], [0, 0.5, 0]);
+STEPS.forEach((s, i) => {
+  const a = 0.62 + i * 0.105; const r = 7.6 + 0.4 * Math.sin(i * 0.5);
+  const ty = Math.min(1.3, 0.35 + i * 0.07);
+  key(s.t0 + 0.6, [r * Math.sin(a), 2.7 + i * 0.07, r * Math.cos(a)], [0, ty, 0]);
+});
+camKeys.splice(camKeys.length - 2, 2);          // builds 19-20: come in close to watch the telescope go in
+key(STEPS[18].t0 + 0.6, [5.0, 2.7, -1.9], [0, 1.25, -0.35]);
+key(STEPS[19].t0 + 0.6, [5.2, 2.9, 0.2], [0, 1.45, -0.1]);
+key(STEPS[19].t0 + 2.7, [5.0, 3.1, 1.5], [0, 1.5, -0.1]);
+key(TB - 0.3, [-5.2, 3.8, 6.3], [0, 1.4, 0]);
+// mechanism 1: dome drive and rollers (x-ray), camera stays inside
+key(M.rot.t0 + 1.8, [0.30, 1.78, 0.25], [1.0, 1.45, -0.42]);
+key(M.rot.t0 + 6.0, [0.40, 1.72, -0.08], [1.02, 1.44, -0.36]);
+key(M.rot.t0 + 9.5, [0.30, 1.76, -0.62], [1.10, 1.42, -0.42]);
+key(M.rot.t0 + 12.6, [0.50, 1.78, 0.40], [0.0, 1.43, 1.10]);
+// mechanism 2: shutter drive, inside
+key(M.drv.t0 + 1.8, [0.75, 1.25, 0.60], [-0.30, 1.95, -0.60]);
+key(M.drv.t0 + 5.0, [0.60, 1.20, 0.75], [-0.35, 1.90, -0.55]);
+key(M.drv.t0 + 8.6, [0.55, 1.35, 0.70], [0.25, 2.30, -0.20]);
+// mechanism 3: shutter from the side
+key(M.shut.t0 + 1.6, [4.7, 3.0, 1.3], [0, 2.0, -0.1]);
+key(M.shut.t0 + 8.0, [4.6, 3.5, -0.6], [0, 2.15, -0.3]);
+key(M.shut.t0 + 14.6, [4.3, 3.4, -2.2], [0, 2.1, -0.4]);
+// cutaway
+key(M.cut.t0 + 2.2, [5.2, 2.4, 2.6], [0, 1.4, 0]);
+key(M.cut.t0 + 8.6, [4.6, 2.9, -2.9], [0, 1.5, 0]);
+// close
+key(M.close.t0 + 5.0, [5.8, 3.2, 6.4], [0, 1.3, 0]);
+key(TEND, [6.6, 3.6, 7.6], [0, 1.25, 0]);
+
+function cyl(p) { return { a: Math.atan2(p.x, p.z), r: Math.hypot(p.x, p.z), y: p.y }; }
+function camAt(t) {
+  let i = 0; while (i < camKeys.length - 2 && t > camKeys[i + 1].t) i++;
+  const A = camKeys[i], B = camKeys[i + 1]; const f = smooth((t - A.t) / Math.max(1e-6, B.t - A.t));
+  // orbit around the building: interpolate angle, radius and height (never through the dome)
+  const ca = cyl(A.p), cb = cyl(B.p);
+  let da = cb.a - ca.a; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+  const a = ca.a + da * f;
+  let r = ca.r + (cb.r - ca.r) * f;
+  const swing = Math.abs(da) > 0.6 ? Math.sin(Math.PI * f) * Math.min(1.6, Math.abs(da) * 0.9) : 0;   // pull out on big swings
+  r += swing;
+  const y = ca.y + (cb.y - ca.y) * f + swing * 0.35;
+  return { p: new THREE.Vector3(r * Math.sin(a), y, r * Math.cos(a)), l: A.l.clone().lerp(B.l, f) };
+}
+function domeAz(t) {                    // degrees
+  const r = M.rot; return 360 * smooth((t - (r.t0 + 2.0)) / 9.0);
+}
+function shutterAng(t) {                // [lower, upper] in rad, along the dome from closed
+  const s = M.shut, c = M.close;
+  let p = smooth((t - (s.t0 + 2.2)) / 10.2);              // one motion: the 2:1 coupling moves both panels at once
+  if (t > c.t0) p = 1 - smooth((t - (c.t0 + 0.4)) / 7.8);
+  return [(S1 + S2) * p, S2 * p];
+}
+function telPose(t) {                  // [Dec-axis angle, RA angle] in the mount frame. Home: counterweight down, tube at the pole.
+  const s = M.shut, c = M.close, cu = M.cut;
+  let f = smooth((t - (s.t0 + 12.4)) / 2.6);
+  if (t > cu.t0) f = 1;
+  if (t > c.t0) f = 1 - smooth((t - c.t0) / 0.9);
+  return [90 + (44 - 90) * f, 90 + (180 - 90) * f];      // slews to 70° up in the north, through the slit
+}
+function telHide(t) { const r = M.rot, d = M.drv; return ramp(t, r.t0, r.t0 + 1.0) * (1 - ramp(t, d.t0 + d.dur - 1.0, d.t0 + d.dur)); }
+function xrayAmt(t) {
+  const r = M.rot, d = M.drv, s = M.shut;
+  const a = ramp(t, r.t0, r.t0 + 1.5) * (1 - ramp(t, d.t0 + d.dur - 1.2, d.t0 + d.dur));
+  const b = 0.62 * ramp(t, s.t0 - 0.2, s.t0 + 1.0) * (1 - ramp(t, s.t0 + s.dur - 1.0, s.t0 + s.dur));
+  return Math.max(a, b);
+}
+function cutX(t) {                      // clipping plane x (m); 99 = off
+  if (EXPLORE) return 99;
+  const c = M.cut, s19 = STEPS[18].t0;
+  const f = Math.max(ramp(t, c.t0 + 0.3, c.t0 + 2.4) * (1 - ramp(t, c.t0 + 7.8, c.t0 + 9)), ramp(t, s19 - 0.6, s19 + 0.5) * (1 - ramp(t, TB - 0.3, TB + 0.8)));
+  return f <= 0.001 ? 99 : 1.7 - 1.7 * f;
+}
+
+const clipPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 99);
+
+function chapterAt(t) {
+  if (EXPLORE && t >= TB - 1e-3) return { k: "", t: "Complete dome · control room", ids: "", d: "Every part is in place. Use the control room to point the telescope, turn the dome and open the shutter. Drag to orbit, scroll to zoom, right-drag to pan; X-ray and Cutaway show the inside.", idx: STEPS.length };
+  if (EXPLORE && t < T_INTRO) return { k: "", t: "Roof slab", ids: "", d: "The bare roof. Step forward to add the parts in build order.", idx: -1 };
+  if (t < T_INTRO) return { k: "IUB CORE", t: "Building a 2.3 m dome observatory", d: "Rooftop, steel frame, profile sheet, rotating dome with a two-panel shutter.", idx: -1 };
+  for (let i = STEPS.length - 1; i >= 0; i--) if (t >= STEPS[i].t0 && t < TB) return { ...STEPS[i], idx: i };
+  const ks = ["rot", "drv", "shut", "cut", "close"];
+  for (let j = ks.length - 1; j >= 0; j--) if (t >= M[ks[j]].t0) return { ...M[ks[j]], idx: STEPS.length + j };
+  return { idx: -1 };
+}
+
+function partAppear(name, t) {
+  for (const s of STEPS) {
+    const list = s.parts;
+    const idx = list.findIndex(p => p.endsWith("*") ? name.startsWith(p.slice(0, -1)) : p === name);
+    if (idx >= 0) {
+      let d = idx * 0.28;
+      if (p_isStar(list, name)) { const n = parseInt(name.replace(/\D+/g, "")) || 0; d = list.findIndex(p => p.endsWith("*") && name.startsWith(p.slice(0, -1))) * 0.28 + n * 0.09; }
+      return s.t0 + Math.min(d, 2.2);
+    }
+  }
+  return 0;
+}
+function p_isStar(list, name) { return list.some(p => p.endsWith("*") && name.startsWith(p.slice(0, -1))); }
+
+/* ---------------- frame ---------------- */
+const capEl = { box: document.getElementById("cap"), k: document.getElementById("capk"), t: document.getElementById("capt"), d: document.getElementById("capd") };
+const endEl = document.getElementById("endcard");
+const progEl = document.getElementById("progbar");
+let lastChap = null;
+
+function renderAt(t) {
+  T = t;
+  // parts: appear (drop + fade)
+  for (const name in parts) {
+    const P = parts[name]; const ta = P.appear;
+    const f = name === "roof_slab" ? 1 : ease((t - ta) / 0.95);
+    P.holder.visible = f > 0.001;
+    P.holder.position.copy(P.holder.userData.base); P.holder.position.y += (1 - f) * 0.9;
+    let op = f;
+    const xr = Math.max(LIVE ? 0 : xrayAmt(t), xrayUser ? 1 : 0);
+    if (XRAY.test(name)) op *= 1 - 0.86 * xr;
+    if (/^tel_/.test(name) && !LIVE) op *= 1 - telHide(t);
+    for (const m of P.mats) {
+      const tbd = /TBD/.test(name);
+      const want = tbd ? Math.min(op, (0.55 + 0.3 * Math.sin(t * 5) * (t > STEPS[16].t0 && t < TB ? 1 : 0)) * (1 - 0.85 * ramp(t, M.rot.t0, M.rot.t0 + 1.5))) : op;
+      m.opacity = want; m.transparent = tbd || want < 0.999; m.depthWrite = want > 0.6;
+      m.clippingPlanes = /^tel_/.test(name) ? [] : [clipPlane];
+    }
+    P.mesh.castShadow = op > 0.6 && name !== "roof_slab";
+  }
+  // dome rotation
+  const azd = LIVE ? live.az : domeAz(t); rotG.rotation.y = azd * D2R;
+  // shutter: one motion, lower panel at twice the upper panel's angle (2:1 coupling)
+  const [la, ua] = LIVE ? liveShutterAng() : shutterAng(t);
+  lowG.rotation.x = -la; upG.rotation.x = -ua;
+  const [tdec, tha] = LIVE ? [live.alt, live.ha] : telPose(t); telHA.rotation.y = tha * D2R; telDec.rotation.x = -tdec * D2R;
+  const travel = la * META.R_O;                         // mm of chain past the drive sprocket
+  const sprA = -travel / META.R13;                      // all shutter sprockets turn together
+  placeChains(travel, -sprA * META.R11, parts["shutter_chains"] ? parts["shutter_chains"].holder.visible : false);
+  const azr = azd * D2R;
+  for (const s of spinners) {
+    let ang = 0;
+    if (s.kind === "roller") ang = -azr * 1143 / 37.5;
+    if (s.kind === "guide") ang = azr * 1100 / 25;
+    if (s.kind === "lw") ang = -la * (META.R_ARCH + 148) / 20;
+    if (s.kind === "uw") ang = -ua * (META.R_RAIL + 20) / 20;
+    if (s.kind === "spr") ang = sprA;
+    if (s.kind === "az") ang = azr * 1094 / META.R13;
+    s.h.quaternion.setFromAxisAngle(s.axis, ang);
+  }
+  rollerMat.clippingPlanes = [clipPlane];
+
+  // clipping
+  const cx = cutUser ? 0 : LIVE ? 1e3 : cutX(t); clipPlane.constant = cx;
+
+  // camera
+  if (!freeCam) { const c = camAt(t); camera.position.copy(c.p); camera.lookAt(c.l); controls.target.copy(c.l); }
+  // captions
+  const ch = chapterAt(t);
+  if (ch.t !== lastChap) {
+    lastChap = ch.t; capEl.k.textContent = ch.k ? `${ch.k}${ch.ids ? "  ·  " + ch.ids : ""}` : ""; capEl.t.textContent = ch.t || ""; capEl.d.textContent = ch.d || "";
+    document.querySelectorAll(".chapters li[data-i]").forEach(li => { const i = +li.dataset.i; li.classList.toggle("on", i === ch.idx); li.classList.toggle("done", i < ch.idx); });
+    const info = document.getElementById("info");
+    if (info) info.innerHTML = ch.t ? `<b>${ch.t}</b>${ch.ids ? ` <span style="color:#9aa6c2">· ${ch.ids}</span>` : ""}<br>${ch.d || ""}` : "";
+  }
+  // caption fade near chapter switches
+  const nextBoundary = [T_INTRO, ...STEPS.map(s => s.t0 + T_STEP), M.rot.t0 + M.rot.dur, M.drv.t0 + M.drv.dur, M.shut.t0 + M.shut.dur, M.cut.t0 + M.cut.dur].find(b => b > t) ?? TEND;
+  const startB = [0, ...STEPS.map(s => s.t0), M.rot.t0, M.drv.t0, M.shut.t0, M.cut.t0, M.close.t0].filter(b => b <= t).pop() ?? 0;
+  const capOp = Math.min(ramp(t, startB + 0.05, startB + 0.45), 1 - ramp(t, nextBoundary - 0.25, nextBoundary)) * (1 - ramp(t, TEND - 3.2, TEND - 2.4));
+  capEl.box.style.opacity = LIVE || (t >= TB + 0 && t < TB + 0.05) ? 0 : capOp.toFixed(3);
+  endEl.style.opacity = ramp(t, TEND - 2.6, TEND - 1.2).toFixed(3);
+  progEl.style.width = (100 * t / TEND).toFixed(2) + "%";
+
+  if (LOOK) { lookFrame(t, clamp((la + ua) / (S1 + 2 * S2))); composer.render(); } else renderer.render(scene, camera);
+  // labels after render (camera final)
+  const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight;
+  for (const L of LABELS) {
+    const vis = !LIVE && t >= L.t0 && t <= L.t1; const op = Math.min(ramp(t, L.t0, L.t0 + 0.4), 1 - ramp(t, L.t1 - 0.4, L.t1));
+    if (!vis || op <= 0) { L.el.style.opacity = 0; continue; }
+    const p = L.posFn().project(camera);
+    if (p.z > 1) { L.el.style.opacity = 0; continue; }
+    L.el.style.left = ((p.x + 1) / 2 * w).toFixed(1) + "px"; L.el.style.top = ((1 - p.y) / 2 * h - 20).toFixed(1) + "px"; L.el.style.opacity = op.toFixed(3);
+  }
+}
+
+/* ---------------- sizing ---------------- */
+function resize() {
+  const w = viewer.clientWidth, h = viewer.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); lookResize(w, h);
+}
+new ResizeObserver(resize).observe(viewer);
+
+/* ---------------- UI ---------------- */
+const chapUl = document.getElementById("chapters");
+function addLi(i, title, ids, t0) {
+  const li = document.createElement("li"); li.dataset.i = i; li.innerHTML = `<span class="n">${i + 1}</span><span><div class="tt">${title}</div><div class="ids">${ids}</div></span>`;
+  li.onclick = () => { seek(EXPLORE ? (i < STEPS.length ? STEPS[i].t0 + T_STEP - 0.05 : TB) : t0 + 0.01); }; chapUl.appendChild(li);
+}
+const sep = txt => { const li = document.createElement("li"); li.className = "sep"; li.textContent = txt; chapUl.appendChild(li); };
+sep("Build sequence"); STEPS.forEach((s, i) => addLi(i, s.t, s.ids, s.t0));
+if (EXPLORE) { sep("Finished"); addLi(STEPS.length, "Complete dome · control room", "Drive the dome, shutter and telescope", TB); }
+else { sep("Mechanisms"); ["rot", "drv", "shut", "cut", "close"].forEach((k, j) => addLi(STEPS.length + j, M[k].t, M[k].ids, M[k].t0)); }
+const tb = document.querySelector("#steps tbody");
+STEPS.forEach((s, i) => { const tr = document.createElement("tr"); tr.innerHTML = `<td>${i + 1}</td><td><b>${s.t}</b></td><td class="id">${s.ids}</td><td>${s.d}</td>`; tr.style.cursor = "pointer"; tr.onclick = () => { seek(s.t0 + 0.01); viewer.scrollIntoView({ behavior: "smooth", block: "center" }); }; tb.appendChild(tr); });
+
+const playBtn = document.getElementById("play"), scrub = document.getElementById("scrub"), timeEl = document.getElementById("time");
+function setPlay(p) { playing = p; playBtn.textContent = p ? "❚❚ Pause" : "▶ Play"; }
+function seek(t) { if (EXPLORE) { T = clamp(t, 0, TB); return; } if (LIVE) setLive(false); T = clamp(t, 0, TEND); if (!FILM) setPlay(true); }
+playBtn.onclick = () => { if (LIVE) setLive(false); if (T >= TEND - 0.01) T = 0; setPlay(!playing); };
+scrub.oninput = () => { if (EXPLORE) { T = scrub.value / 1000 * TB; return; } if (LIVE) setLive(false); T = scrub.value / 1000 * TEND; setPlay(false); };
+// explore: step buttons, a step readout, the control room always shown (it takes over on the finished dome)
+const stepIdx = t => t < T_INTRO ? -1 : t >= TB - 1e-3 ? STEPS.length : Math.min(STEPS.length - 1, Math.floor((t - T_INTRO) / T_STEP));
+const stepEnd = i => i < 0 ? 0 : i >= STEPS.length ? TB : STEPS[i].t0 + T_STEP - 0.05;
+const stepLabel = t => { const i = stepIdx(t); return i < 0 ? "Roof slab" : i >= STEPS.length ? `Complete · control room on` : `Step ${i + 1} of ${STEPS.length} · ${STEPS[i].t}`; };
+if (EXPLORE) {
+  const ctl = document.querySelector(".controls");
+  const mk = (txt, f) => { const b = document.createElement("button"); b.textContent = txt; b.onclick = f; return b; };
+  ctl.insertBefore(mk("◀ Step", () => { T = stepEnd(stepIdx(T) - 1); }), scrub);
+  ctl.insertBefore(mk("Step ▶", () => { T = stepEnd(stepIdx(T) + 1); }), scrub);
+  ctl.insertBefore(mk("Complete", () => { T = TB; }), scrub);
+  for (const id of ["play", "free", "live"]) document.getElementById(id).style.display = "none";
+  const side = document.querySelector(".side"), lc = document.getElementById("liveCard");
+  const tabs = document.createElement("div"); tabs.className = "xtabs";
+  tabs.innerHTML = '<button data-x="build" class="on">Build steps</button><button data-x="live">Control room</button>';
+  const paneB = document.createElement("div"); paneB.className = "xpane"; while (side.firstChild) paneB.appendChild(side.firstChild);
+  const paneL = document.createElement("div"); paneL.className = "xpane"; paneL.style.display = "none"; paneL.appendChild(lc);
+  lc.style.display = ""; side.append(tabs, paneB, paneL);
+  window.__xtab = x => { tabs.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.x === x)); paneB.style.display = x === "build" ? "" : "none"; paneL.style.display = x === "live" ? "" : "none"; };
+  tabs.onclick = e => { const b = e.target.closest("button"); if (!b) return; window.__xtab(b.dataset.x); if (b.dataset.x === "live" && T < TB - 1e-3) T = TB; };
+  const fit = () => { side.style.height = document.getElementById("viewer").offsetHeight + document.querySelector(".controls").offsetHeight + 12 + "px"; };
+  new ResizeObserver(fit).observe(document.getElementById("viewer")); fit();
+  document.getElementById("liveCard").addEventListener("click", e => { if (e.target.closest("button,input") && T < TB - 1e-3) T = TB; }, true);
+  addEventListener("keydown", e => { if (e.target.closest && e.target.closest("input")) return; if (e.key === "ArrowRight") T = stepEnd(stepIdx(T) + 1); if (e.key === "ArrowLeft") T = stepEnd(stepIdx(T) - 1); });
+}
+document.getElementById("xray").onclick = e => { xrayUser = !xrayUser; e.target.classList.toggle("on", xrayUser); };
+document.getElementById("cut").onclick = e => { cutUser = !cutUser; e.target.classList.toggle("on", cutUser); };
+document.getElementById("free").onclick = e => { freeCam = !freeCam; controls.enabled = freeCam; e.target.classList.toggle("on", freeCam); };
+renderer.domElement.addEventListener("pointerdown", () => { if (!FILM && !freeCam) { freeCam = true; controls.enabled = true; document.getElementById("free").classList.add("on"); } });
+
+/* ---------------- control room (live simulation) ---------------- */
+const LIVE_T = TB + 0.02;                       // every part built, no film effects
+let LIVE = false;
+const TUBE = {X: 416.25, YF: -484.01, L: 787.0, AP: 178};      // mm, mount frame: tube axis offset, front, length, aperture radius
+const RATE = {mount: 3.7, mountAcc: 2.0, dome: 4.0, domeAcc: 2.0, shutterStage: 25, sid: 15.041 / 3600};  // °/s, °/s², s per stage, °/s
+const SLIT_HW = 314, DEADBAND = 2.0, LEAD = 120;   // mm, °, s
+const live = { alt: 90, ha: 90, tgt: null, track: false, az: 0, azTgt: 0, azV: 0, follow: true, shut: 0, shutCmd: 0, warp: 1,
+               mV: [0, 0], msg: "Parked at home: counterweight down, tube at the pole." };
+const wrap = a => ((a % 360) + 540) % 360 - 180;
+const sind = a => Math.sin(a * D2R), cosd = a => Math.cos(a * D2R);
+const TILTR = META.TILT * D2R;
+function pointW(alt, ha) {              // Sculta world unit vector of the tube axis for mechanical (alt, ha)
+  const x0 = cosd(alt) * sind(ha), y0 = -cosd(alt) * cosd(ha), z0 = sind(alt), c = Math.cos(TILTR), s = Math.sin(TILTR);
+  return [x0, y0 * c - z0 * s, y0 * s + z0 * c];
+}
+function mechFor(w) {                   // both mount solutions for a direction; keep the counterweight-down one
+  const c = Math.cos(TILTR), s = Math.sin(TILTR), v = [w[0], w[1] * c + w[2] * s, -w[1] * s + w[2] * c];
+  const alt = Math.asin(clamp(v[2], -1, 1)) / D2R, h = Math.atan2(v[0], -v[1]) / D2R;
+  const a = [alt, ((h % 360) + 360) % 360], b = [180 - alt, ((h + 180) % 360 + 360) % 360];
+  return sind(a[1]) >= 0 ? a : b;
+}
+const fromAltAz = (el, A) => [-cosd(el) * sind(A), -cosd(el) * cosd(A), sind(el)];       // north = -Y, east = -X
+const fromHaDec = (HA, dec) => pointW(dec, 180 - HA);
+function skyOf(alt, ha) {
+  const w = pointW(alt, ha), el = Math.asin(clamp(w[2], -1, 1)) / D2R, az = ((Math.atan2(-w[0], -w[1]) / D2R) + 360) % 360;
+  const dec = alt <= 90 ? alt : 180 - alt, HA = wrap(alt <= 90 ? 180 - ha : 360 - ha);
+  return {el, az, dec, HA};
+}
+// where the optical axis meets the dome, and how much of the aperture gets out through the slit
+const C3 = PIVOT.clone(), RS = META.R / 1000;
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler();
+function tubeRay(alt, ha) {
+  telHA.rotation.y = ha * D2R; telDec.rotation.x = -alt * D2R; telTilt.updateMatrixWorld(true);
+  const f = telDec.localToWorld(g(TUBE.X, TUBE.YF, 1500).sub(PIVOT)), r = telDec.localToWorld(g(TUBE.X, TUBE.YF + TUBE.L, 1500).sub(PIVOT));
+  return {o: f, d: f.clone().sub(r).normalize()};
+}
+function hitSphere(o, d) { const oc = o.clone().sub(C3), b = d.dot(oc), c = oc.lengthSq() - RS * RS, disc = b * b - c; return disc < 0 ? null : o.clone().addScaledVector(d, -b + Math.sqrt(disc)); }
+const azOfPoint = p => Math.atan2(p.x - C3.x, p.z - C3.z) / D2R;   // dome az that puts the slit centre over p
+function needAz(alt, ha) { const R = tubeRay(alt, ha), p = hitSphere(R.o, R.d); return p ? azOfPoint(p) : 0; }
+function blocked(p, az, la, ua) {      // p: scene point on the dome sphere
+  const q = p.clone().sub(C3).applyAxisAngle(new THREE.Vector3(0, 1, 0), -az * D2R);
+  const xs = q.x * 1000, ys = -q.z * 1000, zs = q.y * 1000, u = Math.atan2(ys, zs);
+  if (Math.abs(xs) > SLIT_HW) return true;
+  if (u < META.LOW[0] || u > META.SKY_END) return true;
+  if (u > META.LOW[0] + la && u < META.LOW[1] + la) return true;
+  if (u > META.UPP[0] + ua && u < META.UPP[1] + ua) return true;
+  return false;
+}
+function beamClear(alt, ha, az, la, ua) {
+  const R = tubeRay(alt, ha), up = Math.abs(R.d.y) < 0.95 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+  const e1 = up.clone().cross(R.d).normalize(), e2 = R.d.clone().cross(e1);
+  let ok = 0, n = 0, hit0 = null;
+  for (let ring = 0; ring <= 2; ring++) {
+    const k = ring === 0 ? 1 : 12, rr = ring * TUBE.AP / 2000;
+    for (let i = 0; i < k; i++) {
+      const t = i / k * 2 * Math.PI, o = R.o.clone().addScaledVector(e1, rr * Math.cos(t)).addScaledVector(e2, rr * Math.sin(t)), p = hitSphere(o, R.d);
+      if (!p) continue; if (!hit0) hit0 = p; n++; if (!blocked(p, az, la, ua)) ok++;
+    }
+  }
+  return {frac: n ? ok / n : 0, ray: R, hit: hit0};
+}
+// beam and target marker
+const beamMat = new THREE.MeshBasicMaterial({color: 0x5bd68a, transparent: true, opacity: 0.22, depthWrite: false});
+const beam = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 32, 1, true), beamMat); beam.visible = false; scene.add(beam);
+const tgtMark = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.09, 16), new THREE.MeshBasicMaterial({color: 0xf2a93b})); tgtMark.rotation.x = Math.PI; tgtMark.visible = false; scene.add(tgtMark);
+function liveShutterAng() { const p = clamp(live.shut / 2, 0, 1); return [(S1 + S2) * p, S2 * p]; }
+// trapezoidal move of one axis toward a target, returns new [pos, vel]
+function axisStep(pos, vel, tgt, vmax, acc, dt, circ) {
+  let err = circ ? wrap(tgt - pos) : tgt - pos;
+  const vStop = Math.sqrt(2 * acc * Math.abs(err)), want = Math.sign(err) * Math.min(vmax, vStop);
+  vel += clamp(want - vel, -acc * dt, acc * dt);
+  if (Math.abs(err) < 1e-3 && Math.abs(vel) < acc * dt) return [tgt, 0];
+  let np = pos + vel * dt; if (!circ && Math.sign(tgt - np) !== Math.sign(err)) { np = tgt; vel = 0; }
+  return [circ ? ((np % 360) + 360) % 360 : np, vel];
+}
+let followTimer = 0;
+function stepLive(dtReal) {
+  const total = dtReal * live.warp, n = Math.max(1, Math.ceil(total / 0.05));
+  for (let i = 0; i < n; i++) stepLiveOnce(total / n);
+}
+function stepLiveOnce(dt) {
+  // mount
+  if (live.tgt) {
+    let a, h;
+    [a, live.mV[0]] = axisStep(live.alt, live.mV[0], live.tgt[0], RATE.mount, RATE.mountAcc, dt, false);
+    const dh = wrap(live.tgt[1] - live.ha); const ht = live.ha + dh;
+    [h, live.mV[1]] = axisStep(live.ha, live.mV[1], ht, RATE.mount, RATE.mountAcc, dt, false);
+    live.alt = a; live.ha = ((h % 360) + 360) % 360;
+    if (Math.abs(live.alt - live.tgt[0]) < 1e-3 && Math.abs(wrap(live.ha - live.tgt[1])) < 1e-3 && !live.mV[0] && !live.mV[1]) {
+      live.tgt = null; live.msg = live.track ? "On target, tracking at the sidereal rate." : "On target.";
+    }
+  } else if (live.track) {
+    live.ha = ((live.ha - RATE.sid * dt) % 360 + 360) % 360;                 // the RA axis turns west at 15.04″/s
+    if (sind(live.ha) < -0.09) { live.track = false; live.msg = "Stopped at the meridian limit: the counterweight would rise. Go to the target again to flip sides."; }
+  }
+  // dome
+  followTimer -= dt;
+  if (live.follow && followTimer <= 0) {
+    followTimer = 0.5;
+    const pose = live.tgt || [live.alt, live.ha];
+    const now = needAz(pose[0], pose[1]);
+    const ahead = live.track && !live.tgt ? needAz(live.alt, live.ha - RATE.sid * LEAD) : now;
+    const [la, ua] = liveShutterAng(), clear = beamClear(live.alt, live.ha, live.az, la, ua).frac;
+    if (live.tgt || Math.abs(wrap(now - live.az)) > DEADBAND || (live.shut >= 2 && clear < 0.999)) live.azTgt = ((wrap(now + 0.5 * wrap(ahead - now)) + 360) % 360);
+  }
+  [live.az, live.azV] = axisStep(live.az, live.azV, live.azTgt, RATE.dome, RATE.domeAcc, dt, true);
+  // shutter: same chain speed for both stages
+  const sv = 1 / RATE.shutterStage;
+  if (live.shut < live.shutCmd) live.shut = Math.min(live.shutCmd, live.shut + sv * dt);
+  else if (live.shut > live.shutCmd) live.shut = Math.max(live.shutCmd, live.shut - sv * dt);
+}
+function updateLiveHud() {
+  const [la, ua] = liveShutterAng(), bc = beamClear(live.alt, live.ha, live.az, la, ua), sky = skyOf(live.alt, live.ha);
+  const req = needAz(live.alt, live.ha);
+  telHA.rotation.y = live.ha * D2R; telDec.rotation.x = -live.alt * D2R;
+  // beam
+  const p = bc.hit;
+  if (p && sky.el > -5) {
+    const len = p.distanceTo(bc.ray.o) + (bc.frac > 0.5 ? 0.6 : 0);
+    beam.visible = true; beam.scale.set(TUBE.AP / 1000, len, TUBE.AP / 1000);
+    beam.position.copy(bc.ray.o).addScaledVector(bc.ray.d, len / 2);
+    beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), bc.ray.d);
+    beamMat.color.set(bc.frac > 0.98 ? 0x5bd68a : bc.frac > 0.5 ? 0xf2a93b : 0xe0574f);
+  } else beam.visible = false;
+  const ta = live.azTgt * D2R; tgtMark.visible = true; tgtMark.position.set(C3.x + 1.2 * Math.sin(ta), 1.43, C3.z + 1.2 * Math.cos(ta));
+  const $ = id => document.getElementById(id), d = v => v.toFixed(1) + "°";
+  const hms = deg => { const s = Math.sign(deg), m = Math.abs(deg) * 4; return (s < 0 ? "−" : "+") + Math.floor(m / 60) + "h " + String(Math.floor(m % 60)).padStart(2, "0") + "m"; };
+  const mState = live.tgt ? "Slewing" : live.track ? "Tracking" : (live.alt === 90 && live.ha === 90 ? "Parked" : "Stopped");
+  const dState = Math.abs(live.azV) > 0.01 ? "Turning " + Math.abs(live.azV).toFixed(1) + "°/s" : live.follow ? "Following" : "Manual";
+  const sState = live.shut <= 0 ? "Closed" : live.shut >= 2 ? "Open" : (live.shut < live.shutCmd ? "Opening " : live.shut > live.shutCmd ? "Closing " : "Stopped ") + Math.round(live.shut * 50) + "%";
+  // dome rate needed while tracking right now
+  const r1 = needAz(live.alt, live.ha), r2 = needAz(live.alt, live.ha - RATE.sid * 60), rate = Math.abs(wrap(r2 - r1));
+  $("lv-mount").innerHTML = `<b>${mState}</b> · Alt ${d(sky.el)} · Az ${d(sky.az)}<br>HA ${hms(sky.HA)} · Dec ${d(sky.dec)} · tube ${live.alt <= 90 ? "west" : "east"} of the pier`;
+  const compass = a => (((-a) % 360) + 360) % 360;      // dome angle in the model turns the other way to a compass
+  $("lv-dome").innerHTML = `<b>${dState}</b> · slit faces ${d(compass(live.az))} · telescope needs ${d(compass(req))}<br>error ${d(Math.abs(wrap(req - live.az)))} · dome rate to follow ${rate < 0.05 ? rate.toFixed(3) : rate.toFixed(2)}°/min`;
+  $("lv-shut").innerHTML = `<b>${sState}</b>`;
+  const pc = Math.round(bc.frac * 100);
+  $("lv-beam").innerHTML = `<b style="color:${pc > 98 ? "#5bd68a" : pc > 50 ? "#f2a93b" : "#e0574f"}">${pc}% of the aperture clear</b>${sky.el < 0 ? " · below the horizon" : ""}`;
+  $("lv-msg").textContent = live.msg;
+  if (document.activeElement !== $("lv-az")) $("lv-az").value = Math.round(compass(live.az));
+}
+// UI
+function goto(w, label) {
+  const m = mechFor(w), sky = skyOf(m[0], m[1]);
+  if (sky.el < 5) { live.msg = `${label} is below 5° altitude: not reachable through the slit.`; return; }
+  live.tgt = m; live.track = true;
+  const tm = Math.max(Math.abs(m[0] - live.alt), Math.abs(wrap(m[1] - live.ha))) / RATE.mount + RATE.mount / RATE.mountAcc;
+  const td = Math.abs(wrap(needAz(m[0], m[1]) - live.az)) / RATE.dome + RATE.dome / RATE.domeAcc;
+  live.msg = `Going to ${label}: mount about ${Math.round(tm)} s, dome about ${Math.round(td)} s.` + (live.shut < 2 ? " The shutter is not open yet." : "");
+}
+function setLive(on) {
+  LIVE = on; document.getElementById("live").classList.toggle("on", on); document.getElementById("liveCard").style.display = on ? "" : "none";
+  if (on) {
+    setPlay(false); T = LIVE_T; freeCam = true; controls.enabled = true; document.getElementById("free").classList.add("on");
+    camera.position.set(3.1, 2.9, 3.4); controls.target.set(0, 1.45, 0); camera.lookAt(controls.target);
+    xrayUser = true; document.getElementById("xray").classList.add("on");
+  } else { beam.visible = false; tgtMark.visible = false; }
+}
+document.getElementById("live").onclick = () => { setLive(!LIVE); if (LIVE) document.getElementById("liveCard").scrollIntoView({behavior: "smooth", block: "nearest"}); };
+const on = (id, f) => document.getElementById(id).addEventListener("click", f);
+on("lv-open", () => { live.shutCmd = 2; live.msg = "Opening: both panels move together, the lower at twice the upper's speed (about 50 s)."; });
+on("lv-close", () => { live.shutCmd = 0; live.msg = "Closing."; });
+on("lv-stop", () => { live.shutCmd = live.shut; });
+on("lv-follow", e => { live.follow = !live.follow; e.target.classList.toggle("on", live.follow); e.target.textContent = live.follow ? "Dome follows: on" : "Dome follows: off"; });
+document.getElementById("lv-az").addEventListener("input", e => { if (live.follow) { live.follow = false; const b = document.getElementById("lv-follow"); b.classList.remove("on"); b.textContent = "Dome follows: off"; } live.azTgt = (360 - +e.target.value) % 360; });
+on("lv-goaa", () => { const el = +document.getElementById("lv-el").value, A = +document.getElementById("lv-A").value; goto(fromAltAz(el, A), `Alt ${el}°, Az ${A}°`); });
+on("lv-gohd", () => { const HA = +document.getElementById("lv-ha").value, dec = +document.getElementById("lv-dec").value; goto(fromHaDec(HA * 15, dec), `HA ${HA} h, Dec ${dec}°`); });
+document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => { const [k, a, c] = b.dataset.go.split(","); goto(k === "aa" ? fromAltAz(+a, +c) : fromHaDec(+a * 15, +c), b.textContent); }));
+on("lv-park", () => { live.tgt = [90, 90]; live.track = false; live.msg = "Parking: counterweight down, tube at the pole. Dome back to home."; if (live.follow) { live.azTgt = 0; } });
+on("lv-track", e => { live.track = !live.track; live.msg = live.track ? "Tracking at the sidereal rate." : "Tracking stopped."; });
+document.querySelectorAll("[data-warp]").forEach(b => b.addEventListener("click", () => { live.warp = +b.dataset.warp; document.querySelectorAll("[data-warp]").forEach(x => x.classList.toggle("on", x === b)); }));
+
+document.getElementById("look").onclick = () => setLook(!LOOK);
+/* ---------------- load ---------------- */
+let ready = false;
+new GLTFLoader().load("/dome/IUB-CORE-dome.glb", gltf => {
+  const meshes = [];
+  gltf.scene.traverse(o => { if (o.isMesh) meshes.push(o); });
+  for (const m of meshes) {
+    let n = m.name || m.parent.name; if (!parts[n] && m.parent && m.parent.name && !parts[m.parent.name]) n = m.parent.name;
+    m.updateWorldMatrix(true, false); m.geometry = m.geometry.clone(); m.geometry.applyMatrix4(m.matrixWorld); m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.set(1, 1, 1);   // shapes can be shared between parts: copied first
+    m.removeFromParent();
+    if (/door_skin|cladding|dome_skin|lower_skin|upper_skin|skirt|crest|gore|flashing/.test(n)) m.geometry.computeVertexNormals();
+    addPart(n, m);
+  }
+  for (const n in parts) parts[n].appear = partAppear(n, 0);
+  // labels
+  const P = n => parts[n] ? parts[n].holder : world;
+  label("Gearmotor + 13-tooth sprocket", wpos(P("az_sprocket")), M.rot.t0 + 1.8, M.rot.t0 + 6.6);
+  label("08B roller chain, fixed to the ring", fixed(g(1094 * Math.cos(10 * D2R), 1094 * Math.sin(10 * D2R), 1468)), M.rot.t0 + 2.4, M.rot.t0 + 6.6);
+  label("Load roller Ø75 · axle to centre", wpos(P("roller_1")), M.rot.t0 + 6.6, M.rot.t0 + 9.6);
+  label("Guide roller Ø50", wpos(P("guide_roller_1")), M.rot.t0 + 6.9, M.rot.t0 + 9.6);
+  label("Charging contacts at park", fixed(g(0, -1107, 1455)), M.rot.t0 + 10.4, M.rot.t0 + 13);
+  label("Worm gearmotor, self-locking", wpos(P("shutter_motor")), M.drv.t0 + 1.4, M.drv.t0 + 5.4);
+  label("Battery 24 V LiFePO4", wpos(P("battery")), M.drv.t0 + 1.8, M.drv.t0 + 5.4);
+  label("Chain loop on UHMW guides", fixed(g(300, 1090 * Math.sin(-40 * D2R), 1500 + 1090 * Math.cos(-40 * D2R))), M.drv.t0 + 5.4, M.drv.t0 + 9);
+  label("Drive arm clamps the chain", fixed(g(300, 1170 * Math.sin(META.HANG_L), 1500 + 1170 * Math.cos(META.HANG_L))), M.drv.t0 + 5.8, M.drv.t0 + 9);
+  label("Chain drive lifts the lower panel", wpos(lowG, new THREE.Vector3(0.4, 1.29 * Math.cos(-57 * D2R), 1.29 * Math.sin(57 * D2R))), M.shut.t0 + 2.4, M.shut.t0 + 7.0);
+  label("2:1 coupling moves the upper panel at half speed", wpos(upG, new THREE.Vector3(0.415, 1.30 * Math.cos(-30 * D2R), 1.30 * Math.sin(30 * D2R))), M.shut.t0 + 6.6, M.shut.t0 + 8.6);
+  label("Both park behind the zenith", wpos(upG, new THREE.Vector3(0.47, 1.335, 0)), M.shut.t0 + 8.6, M.shut.t0 + 14.4);
+  label("Drive-arm lane (covered when parked)", fixed(g(0, 1160 * Math.sin(META.UE - 0.06), 1500 + 1160 * Math.cos(META.UE - 0.06))), M.shut.t0 + 11.5, M.shut.t0 + 14.6);
+  label("Pier + EQ8-R Pro", fixed(g(0, 0, 1150)), M.cut.t0 + 2.6, M.cut.t0 + 8.6);
+  label("EdgeHD 14 · ToupTek full frame", fixed(g(-150, -150, 2150)), M.cut.t0 + 2.9, M.cut.t0 + 8.6);
+  label("2 × 10 kg counterweights", wpos(P("tel_m_cw")), M.cut.t0 + 3.2, M.cut.t0 + 8.6);
+  label("Shutter drive", wpos(P("shutter_gearbox")), M.cut.t0 + 3.0, M.cut.t0 + 8.6);
+  label("Dome drive", wpos(P("az_sprocket")), M.cut.t0 + 3.4, M.cut.t0 + 8.6);
+  label("Both panels parked", fixed(g(470, 1335 * Math.sin(50 * D2R), 1500 + 1335 * Math.cos(50 * D2R))), M.cut.t0 + 3.8, M.cut.t0 + 8.6);
+  document.getElementById("loading").remove();
+  ready = true; resize();
+  resize(); if (FILM) { window.__ready = true; renderAt(0); }
+  if (EXPLORE) { T = TB; controls.enabled = true; camera.position.set(-4.3, 2.6, 3.9); controls.target.set(0, 1.45, 0); camera.lookAt(controls.target); window.__ready = true; }
+}, undefined, err => { document.getElementById("loading").textContent = "Could not load the model: " + err; });
+
+window.__TEND = TEND;
+window.__dbg = n => { const P = parts[n]; const wp = P.holder.getWorldPosition(new THREE.Vector3()).toArray(); const mw = new THREE.Box3().setFromObject(P.mesh).getCenter(new THREE.Vector3()).toArray(); P.mesh.geometry.computeBoundingBox(); const bb = P.mesh.geometry.boundingBox; return {hp: P.holder.position.toArray(), base: P.holder.userData.base.toArray(), mp: P.mesh.position.toArray(), bbmin: bb.min.toArray(), bbmax: bb.max.toArray(), parent: P.holder.parent === rotG ? "rotG" : P.holder.parent === world ? "world" : "other", wp, mw, q: P.holder.quaternion.toArray(), mm: P.mesh.matrix.elements.map(v=>+v.toFixed(3)), mpos: P.mesh.position.toArray(), mquat: P.mesh.quaternion.toArray(), mscale: P.mesh.scale.toArray(), mauto: P.mesh.matrixAutoUpdate, kids: P.holder.children.length}; };
+window.__pick = (px, py, rad) => { const out = []; const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight;
+  scene.traverse(o => { if (!o.isMesh && !o.isInstancedMesh) return; const b = new THREE.Box3().setFromObject(o); if (b.isEmpty()) return; const c = b.getCenter(new THREE.Vector3()).project(camera);
+    const x = (c.x + 1) / 2 * w, y = (1 - c.y) / 2 * h; if (Math.hypot(x - px, y - py) < rad) out.push([(o.parent && o.parent.name) || o.name || o.type, Math.round(x), Math.round(y)]); }); return out; };
+window.__cam = (p, l) => { freeCam = true; camera.position.set(...p); camera.lookAt(...l); controls.target.set(...l); };
+window.__xray = v => { xrayUser = v; };
+window.__render = t => renderAt(t);
+window.__shot = (t, p, q, fov) => { renderAt(t); camera.position.set(...p); if (fov) { camera.fov = fov; camera.updateProjectionMatrix(); } camera.lookAt(...q); controls.target.set(...q); if (LOOK) composer.render(); else renderer.render(scene, camera); };
+window.__steps = () => STEPS.map(s => [s.k, s.t, s.t0]);
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (ready && EXPLORE) {
+    const lv = T >= TB - 1e-3;
+    if (lv !== LIVE) { LIVE = lv; if (!lv) { beam.visible = false; tgtMark.visible = false; } if (window.__xtab) window.__xtab(lv ? "live" : "build"); }
+    if (LIVE) { stepLive(dt); updateLiveHud(); }
+    controls.update();
+    renderAt(LIVE ? LIVE_T : T);
+    scrub.value = Math.round(Math.min(T, TB) / TB * 1000); timeEl.textContent = stepLabel(T);
+  } else if (ready && !FILM) {
+    if (LIVE) { setPlay(false); T = LIVE_T; stepLive(dt); updateLiveHud(); }
+    else if (playing) { T += dt; if (T >= TEND) { T = TEND; setPlay(false); } }
+    if (freeCam) controls.update();
+    renderAt(T);
+    scrub.value = Math.round(T / TEND * 1000); timeEl.textContent = `${fmtT(T)} / ${fmtT(TEND)}`;
+  }
+  requestAnimationFrame(loop);
+}
+if (!FILM) requestAnimationFrame(loop);
+</script>
+</body>
+</html>

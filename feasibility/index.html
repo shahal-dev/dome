@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IUB CORE — Feasibility review</title><meta name="description" content="Feasibility review of the IUB CORE dome against commercial and DIY domes, and its durability in Dhaka&#x27;s climate.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css">
+</head><body><nav class="site"><a class="logo" href="/"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><path d="M4 22a12 12 0 0 1 24 0z" fill="#e8ecf5"/><rect x="14" y="9" width="4" height="13" fill="#0b1020"/><rect x="3" y="22" width="26" height="6" rx="1" fill="#f2a93b"/></svg>IUB CORE</a><button class="burger" onclick="this.parentNode.classList.toggle('open')" aria-label="Menu">☰</button><div class="links"><a href="/">Home</a><a href="/dome/">Explore 3D</a><a href="/parts/">Parts</a><a href="/manual/">Build manual</a><a href="/feasibility/" class=on>Feasibility</a><a href="/drawings/">Drawings</a><a href="/downloads/">Downloads</a></div></nav><main><div class="doc"><aside class="toc"><b>Contents</b><div class="toc">
+<ul>
+<li><a href="#verdict">Verdict</a></li>
+<li><a href="#how-others-build-domes-of-this-size">How others build domes of this size</a></li>
+<li><a href="#where-iub-core-departs-from-common-practice">Where IUB CORE departs from common practice</a><ul>
+<li><a href="#dome-size-workable-but-no-margin">Dome size: workable, but no margin</a></li>
+<li><a href="#two-stage-shutter-sound-in-principle-unproven">Two-stage shutter: sound in principle, unproven</a></li>
+<li><a href="#charging-contacts-the-known-weak-point">Charging contacts: the known weak point</a></li>
+<li><a href="#mild-steel-frame-fine-for-the-first-years-not-for-decades">Mild steel frame: fine for the first years, not for decades</a></li>
+</ul>
+</li>
+<li><a href="#longevity-in-dhakas-climate">Longevity in Dhaka’s climate</a></li>
+<li><a href="#changes-to-make-before-building">Changes to make before building</a></li>
+<li><a href="#what-still-needs-an-engineer-or-a-test">What still needs an engineer or a test</a></li>
+<li><a href="#sources">Sources</a></li>
+</ul>
+</div>
+</aside><article><h1>IUB CORE dome — feasibility review</h1><p>Dec 26, 2026 · Md. Shahadat Hossain Shahal</p>
+<h2 id="verdict">Verdict</h2>
+<p>The design is feasible, and nearly every mechanism in it is one that commercial domes already use. It rotates on support rollers and side rollers around a steel ring, which is how ScopeDome and NexDome are built. It is driven by a toothed rack with an adjustable sprocket, like NexDome’s gear track. Its shutter runs on its own battery, charged at the park position and controlled by radio, which is exactly NexDome’s system.</p>
+<p>Three things set IUB CORE apart and carry real risk:</p>
+<ol>
+<li><strong>Size.</strong> A 2.3 m dome is at the small end for a 14-inch SCT on an EQ8. Our clearance check says the telescope fits, but with little room for a person beside it and none for a bigger telescope later.</li>
+<li><strong>The two-stage shutter.</strong> A lower panel that climbs, latches to the upper panel, then carries it over the top is not something small commercial domes do. It needs a full-size trial on the ground before it goes on the roof.</li>
+<li><strong>Dhaka’s climate.</strong> Humidity, dust, sudden pre-monsoon storms and summer heat will shorten the life of several parts as specified. Each one has a cheap fix.</li>
+</ol>
+<p>Nothing found here says the design is wrong. It says: change about ten material and control details, build a ground mock-up of the shutter, and have a structural engineer sign off the roof anchors and storm restraint.</p>
+<h2 id="how-others-build-domes-of-this-size">How others build domes of this size</h2>
+<p>Subsystem by subsystem, IUB CORE matches established practice in nine of twelve areas. It differs on size, shutter staging and frame finish.</p>
+<table>
+<thead>
+<tr>
+<th>Subsystem</th>
+<th>What commercial and DIY domes do</th>
+<th>IUB CORE</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Support and centring</td>
+<td>ScopeDome: main rolls plus side rolls on the ring. NexDome: two wheel sets at different angles, one carrying weight and one stopping sideways shift. Sirius owners report rotation binding where an out-of-round ring presses the wheels</td>
+<td>12 PU load rollers and 6 guide rollers with eccentric bushes</td>
+<td>Same as practice; eccentrics address the Sirius problem</td>
+</tr>
+<tr>
+<td>Uplift protection</td>
+<td>NexDome’s second wheel set, with the dome’s angle lip, holds it down in high winds</td>
+<td>8 hook clips under the curb, plus storm pins</td>
+<td>Same idea; size needs an engineer’s check</td>
+</tr>
+<tr>
+<td>Ring joints</td>
+<td>ScopeDome warns that uneven ring joints cause rapid wear of the main rolls</td>
+<td>Splices inside the channel, countersunk, web kept smooth</td>
+<td>Matches the warning</td>
+</tr>
+<tr>
+<td>Rotation drive</td>
+<td>ScopeDome: toothed ring. NexDome: gear on a track, with a pressure knob to set the mesh. One DIY dome welds 08B chain inside the steel base, every third link. Pulsar: friction wheel</td>
+<td>540-link 08B chain on a shim, 13T sprocket on a sprung pivot</td>
+<td>Same as practice</td>
+</tr>
+<tr>
+<td>Position sensing</td>
+<td>Encoder plus a home sensor on every system (Pulsar, MaxDome, Sirius)</td>
+<td>Motor encoder plus a hall home sensor</td>
+<td>Same as practice</td>
+</tr>
+<tr>
+<td>Shutter drive</td>
+<td>ScopeDome: shutter on rollers in channels, driven by a cog rim; 1 500 test cycles, about 5 years’ use, with no adjustment. Pulsar: nylon chain in chain guides</td>
+<td>08B chain loops in captive UHMW channels, one worm gearmotor</td>
+<td>Same family as Pulsar’s; sound once the channel fix is in</td>
+</tr>
+<tr>
+<td>Shutter layout</td>
+<td>NexDome and ScopeDome: one over-the-top shutter. Ash-Dome: an upper shutter plus an optional drop-out lower shutter with its own drive. Large domes such as Kottamia: separate upper and lower shutters</td>
+<td>Two nested panels on one drive, handed over by a latch</td>
+<td>Different; needs a ground trial (next section)</td>
+</tr>
+<tr>
+<td>Shutter power</td>
+<td>NexDome: 12 V battery on the shutter, smart charger when closed, magnetic connectors at park. MaxDome: battery charged by solar panel or inductive link, to avoid sliding contacts</td>
+<td>24 V LiFePO4 on the dome, sprung contacts at park</td>
+<td>Same as NexDome; contacts are the weak point</td>
+</tr>
+<tr>
+<td>Link and safety</td>
+<td>NexDome: wireless link; closes itself on rain and below 50 % battery. MaxDome: closes on loss of data from the PC</td>
+<td>ESP-NOW link; closes on rain, low battery or lost link</td>
+<td>Same as practice</td>
+</tr>
+<tr>
+<td>Slit width</td>
+<td>Rule of thumb: at least 1.2–1.4 × the telescope aperture. NexDome 2.2 m: 600 mm</td>
+<td>640 mm for a 356 mm aperture (1.8 ×)</td>
+<td>Better than practice</td>
+</tr>
+<tr>
+<td>Dome size for a 14-inch SCT</td>
+<td>NexDome 2.2 m is sold for “up to 12-inch” in one listing and “up to 14-inch” in another. BAA members call a C11 the practical limit in a 2.1 m Pulsar, and a C14-length scope “a bit snug”. Company Seven suggests about 10 ft (3 m) for one user with an SCT up to 16 inch</td>
+<td>2.3 m, telescope clears the dome by at least 147 mm in all 38 poses checked</td>
+<td>Workable but tight (next section)</td>
+</tr>
+<tr>
+<td>Frame and skin</td>
+<td>Ash-Dome: Galvalume steel throughout</td>
+<td>Painted mild steel frame, colour-coated profile sheet</td>
+<td>Skin fine; the frame needs galvanising (longevity section)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="where-iub-core-departs-from-common-practice">Where IUB CORE departs from common practice</h2>
+<h3 id="dome-size-workable-but-no-margin">Dome size: workable, but no margin</h3>
+<p>With a 2.3 m dome, the EdgeHD 14 on the EQ8-R Pro clears the dome by at least 147 mm in every pose checked, on both sides of the pier. That is enough for a telescope run remotely from CRITO. It is not comfortable for people. Someone fitting a camera or cleaning the corrector will be working in a gap the width of a hand. A German mount’s declination offset also makes the slit look oblique to the tube, so the dome has to follow the telescope closely. CRITO’s follow logic handles that.</p>
+<p>The choice is yours to make:</p>
+<ul>
+<li><strong>Keep 2.3 m</strong> if the dome will mostly run unattended and the telescope will never be bigger than 14 inches.</li>
+<li><strong>Go to 2.6–3.0 m</strong> if people will work inside often, or a 16-inch or larger telescope is possible later. Every curved part grows, but the design does not change.</li>
+</ul>
+<h3 id="two-stage-shutter-sound-in-principle-unproven">Two-stage shutter: sound in principle, unproven</h3>
+<p>No small commercial dome hands one panel to another on a single drive. Ash-Dome’s lower shutter has its own drive, and NexDome and ScopeDome use a single panel. The model shows clearances at five positions, but the handover depends on details only a real build can test: whether the latch drops in every time, whether it lets go on closing, and whether wind or racking can jam it halfway.</p>
+<p>The drive itself is conventional. It is the same family as Pulsar’s chain in chain guides, now with captive channels. The risk is the latch, not the chain.</p>
+<h3 id="charging-contacts-the-known-weak-point">Charging contacts: the known weak point</h3>
+<p>NexDome charges through magnetic connectors at park. MaxDome goes further and avoids contacts altogether, using a solar panel or an inductive link, and calls sliding contacts unreliable. In Dhaka’s humidity, bare sprung brass contacts will corrode. Switch to a sealed magnetic pogo connector, and add a small solar panel on the dome as a backup.</p>
+<h3 id="mild-steel-frame-fine-for-the-first-years-not-for-decades">Mild steel frame: fine for the first years, not for decades</h3>
+<p>Ash-Dome builds in Galvalume steel throughout. A painted mild steel frame in Dhaka’s humid air will need repainting every few years, and rust starts first at welds, drill holes and the ring underside. Hot-dip galvanising the frame and ring before assembly is the single biggest step for a long life.</p>
+<h2 id="longevity-in-dhakas-climate">Longevity in Dhaka’s climate</h2>
+<p>As specified, the parts most likely to fail early are the cheap ones: plain steel chain, zinc-plated screws, nylon wheels, contacts and the battery in the summer heat. Each has a like-for-like replacement at little extra cost. With these changes and a galvanised frame, the dome is built the way long-lived commercial domes are (Ash-Dome, in Galvalume steel, is designed to run for decades), and the moving parts need only routine maintenance.</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Threat in Dhaka</th>
+<th>As specified</th>
+<th>Change to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MS frame, ring, arches</td>
+<td>Humid air, condensation, monsoon rain</td>
+<td>Primer and enamel; rust at welds, holes and the ring underside within a few years</td>
+<td>Hot-dip galvanise before assembly, then paint; zinc-rich touch-up on site</td>
+</tr>
+<tr>
+<td>Fasteners</td>
+<td>Same</td>
+<td>Zinc-plated bolts and screws rust within a few seasons</td>
+<td>A2 stainless outdoors and in the slit; hot-dip galvanised structural bolts</td>
+</tr>
+<tr>
+<td>Roller chains</td>
+<td>Humidity plus city dust</td>
+<td>Plain 08B chain rusts and links stiffen</td>
+<td>Nickel-plated 08B chain; dry PTFE lubricant instead of oil, which collects grit</td>
+</tr>
+<tr>
+<td>Shutter wheels and guide rollers</td>
+<td>Moisture</td>
+<td>Nylon 6 absorbs water and swells, changing the wheel size and fit</td>
+<td>Acetal (POM) wheels</td>
+</tr>
+<tr>
+<td>UHMW chain guides</td>
+<td>Sunlight at the slit</td>
+<td>Natural UHMW yellows and turns brittle in UV</td>
+<td>Black UV-stabilised UHMW</td>
+</tr>
+<tr>
+<td>PU load rollers</td>
+<td>Heat plus humidity</td>
+<td>Polyester-type PU breaks down in hot, wet air</td>
+<td>Polyether-type PU, specified when ordering</td>
+</tr>
+<tr>
+<td>Charging contacts</td>
+<td>Corrosion</td>
+<td>Bare sprung brass contacts</td>
+<td>Sealed magnetic connector, plus a 20 W solar panel as backup</td>
+</tr>
+<tr>
+<td>Battery (LiFePO4)</td>
+<td>Summer heat under a steel skin</td>
+<td>Standard LiFePO4 charging is limited to about 0–45 °C, and a closed dome on a summer afternoon can pass that</td>
+<td>BMS with a temperature cut-out, charging scheduled for night, battery shaded and insulated, vent fan run by day</td>
+</tr>
+<tr>
+<td>Electronics</td>
+<td>Condensation</td>
+<td>IP65 boxes can still sweat inside</td>
+<td>Breather vents, conformal-coated boards, silica gel packs</td>
+</tr>
+<tr>
+<td>Seals and brushes</td>
+<td>UV and heat</td>
+<td>EPDM</td>
+<td>Keep EPDM; inspect before each monsoon</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Heat and seeing:</strong> a steel dome left shut in the sun gets much hotter inside than the air. The ATLAS survey runs an exhaust fan by day with the slit cracked open, because without it the trapped heat spoils the seeing early in the night and stresses the equipment. Our vent fan should run on a daytime schedule for the same reason.</p>
+<h2 id="changes-to-make-before-building">Changes to make before building</h2>
+<p>None of these changes the design. They change materials, controls and the order of work, and most cost little.</p>
+<ol>
+<li><strong>Add a wind sensor that closes the dome.</strong> Dhaka’s pre-monsoon storms (kalbaishakhi) arrive in minutes, often before rain, so a rain sensor alone acts too late. Fit an anemometer to the fixed controller and close the shutter and park above a set wind speed. Professional domes do this: the Jacobus Kapteyn Telescope’s rule is that the shutters must close above 50 km/h.</li>
+<li><strong>Build the shutter as a full-size mock-up on the ground first.</strong> One arch pair, both panels, the chain channels and the latch, on a stand in the workshop. Run 200 cycles by hand crank, then 200 under power, with the latch switch logged. Only then lift it to the roof.</li>
+<li><strong>Galvanise the frame.</strong> Send the ring, arches, ribs, posts and rings for hot-dip galvanising before painting.</li>
+<li><strong>Swap the weak materials:</strong> nickel-plated chain, acetal wheels, black UV-stabilised UHMW, polyether PU rollers, stainless fasteners outdoors.</li>
+<li><strong>Protect the battery from heat:</strong> a BMS with a temperature cut-out, charging at night, and a daytime vent-fan schedule in the firmware.</li>
+<li><strong>Replace the charging contacts</strong> with a sealed magnetic connector, and add a 20 W solar panel on the dome as backup power.</li>
+<li><strong>Decide the dome size</strong> (2.3 m or 2.6–3.0 m) before any steel is cut, because every curved part depends on it.</li>
+<li><strong>Add a manual fallback for the dome drive:</strong> a way to release the sprocket from the ring chain so the dome can be pushed by hand if the drive or controller fails with the slit facing the weather.</li>
+</ol>
+<h2 id="what-still-needs-an-engineer-or-a-test">What still needs an engineer or a test</h2>
+<p>This review compares the design with how others build domes and checks the mechanisms. It is not a structural sign-off. Four items need a qualified civil or structural engineer, and three need a physical test.</p>
+<p><strong>Engineer (civil or structural):</strong></p>
+<ul>
+<li>The roof slab under the 12 base plates and the pier: point loads, and the 125 mm slab depth for 80 mm bonded anchors.</li>
+<li>Storm loads: our hand estimate is about 7.7 kN net uplift and 7.9 kN sideways at Dhaka’s design wind of 65.7 m/s (BNBC 2020; confirm the figure against the code). Check the hold-down clips, the curb leg and the post bases.</li>
+<li>Lightning protection and earthing, tied into the building’s own system.</li>
+<li>Roof waterproofing at every anchor.</li>
+</ul>
+<p><strong>Physical tests:</strong></p>
+<ul>
+<li>The shutter mock-up described above, including a wind test with the panels half open.</li>
+<li>One rolled ring checked for roundness (±3 mm) on the workshop floor, with the 12 rollers and 6 guide rollers set, before anything goes up.</li>
+<li>A crimp-curved test gore laid on the frame before all 16 are made.</li>
+</ul>
+<p>A local university civil or mechanical engineering department (BUET, for example) is a practical place to ask for the structural review. Give them the build manual, the design-loads table and the 3D model.</p>
+<h2 id="sources">Sources</h2>
+<p>Pages consulted December 2026.</p>
+<ul>
+<li><a href="https://manuals.online/scopedome/telescope/4m/user-manual/wu4m">ScopeDome 4M assembly manual</a>: main rolls, side rolls and cog rims; uneven ring joints cause rapid roll wear</li>
+<li><a href="https://www.astroshop.eu/accessories/scopedome-motor-drive-for-observing-slot-in-v3-3m-diameter-observatory-dome/p,43568">ScopeDome shutter drive (astroshop.eu)</a>: 1 500 test cycles, 120 W motor, 30 s opening</li>
+<li><a href="https://arxiv.org/pdf/1509.04151">ScopeDome at the Wise Observatory (arXiv:1509.04151)</a>: toothed ring drive, shutter on rollers in channels</li>
+<li><a href="https://www.astroshop.eu/instruments/nexdome-complete-observatory-2-2m-with-five-bays/p,51262">NexDome 2.2 m (astroshop.eu)</a>: two wheel sets, uplift protection</li>
+<li><a href="https://www.astroshop.eu/instruments/nexdome-complete-observatory-2-2m-with-four-bays/p,51261">NexDome 2.2 m, “up to 12-inch SCT” (astroshop.eu)</a> and <a href="https://astronomyplus.com/products/nexdome-backyard-personnal-observatory-dome-used">“up to 14-inch” (Astronomy Plus)</a></li>
+<li><a href="https://eu.lunaticoastro.com/?p=4103">NexDome shutter motor kit (Lunatico)</a> and <a href="https://manualedistruzioni.it/nexdome/telescope/22m-shutter-motor-kit/user-manual/1ndty">manual</a>: battery, smart charger, magnetic connectors, auto-close below 50 %</li>
+<li><a href="https://manuals.online/nexdome/control-unit/22m-dome-rotation-kit/user-manual/1g9wz">NexDome rotation kit manual</a>: gear and track with mesh-pressure knob</li>
+<li><a href="https://cdn.diffractionlimited.com/help/maxdome/MaxDome_Charging_System.htm">MaxDome charging system</a> and <a href="https://www.adorama.com/sbmaxdome2rs.html">MaxDome II (Adorama)</a>: avoids sliding contacts; closes on loss of data</li>
+<li><a href="https://ashdome.com/">Ash-Dome</a> and <a href="https://ashdome.com/faqs/">Ash-Dome FAQ</a>: Galvalume steel; upper and drop-out lower shutters</li>
+<li><a href="https://observatorysolutions.com/ash-dome-observatory/">Ash-Dome, Observatory Solutions</a>: hydraulic drop-out lower shutter with separate drive</li>
+<li><a href="https://www.skyatnightmagazine.com/advice/automate-your-observatory/">Pulsar dome automation (Sky at Night)</a>: nylon shutter chain in chain guides; friction azimuth drive</li>
+<li><a href="https://dehilster.info/astronomy/dome_automation.php">DIY dome with welded 08B chain (de Hilster)</a></li>
+<li><a href="https://www.iceinspace.com.au/forum/showthread.php?p=1281659">Sirius dome rotation problems (IceInSpace)</a></li>
+<li><a href="https://britastro.org/forums/topic/biggest-scope-for-a-dome-2">BAA forum: biggest scope for a dome</a></li>
+<li><a href="https://company7.com/library/techin/domesizing.html">Company Seven dome sizing worksheet</a></li>
+<li><a href="https://www.ing.iac.es/~eng/electronics/jkt/telescope/jkt_dome.html">Jacobus Kapteyn Telescope dome (ING)</a>: close above 50 km/h</li>
+<li><a href="https://arxiv.org/pdf/1402.2926">Kottamia 74-inch dome (arXiv:1402.2926)</a>: separate upper and lower shutters</li>
+<li><a href="https://arxiv.org/pdf/1802.00879">ATLAS survey (arXiv:1802.00879)</a>: daytime exhaust fan keeps the dome near ambient</li>
+<li><a href="https://www.anernstore.com/blogs/anern-solar-insights/lifepo4-battery-temperature-range-guide">LiFePO4 temperature ranges (Anern)</a></li>
+<li>Dome observation-slit rule of thumb: <a href="https://home-observatory-domes-uk.pages.dev/observatory-dome-size-calculator-uk.html">UK dome size guide</a></li>
+</ul></article></div></main><footer class="site">IUB CORE — a 2.3 m rotating dome observatory for CASSA, Independent University, Bangladesh. Design by Md. Shahadat Hossain Shahal. Loads and sizes here are engineering estimates; have a qualified structural engineer check the design before it is built.</footer></body></html>
