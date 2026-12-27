@@ -153,6 +153,13 @@ body.mob .viewer canvas{touch-action:none}
 .focusbar button{background:rgba(8,11,22,.72);backdrop-filter:blur(6px);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:4px 10px;font:600 12px system-ui,sans-serif;cursor:pointer}
 .focusbar button:hover{border-color:var(--accent)}
 .msheet .focusbar{position:static;max-width:none}
+.dswitch{position:absolute;right:12px;top:12px;z-index:4;display:flex;gap:5px;align-items:center}
+.dswitch .fl{font-size:12px;color:var(--mute);margin-right:2px;text-shadow:0 1px 3px #000}
+.dswitch button{background:rgba(8,11,22,.72);backdrop-filter:blur(6px);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:4px 10px;font:600 12px system-ui,sans-serif;cursor:pointer}
+.dswitch button.on{background:var(--accent);color:#111;border-color:var(--accent)}
+.msheet .dswitch{position:static}
+.msheet .dswitch .fl{text-shadow:none}
+@media (min-width:761px){.focusbar{max-width:calc(100% - 330px)}}
 .msheet .focusbar .fl{text-shadow:none;width:100%}
 .ftip{position:absolute;left:50%;top:52px;transform:translateX(-50%);z-index:6;background:rgba(8,11,22,.85);border:1px solid var(--accent);color:var(--ink);border-radius:16px;padding:5px 12px;font-size:12.5px;opacity:0;transition:opacity .4s;pointer-events:none;text-transform:capitalize;white-space:nowrap}
 .fhint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:3;background:rgba(8,11,22,.75);color:var(--mute);border-radius:16px;padding:5px 12px;font-size:12px;transition:opacity 1s;pointer-events:none;white-space:nowrap}
@@ -236,7 +243,17 @@ nav.site .burger{display:none;background:none;border:1px solid #26314f;color:#e8
   </div>
 
   <section>
-    <h2>Film</h2>
+    <h2>Two ways to drive the upper shutter</h2>
+<p style="color:var(--mute);max-width:900px">Both use one motor and move the lower panel twice as far as the upper one, so they open and close together.
+Switch between them with <b>Shutter drive</b> at the top right of the 3D view.</p>
+<div class="grid2" style="margin-bottom:28px">
+<div class="card"><h3>A · 2:1 coupling</h3><p>A chain loop rides on the upper panel. A red bracket on the dome holds its inner run still; a blue bracket on the
+lower panel pulls its outer run. The loop rolls and carries the upper panel half as far. No hole in the dome skin; all checks passed.
+The upper panel carries the extra chain, sprockets and bearings, and if the lower drive chain breaks both panels are free.</p></div>
+<div class="card"><h3>B · direct drive</h3><p>The motor drives a second cross shaft at 11/19 speed. Its sprockets pull a fixed chain loop on each side,
+outside the skin, and the upper panel's blue arms bolt to it. Each panel is pulled directly and can be set on its own; the upper panel is lighter.
+It needs a sealed chain slot through the skin at the back (always under the panels), a second cross shaft and one more chain to tension.</p></div>
+</div><h2>Film</h2>
     <video id="film" controls preload="metadata" poster="/dome/poster.jpg" src="/dome/IUB-CORE-dome-build.mp4"></video>
     <p class="note">The build sequence as a rendered film, 1920 × 1080. It was rendered on 23 Dec 2026, before the 2:1 shutter coupling and the second engineering audit, so a few shutter parts differ from the 3D model above.</p>
   </section>
@@ -315,6 +332,8 @@ const EXPLORE = !FILM && (window.__EXPLORE__ === true || new URLSearchParams(loc
 if (EXPLORE) document.body.classList.add("explore");
 
 /* ---------------- geometry metadata (mm, Sculta Z-up) ---------------- */
+const DESIGN_B = /^b$/i.test(new URLSearchParams(location.search).get("design") || "");
+if (DESIGN_B) document.body.classList.add("design-b");
 const META = {"rollers": [{"name": "roller_0", "c": [1104.0532194484051, 295.8301685521812, 1422.5], "axis": [0.9659258262890683, 0.25881904510252074, 0]}, {"name": "roller_1", "c": [808.2230508962239, 808.2230508962238, 1422.5], "axis": [0.7071067811865476, 0.7071067811865475, 0]}, {"name": "roller_2", "c": [295.8301685521812, 1104.0532194484051, 1422.5], "axis": [0.25881904510252074, 0.9659258262890683, 0]}, {"name": "roller_3", "c": [-295.8301685521813, 1104.0532194484051, 1422.5], "axis": [-0.25881904510252085, 0.9659258262890683, 0]}, {"name": "roller_4", "c": [-808.2230508962238, 808.2230508962239, 1422.5], "axis": [-0.7071067811865475, 0.7071067811865476, 0]}, {"name": "roller_5", "c": [-1104.053219448405, 295.83016855218153, 1422.5], "axis": [-0.9659258262890682, 0.258819045102521, 0]}, {"name": "roller_6", "c": [-1104.0532194484051, -295.83016855218125, 1422.5], "axis": [-0.9659258262890683, -0.2588190451025208, 0]}, {"name": "roller_7", "c": [-808.223050896224, -808.2230508962238, 1422.5], "axis": [-0.7071067811865477, -0.7071067811865475, 0]}, {"name": "roller_8", "c": [-295.8301685521811, -1104.0532194484051, 1422.5], "axis": [-0.25881904510252063, -0.9659258262890683, 0]}, {"name": "roller_9", "c": [295.8301685521807, -1104.0532194484051, 1422.5], "axis": [0.2588190451025203, -0.9659258262890684, 0]}, {"name": "roller_10", "c": [808.2230508962236, -808.223050896224, 1422.5], "axis": [0.7071067811865474, -0.7071067811865477, 0]}, {"name": "roller_11", "c": [1104.0532194484051, -295.83016855218114, 1422.5], "axis": [0.9659258262890683, -0.2588190451025207, 0]}], "guides": [{"name": "guide_roller_0", "c": [1069.5, 0.0, 1489]}, {"name": "guide_roller_1", "c": [534.7500000000001, 926.2141693474571, 1489]}, {"name": "guide_roller_2", "c": [-534.7499999999998, 926.2141693474572, 1489]}, {"name": "guide_roller_3", "c": [-1069.5, 1.3097597516880943e-13, 1489]}, {"name": "guide_roller_4", "c": [-534.7500000000005, -926.2141693474568, 1489]}, {"name": "guide_roller_5", "c": [534.7500000000001, -926.2141693474571, 1489]}], "lwheels": [{"name": "lw_L0", "c": [-323.0, -1235.1243114664949, 1708.3939066983721]}, {"name": "lw_L1", "c": [-323.0, -1134.0142971121597, 2031.950805121871]}, {"name": "lw_L2", "c": [-323.0, -949.8478722898776, 2316.5470621041904]}, {"name": "lw_L3", "c": [-323.0, -696.1135813799141, 2541.3385457875947]}, {"name": "lw_R0", "c": [323.0, -1235.1243114664949, 1708.3939066983721]}, {"name": "lw_R1", "c": [323.0, -1134.0142971121597, 2031.950805121871]}, {"name": "lw_R2", "c": [323.0, -949.8478722898776, 2316.5470621041904]}, {"name": "lw_R3", "c": [323.0, -696.1135813799141, 2541.3385457875947]}], "uwheels": [{"name": "uw_L0", "c": [-450, -549.9982737586779, 2566.537340585164]}, {"name": "uw_L1", "c": [-450, -169.32697719608785, 2687.9934237164935]}, {"name": "uw_L2", "c": [-450, 230.118708556895, 2677.728907674473]}, {"name": "uw_L3", "c": [-450, 604.0496283465395, 2536.8818864723253]}, {"name": "uw_R0", "c": [450, -549.9982737586779, 2566.537340585164]}, {"name": "uw_R1", "c": [450, -169.32697719608785, 2687.9934237164935]}, {"name": "uw_R2", "c": [450, 230.118708556895, 2677.728907674473]}, {"name": "uw_R3", "c": [450, 604.0496283465395, 2536.8818864723253]}], "sprockets": [{"name": "spr_front_L", "c": [-300.0, -1043.9271418041203, 1702.91888054114], "r": 26.533992327263395}, {"name": "spr_rear_L", "c": [-300.0, 557.58895397899, 2405.5686102532513], "r": 26.533992327263395}, {"name": "spr_front_R", "c": [300.0, -1043.9271418041203, 1702.91888054114], "r": 26.533992327263395}, {"name": "spr_rear_R", "c": [300.0, 557.58895397899, 2405.5686102532513], "r": 26.533992327263395}], "coupling": {"XCP": 420.0, "RCP": 1250.0, "SPF": -0.5437747817513533, "SPR": 0.5802172565329949, "anchor": 0.4799655442984406, "lower": -0.5160414999371636}, "C": [0.0, 0.0, 1500.0], "R": 1150.0, "RL": 1290.0, "RU": 1335.0, "LOW": [-1.4812085762900278, -0.5116956300996975], "UPP": [-0.5717000497832626, 0.6230825429619757], "PARK": [0.33780847672350256, 1.5325910694687408], "PARK_L": [0.33780847672350256, 1.3073214229138328], "STAGE1": 0.9095085265067652, "STAGE2": 0.9095085265067652, "U_F": -1.3788101090755203, "U_R": 0.5519080160656472, "R_O": 1090.0, "R_I": 1036.9320153454732, "XC": 300.0, "XT": 0.0, "A": [-1043.9271418041203, 202.91888054113988], "B": [557.58895397899, 905.5686102532512], "HANG_L": -1.3229595730117016, "AZ_A": 22.0, "SC": 1064.9567645550178, "R13": 26.533992327263395, "R11": 22.53910613381482, "UE": 0.5707226654021458, "SKY_END": 0.33780847672350256, "R_RAIL": 1180.0, "R_ARCH": 1104.581368664165, "TILT": 66.2, "LAT": 23.8, "PIER_Y": 0.0, "SHIFT_Y": -237.88951364095448};
 const g = (x, y, z) => new THREE.Vector3(x / 1000, z / 1000, -y / 1000);   // Sculta mm -> scene m (Y up)
 const PIVOT = new THREE.Vector3(0, 1.5, 0);                                  // sphere centre
@@ -338,13 +357,21 @@ const STEPS = [
  {k:"Build 12", t:"Dome ribs and mid ring", ids:"E-04 … E-06 · E-08", parts:["dome_ribs","gussets","mid_ring"], d:"Eight rolled ribs run from the base ring to the slit arches, braced by a ring at 45°."},
  {k:"Build 13", t:"Dome skin", ids:"F-01 · F-03", parts:["dome_skin_side_R","dome_skin_side_L","dome_skin_rear","dome_skin_front","gore_caps","rim_flashing"], d:"32 flat-sheet gores, each bent along its meridian, lapped and sealed with a cap strip over every seam. A rim flashing at the bottom carries rain out over the ring channel to drip outside the skirt. The slit cut-out runs 32.7° past the zenith."},
  {k:"Build 14", t:"Skirt and brush seal", ids:"D-08 · D-09", parts:["skirt","skirt_brush"], d:"The skirt laps 75 mm over the wall, with a brush seal, so rain cannot get into the roller ring."},
- {k:"Build 15", t:"Shutter drive, inside", ids:"L-03 … L-07", parts:["chain_guide_cheeks","chain_guide_brackets","chain_guide_bolts","chain_guides","chain_guide_tensioners","spr_*","shutter_shafts","shutter_bearings","shutter_couplings","shutter_chains","cross_shaft","shutter_gearbox","shutter_motor","cross_shaft_mounts","shutter_hand_crank","battery_shelf","shutter_controller","battery","battery_straps","limit_switches"], d:"A chain loop runs along each side of the slit inside a captive channel: two steel cheeks with UHMW arcs under each run, so the tight run cannot pull off the curve. A jack-screw take-up at the front idler sets the tension. One self-locking worm gearmotor at the back drives both rear sprockets through jaw couplings and half shafts. Battery and controller sit on a shelf at the back of the ring, out of the telescope's reach."},
+ {k:"Build 15", t:"Shutter drive, inside", ids:"L-03 … L-07", parts:["chain_guide_cheeks","chain_guide_brackets","chain_guide_bolts","chain_guides","chain_guide_tensioners","spr_*","shutter_shafts","shutter_bearings","shutter_couplings","shutter_chains","cross_shaft","shutter_gearbox","shutter_motor","cross_shaft_mounts","shutter_hand_crank","updrive_*","battery_shelf","shutter_controller","battery","battery_straps","limit_switches"], d:"A chain loop runs along each side of the slit inside a captive channel: two steel cheeks with UHMW arcs under each run, so the tight run cannot pull off the curve. A jack-screw take-up at the front idler sets the tension. One self-locking worm gearmotor at the back drives both rear sprockets through jaw couplings and half shafts. Battery and controller sit on a shelf at the back of the ring, out of the telescope's reach."},
  {k:"Build 16", t:"Upper shutter rails", ids:"H-05", parts:["upper_rails","upper_rail_stops"], d:"Two rolled rails on posts, from in front of the zenith down to 87° at the back. Rubber stops set the upper panel's closed position."},
  {k:"Build 17", t:"Lower shutter panel", ids:"G-01 … G-09", parts:["lower_skin","lower_skirt_L","lower_skirt_R","lower_rail_L_a","lower_rail_L_b","lower_rail_R_a","lower_rail_R_b","lower_bows","lower_wheel_brackets","lw_*","lower_drive_arms","lower_coupling_clamps","lower_keepers","lower_keeper_brackets","lower_drip_lip","sill_seal","lower_stringers"], d:"800 wide. Two 5 mm stringers carry everything: 8 wheels on the upstands, 8 keeper bearings under the lips, and the drive arms that clamp to the chain loops. A coupling clamp on each rear corner pins the coupling chain's outer run."},
- {k:"Build 18", t:"Upper shutter panel", ids:"H-01 … H-09", parts:["upper_skin","upper_skirt_L","upper_skirt_R","upper_rail_L_a","upper_rail_L_b","upper_rail_R_a","upper_rail_R_b","upper_bows","uw_*","upper_keepers","upper_keeper_brackets","lap_brush","upper_rear_hood","upper_seal_brushes","upper_coupling_hangers","upper_coupling_axles","upper_coupling_sprockets","upper_coupling_guide","upper_coupling_guide_arms","upper_coupling_chain","coupling_fixed_guide","coupling_guide_brackets","coupling_anchors","upper_side_plates","upper_wheel_axles"], d:"940 wide and 68.5° long, so it covers the drive-arm lane when closed. It has no motor. Two sprockets on each side carry a chain loop: its inner run is pinned to the dome, its outer run to the lower panel, so the upper panel always moves half as far as the lower one. A rear hood with a brush seal hangs from its back edge behind the end dam, and brush strips run under both skirts. Two 5 mm side plates carry its wheels, keeper bearings and coupling bearings, so nothing hangs from the thin skirt sheet."},
+ {k:"Build 18", t:"Upper shutter panel", ids:"H-01 … H-09", parts:["upper_skin","upper_skirt_L","upper_skirt_R","upper_rail_L_a","upper_rail_L_b","upper_rail_R_a","upper_rail_R_b","upper_bows","uw_*","upper_keepers","upper_keeper_brackets","lap_brush","upper_rear_hood","upper_seal_brushes","upper_coupling_hangers","upper_coupling_axles","upper_coupling_sprockets","upper_coupling_guide","upper_coupling_guide_arms","upper_coupling_chain","upper_coupling_rollers","upper_drive_arms","coupling_fixed_guide","coupling_guide_brackets","coupling_anchors","upper_side_plates","upper_wheel_axles"], d:"940 wide and 68.5° long, so it covers the drive-arm lane when closed. It has no motor. Two sprockets on each side carry a chain loop: its inner run is pinned to the dome, its outer run to the lower panel, so the upper panel always moves half as far as the lower one. A rear hood with a brush seal hangs from its back edge behind the end dam, and brush strips run under both skirts. Two 5 mm side plates carry its wheels, keeper bearings and coupling bearings, so nothing hangs from the thin skirt sheet."},
  {k:"Build 19", t:"Sky-Watcher EQ8-R Pro", ids:"K-06", parts:["tel_w_*","tel_m_*"], d:"German equatorial head set to 23.8° latitude: its RA axis points due north at the celestial pole. No wedge is needed. Two 10 kg weights sit about 0.5 m out on the bar to balance the telescope."},
  {k:"Build 20", t:"EdgeHD 14 and camera", ids:"K-07 · K-08", parts:["tel_o_*"], d:"Celestron EdgeHD 14 (356 mm, f/11) on a Losmandy dovetail. Behind it: a motorised SCT focuser, a filter wheel and a ToupTek full-frame camera. The dovetail is clamped where the tube balances."},
 ];
+if (!DESIGN_B) {
+  STEPS[16].d = "800 wide. Two 5 mm stringers carry everything: 8 wheels on the upstands, 8 keeper bearings under the lips, and the drive arms that clamp to the chain loops. On each rear corner a blue bracket holds an attachment link in the coupling chain's outer run: this is what the lower panel pulls the coupling with.";
+  STEPS[17].d = "Design A, 2:1 coupling. The upper panel has no motor. Two sprockets on each side carry a chain loop. A red bracket bolted to the dome's rail holds the loop's inner run still; a blue bracket on the lower panel pulls its outer run. When the lower panel moves, the loop has to roll round its sprockets, and that carries the upper panel half as far. A rear hood with a brush seal hangs from its back edge, and brush strips run under both skirts.";
+} else {
+  STEPS[14].d = "Design B, direct drive. As in A, a chain loop in a captive channel each side of the slit drives the lower panel from one worm gearmotor at the back. Added: a second cross shaft just below it, turned at 11/19 of the speed by a small chain step on the right half shaft. Its 13T sprockets drive a fixed chain loop on each side, outside the skin at 420 mm from the centre, through a sealed slot that is always under the panels.";
+  STEPS[16].d = "800 wide. Two 5 mm stringers carry everything: 8 wheels on the upstands, 8 keeper bearings under the lips, and the drive arms that clamp to the inside chain loops. No coupling parts.";
+  STEPS[17].d = "Design B, direct drive. The upper panel's blue drive arms reach in over the fixed outer chain loop and bolt to an attachment link in its outer run, so the motor pulls the upper panel directly. The tooth counts make it move exactly half as far as the lower panel. A rear hood with a brush seal hangs from its back edge, and brush strips run under both skirts.";
+}
 const T_INTRO = 3.5, T_STEP = 2.9;
 STEPS.forEach((s, i) => { s.t0 = T_INTRO + i * T_STEP; });
 const TB = T_INTRO + STEPS.length * T_STEP;           // build end
@@ -417,12 +444,13 @@ for (const gp of [lowG, upG]) { gp.position.copy(PIVOT); rotG.add(gp); }
 
 const telTilt = new THREE.Group(); telTilt.position.copy(PIVOT).add(new THREE.Vector3(0, 0, -META.SHIFT_Y / 1000)); telTilt.rotation.x = META.TILT * D2R; world.add(telTilt);   // polar axis
 const telHA = new THREE.Group(); telTilt.add(telHA); const telDec = new THREE.Group(); telHA.add(telDec);
-const ROT_NAMES = /^(base_ring_rot|ring_splices|flange_|hold_downs|skirt|skirt_brush|slit_|dome_|gussets|mid_ring|sill_|gore_caps|rim_flashing|flange_seals|stops|upper_rails|upper_rail_stops|ring_chain|charge_shoes|home_magnet|battery|shutter_|cross_shaft|transfer_chains|chain_guide|limit_switches|spr_|coupling_)/;
+const ROT_NAMES = /^(base_ring_rot|ring_splices|flange_|hold_downs|skirt|skirt_brush|slit_|dome_|gussets|mid_ring|sill_|gore_caps|rim_flashing|flange_seals|stops|upper_rails|upper_rail_stops|ring_chain|charge_shoes|home_magnet|battery|shutter_|cross_shaft|transfer_chains|chain_guide|limit_switches|spr_|coupling_|updrive_)/;
 const LOW_NAMES = /^(lower_|lw_)/;
-const UP_NAMES = /^(upper_skin|upper_skirt|upper_rail_[LR]_|upper_bows|uw_|lap_brush|upper_keeper|upper_coupling|upper_rear_hood|upper_seal|upper_side|upper_wheel)/;
+const UP_NAMES = /^(upper_skin|upper_skirt|upper_rail_[LR]_|upper_bows|uw_|lap_brush|upper_keeper|upper_coupling|upper_rear_hood|upper_seal|upper_side|upper_wheel|upper_drive)/;
 const XRAY = /^(cladding|closures|dome_skin|skin_crests|gore_caps|lower_skin|lower_skirt|upper_skin|upper_skirt|door_skin|skirt$|drip_flashing|jamb_flashing)/;
 
 const parts = {};        // name -> {holder, mesh, mats, appear}
+window.__parts = parts; window.__THREE = THREE;
 const mats = [];
 const spinners = [];     // {holder, axis, kind}
 
@@ -971,7 +999,8 @@ if (EXPLORE) {
     const vs = sheets.view; const vr = document.createElement("div"); vr.className = "lvrow"; vs.appendChild(vr);
     move($("xray"), vr); move($("cut"), vr); move($("look"), vr);
     const fr = document.createElement("div"); fr.className = "lvrow"; vs.appendChild(fr);
-    MOB.placeFocus = () => { const f = $("focusbar"); if (f && f.parentNode !== fr) move(f, fr); }; MOB.placeFocus();
+    const dr = document.createElement("div"); dr.className = "lvrow"; vs.appendChild(dr);
+    MOB.placeFocus = () => { const f = $("focusbar"); if (f && f.parentNode !== fr) move(f, fr); const d = $("dswitch"); if (d && d.parentNode !== dr) move(d, dr); }; MOB.placeFocus();
     vs.appendChild(hint("Double-tap a part to zoom to it. One finger turns the view, two fingers zoom and pan. Turn Cinematic off if the phone gets slow."));
     move($("time"), chip);
     vw.append(chip, more, ...Object.values(sheets), dock);
@@ -1036,7 +1065,8 @@ if (EXPLORE) {
     ["Whole dome", null],
     ["Shutter & slit", /^(lower_skin|upper_skin|slit_arches)$/, /^lower_skin$/, 32, false],
     ["Shutter drive", /^(shutter_motor|shutter_gearbox|shutter_shafts|shutter_couplings|shutter_bearings)$/, null, 25, true],
-    ["Coupling chains", /^(upper_coupling_sprockets|upper_coupling_chain|coupling_.*|lower_coupling_clamps)$/, /^lower_skin$/, 40, true],
+    DESIGN_B ? ["Upper drive chain", /^(updrive_chain|updrive_sprockets|upper_drive_arms)$/, "right", 22, true]
+             : ["Coupling chains", /^(upper_coupling_sprockets|upper_coupling_chain|coupling_anchors|lower_coupling_clamps)$/, "right", 22, true],
     ["Rotation drive", /^(az_motor|az_gearbox|az_sprocket|az_spring)$/, null, 22, true],
     ["Ring & rollers", /^roller_1$/, null, 15, true],
     ["Telescope", /^(tel_.*|pier_top)$/, null, 18, true]
@@ -1048,13 +1078,19 @@ if (EXPLORE) {
     if (!re) { setX(false); const k = MOB.on ? 1.95 : 1; flyTo(V(0, 1.35, 0), V(-4.3 * k, 2.6 + 1.4 * (k - 1), 3.9 * k)); return; }
     const box = boxOf(re);
     if (!box) { tip.textContent = `${lbl}: not built yet at this step`; showTip(); return; }
-    const sb = sideRe && boxOf(sideRe); setX(!!xr);
+    setX(!!xr);
+    if (sideRe === "right") { box.min.x = Math.max(box.min.x, 0.3); const c = box.getCenter(V()); frameBox(box, V(5, c.y, c.z), el, 0.95); return; }
+    const sb = sideRe && boxOf(sideRe);
     frameBox(box, sb ? sb.getCenter(V()) : null, el);
   };
   const tip = document.createElement("div"); tip.className = "ftip"; let tipT = 0;
   const showTip = () => { tip.style.opacity = 1; clearTimeout(tipT); tipT = setTimeout(() => tip.style.opacity = 0, 2200); };
   const hint = document.createElement("div"); hint.className = "fhint"; hint.textContent = "Double-click a part to zoom to it · scroll zooms toward the pointer · right-drag pans";
-  const vwr = document.getElementById("viewer"); vwr.append(fb, tip, hint);
+  const ds = document.createElement("div"); ds.className = "dswitch"; ds.id = "dswitch";
+  ds.innerHTML = '<span class="fl">Shutter drive</span><button data-d="a">A · coupling</button><button data-d="b">B · direct</button>';
+  ds.querySelector(`[data-d="${DESIGN_B ? "b" : "a"}"]`).classList.add("on");
+  ds.onclick = e => { const b = e.target.closest("button"); if (!b || b.classList.contains("on")) return; const u = new URL(location.href); if (b.dataset.d === "b") u.searchParams.set("design", "b"); else u.searchParams.delete("design"); location.href = u.toString(); };
+  const vwr = document.getElementById("viewer"); vwr.append(fb, ds, tip, hint);
   if (MOB.on && MOB.placeFocus) MOB.placeFocus();
   setTimeout(() => hint.style.opacity = 0, 9000);
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -1260,7 +1296,7 @@ document.querySelectorAll("[data-warp]").forEach(b => b.addEventListener("click"
 document.getElementById("look").onclick = () => setLook(!LOOK);
 /* ---------------- load ---------------- */
 let ready = false;
-new GLTFLoader().load("/dome/IUB-CORE-dome.glb", gltf => {
+new GLTFLoader().load(DESIGN_B ? "/dome/IUB-CORE-dome-b.glb" : "/dome/IUB-CORE-dome.glb", gltf => {
   const meshes = [];
   gltf.scene.traverse(o => { if (o.isMesh) meshes.push(o); });
   for (const m of meshes) {

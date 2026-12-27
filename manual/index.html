@@ -36,6 +36,11 @@
 <li><a href="#safety-rules">Safety rules</a></li>
 </ul>
 </li>
+<li><a href="#shutter-drive-options-a-or-b">Shutter drive options: A or B</a><ul>
+<li><a href="#option-a-21-coupling-loop-l-17-l-23">Option A: 2:1 coupling loop (L-17 … L-23)</a></li>
+<li><a href="#option-b-direct-drive-lb-01-lb-09">Option B: direct drive (LB-01 … LB-09)</a></li>
+</ul>
+</li>
 </ul>
 </div>
 </aside><article><h1>IUB CORE dome — build manual</h1><p>Dec 26, 2026 · Md. Shahadat Hossain Shahal</p>
@@ -1115,4 +1120,77 @@
 <li>Never stand under an open shutter panel while someone works its drive.</li>
 <li>Wear a harness clipped to the roof railing when working outside the wall.</li>
 <li>No hot work on the roof without a fire watch and an extinguisher; the roof membrane burns.</li>
+</ul>
+<h2 id="shutter-drive-options-a-or-b">Shutter drive options: A or B</h2>
+<p>The website shows two ways to drive the upper shutter panel. Both use the same single worm gearmotor and the same lower-panel drive (L-03 … L-07), and both move the lower panel exactly twice as far as the upper one, so the panels open and close together. Choose one before fabrication; the rest of the dome is the same for both. Switch between them in the 3D explorer and the parts viewer.</p>
+<h3 id="option-a-21-coupling-loop-l-17-l-23">Option A: 2:1 coupling loop (L-17 … L-23)</h3>
+<p>A chain loop rides on two 11 T sprockets on each side of the upper panel. A red bracket (L-22) bolted to the upper rail holds its inner run still through a K-1 attachment link. A blue bracket (L-23) on the lower panel's rear corner pulls its outer run through a second attachment link. When the lower panel moves, the loop rolls round its sprockets and carries the upper panel half as far.</p>
+<ul>
+<li>No hole in the dome skin; all drive parts for the upper panel ride on the panel.</li>
+<li>The lower drive chain carries both panels; if it breaks, both panels are free (the worm still holds while it is intact).</li>
+<li>Setting the closed positions: the anchor bracket's slotted holes set the upper panel relative to the lower one.</li>
+</ul>
+<h3 id="option-b-direct-drive-lb-01-lb-09">Option B: direct drive (LB-01 … LB-09)</h3>
+<p>A second cross shaft sits just below the shutter drive at the back, turned at 11/19 of its speed by a short chain step (LB-08) from the right half shaft. Its 13 T sprockets drive a fixed chain loop on each side, outside the skin at 420 mm from the centre: the chain drops through a slot in the skin, round the drive sprocket and back up over a small idler. The upper panel's blue drive arms (LB-09) bolt to the loop's outer run through K-1 attachment links.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Part</th>
+<th>Quantity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LB-01</td>
+<td>08B-1 chain loop, with 1 K-1 attachment link</td>
+<td>2 loops</td>
+</tr>
+<tr>
+<td>LB-02</td>
+<td>08B 13 T sprocket (3 idlers on stub axles, 1 drive on the cross shaft)</td>
+<td>8</td>
+</tr>
+<tr>
+<td>LB-03</td>
+<td>Ø12 stub axle with 6201-2RS housing</td>
+<td>6</td>
+</tr>
+<tr>
+<td>LB-04</td>
+<td>UHMW floor and run separator, CNC-cut arcs</td>
+<td>2 + 2</td>
+</tr>
+<tr>
+<td>LB-05</td>
+<td>4 mm bracket plate from the upper rail, M5 through-bolts</td>
+<td>16</td>
+</tr>
+<tr>
+<td>LB-06</td>
+<td>Second cross shaft, Ø20 × 870</td>
+<td>1</td>
+</tr>
+<tr>
+<td>LB-07</td>
+<td>UCFL204 flange bearing on a 6 mm hanger from the slit arch</td>
+<td>2</td>
+</tr>
+<tr>
+<td>LB-08</td>
+<td>11 T + 19 T sprockets and a short 08B-1 loop</td>
+<td>1 set</td>
+</tr>
+<tr>
+<td>LB-09</td>
+<td>Upper-panel drive arm, 6 mm plate, with K-1 link</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Each panel is pulled directly; the upper panel is lighter and each panel's closed position is set by its own chain tensioner.</li>
+<li>Needs a chain slot through the skin at 32° behind the zenith on each side, sealed with a rubber boot. The panels cover it at all times.</li>
+<li>Loads (estimate, from the same panel weights as option A): the upper drive chain carries about 200 N per side, against an 08B breaking load of about 18 kN. The gearbox output torque stays near 12 N·m against its 36 N·m rating, because the motor does the same work in both options.</li>
+<li>Checks run on the model: shutter motion at 9 positions with no collisions; 38 telescope positions, closest 142 mm (unchanged).</li>
 </ul></article></div></main><footer class="site">IUB CORE — a 2.3 m rotating dome observatory for CASSA, Independent University, Bangladesh. Design by Md. Shahadat Hossain Shahal. Loads and sizes here are engineering estimates; have a qualified structural engineer check the design before it is built.</footer></body></html>
