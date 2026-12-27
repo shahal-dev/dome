@@ -232,7 +232,7 @@ nav.site .burger{display:none;background:none;border:1px solid #26314f;color:#e8
       </div>
       <div class="legend">
         <span style="--c:#e9e9e2">Profile sheet</span><span style="--c:#4b5160">MS steel frame</span><span style="--c:#d77a1c">PU load rollers</span>
-        <span style="--c:#e8e2c8">Nylon wheels</span><span style="--c:#24426d">Pier</span><span style="--c:#f29e1f">Drive units</span><span style="--c:#2e4d73">Motors</span><span style="--c:#1f1f21">Roller chain</span><span style="--c:#1f7350">Battery</span>
+        <span style="--c:#e8e2c8">Nylon wheels</span><span style="--c:#24426d">Pier</span><span style="--c:#f29e1f">Drive units</span><span style="--c:#2e4d73">Motors</span><span style="--c:#1f1f21">Roller chain</span><span style="--c:#1f7350">Battery</span><span style="--c:#ff7a18">Shutter coupling / upper drive chain</span><span style="--c:#34d27a">Its sprockets</span><span style="--c:#e02020">Anchor on the dome (A)</span><span style="--c:#1f7bff">Bracket / arm that pulls it</span>
       </div>
     </div>
     <aside class="side">
@@ -447,7 +447,10 @@ const telHA = new THREE.Group(); telTilt.add(telHA); const telDec = new THREE.Gr
 const ROT_NAMES = /^(base_ring_rot|ring_splices|flange_|hold_downs|skirt|skirt_brush|slit_|dome_|gussets|mid_ring|sill_|gore_caps|rim_flashing|flange_seals|stops|upper_rails|upper_rail_stops|ring_chain|charge_shoes|home_magnet|battery|shutter_|cross_shaft|transfer_chains|chain_guide|limit_switches|spr_|coupling_|updrive_)/;
 const LOW_NAMES = /^(lower_|lw_)/;
 const UP_NAMES = /^(upper_skin|upper_skirt|upper_rail_[LR]_|upper_bows|uw_|lap_brush|upper_keeper|upper_coupling|upper_rear_hood|upper_seal|upper_side|upper_wheel|upper_drive)/;
-const XRAY = /^(cladding|closures|dome_skin|skin_crests|gore_caps|lower_skin|lower_skirt|upper_skin|upper_skirt|door_skin|skirt$|drip_flashing|jamb_flashing)/;
+const XRAY = /^(cladding|closures|dome_skin|skin_crests|gore_caps|lower_skin|lower_skirt|upper_skin|upper_skirt|door_skin|skirt$|drip_flashing|jamb_flashing|upper_side_plates|upper_rear_hood|upper_seal_brushes|upper_rail_[LR]_|lower_rail_[LR]_|lower_stringers|upper_bows|lower_bows|lap_brush|upper_rails|rim_flashing)/;
+// the panels' drive parts, in colours that stand out (shown the same in every view)
+const HILITE = { upper_coupling_chain: 0xff7a18, updrive_chain: 0xff7a18, upper_coupling_rollers: 0xffd04a, updrive_rollers: 0xffd04a,
+  upper_coupling_sprockets: 0x34d27a, updrive_sprockets: 0x34d27a, coupling_anchors: 0xe02020, lower_coupling_clamps: 0x1f7bff, upper_drive_arms: 0x1f7bff };
 
 const parts = {};        // name -> {holder, mesh, mats, appear}
 window.__parts = parts; window.__THREE = THREE;
@@ -478,6 +481,7 @@ function addPart(name, mesh) {
   mesh.material = mesh.material.clone();
   mesh.material.side = THREE.DoubleSide;
   if (/TBD/.test(name)) { mesh.material.transparent = true; mesh.material.emissive = new THREE.Color(0x550000); }
+  if (HILITE[name] !== undefined) { mesh.material.color = new THREE.Color(HILITE[name]); if (mesh.material.emissive) { mesh.material.emissive = new THREE.Color(HILITE[name]); mesh.material.emissiveIntensity = 0.35; } mesh.material.metalness = 0.2; mesh.material.roughness = 0.5; }
   pm.push(mesh.material); mats.push(mesh.material); const sk = SURF_OF(name); if (sk) patchSurface(mesh.material, sk); window.__allMats = mats;
   h.add(mesh); parent.add(h);
   parts[name] = { holder: h, mesh, mats: pm, name };
