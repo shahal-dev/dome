@@ -147,6 +147,16 @@ body.mob .viewer canvas{touch-action:none}
 .msheet [data-go]{white-space:nowrap}
 .msheet #lv-mount,.msheet #lv-dome,.msheet #lv-shut,.msheet #lv-beam{font-size:12.5px}
 .msheet #lv-msg{margin-top:6px;font-size:12px;color:var(--accent)}
+
+.focusbar{position:absolute;left:12px;top:12px;z-index:4;display:flex;flex-wrap:wrap;gap:5px;align-items:center;max-width:calc(100% - 24px)}
+.focusbar .fl{font-size:12px;color:var(--mute);margin-right:2px;text-shadow:0 1px 3px #000}
+.focusbar button{background:rgba(8,11,22,.72);backdrop-filter:blur(6px);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:4px 10px;font:600 12px system-ui,sans-serif;cursor:pointer}
+.focusbar button:hover{border-color:var(--accent)}
+.msheet .focusbar{position:static;max-width:none}
+.msheet .focusbar .fl{text-shadow:none;width:100%}
+.ftip{position:absolute;left:50%;top:52px;transform:translateX(-50%);z-index:6;background:rgba(8,11,22,.85);border:1px solid var(--accent);color:var(--ink);border-radius:16px;padding:5px 12px;font-size:12.5px;opacity:0;transition:opacity .4s;pointer-events:none;text-transform:capitalize;white-space:nowrap}
+.fhint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:3;background:rgba(8,11,22,.75);color:var(--mute);border-radius:16px;padding:5px 12px;font-size:12px;transition:opacity 1s;pointer-events:none;white-space:nowrap}
+body.mob .fhint{display:none}
 footer{max-width:1500px;margin:20px auto 40px;padding:0 24px;color:var(--mute);font-size:12.5px}
 .card.live{margin-top:12px;background:#0d1220;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .card.live h3{margin:0 0 10px}
@@ -959,8 +969,10 @@ if (EXPLORE) {
     const sh = sheets.shutter;
     move($("lv-shut"), sh); move(par($("lv-open")), sh); move($("lv-beam"), sh); move($("lv-msg"), sh);
     const vs = sheets.view; const vr = document.createElement("div"); vr.className = "lvrow"; vs.appendChild(vr);
-    move($("xray"), vr); move($("cut"), vr); move($("look"), vr); vr.appendChild(reset);
-    vs.appendChild(hint("One finger turns the view, two fingers zoom and pan. Turn Cinematic off if the phone gets slow."));
+    move($("xray"), vr); move($("cut"), vr); move($("look"), vr);
+    const fr = document.createElement("div"); fr.className = "lvrow"; vs.appendChild(fr);
+    MOB.placeFocus = () => { const f = $("focusbar"); if (f && f.parentNode !== fr) move(f, fr); }; MOB.placeFocus();
+    vs.appendChild(hint("Double-tap a part to zoom to it. One finger turns the view, two fingers zoom and pan. Turn Cinematic off if the phone gets slow."));
     move($("time"), chip);
     vw.append(chip, more, ...Object.values(sheets), dock);
     setSheet(null);
@@ -988,6 +1000,85 @@ if (EXPLORE) {
     const w = vw.clientWidth, h = vw.clientHeight;
     camera.setViewOffset(w, h, 0, Math.round(MOB.off), w, h);
   };
+}
+
+/* ---------------- focus: double-click a part, or pick an area, to orbit around it ---------------- */
+const FOCUS = { anim: null };
+if (EXPLORE) {
+  controls.zoomToCursor = true; controls.minDistance = 0.12; controls.maxDistance = 30; controls.screenSpacePanning = true;
+  controls.dampingFactor = 0.12; controls.zoomSpeed = 1.2; controls.panSpeed = 1.0; controls.rotateSpeed = 0.8;
+  const V = (x, y, z) => new THREE.Vector3(x, y, z), C0 = V(0, 1.3, 0);
+  const visibleMeshes = () => { const out = []; for (const P of Object.values(parts)) { const m = P.mesh; if (!m || !P.holder.visible || !m.visible) continue; let vis = true; for (let o = m; o; o = o.parent) if (!o.visible) { vis = false; break; } if (!vis) continue; const mt = Array.isArray(m.material) ? m.material[0] : m.material; if (mt && mt.transparent && mt.opacity < 0.35) continue; out.push(m); } return out; };
+  const nameOf = m => { for (const [n, P] of Object.entries(parts)) if (P.mesh === m) return n; return ""; };
+  function flyTo(target, pos, ms = 700) { FOCUS.anim = { t0: performance.now(), ms, p0: camera.position.clone(), q0: controls.target.clone(), p1: pos, q1: target }; }
+  FOCUS.step = () => {
+    const a = FOCUS.anim; if (!a) return;
+    let u = Math.min(1, (performance.now() - a.t0) / a.ms); const e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+    camera.position.lerpVectors(a.p0, a.p1, e); controls.target.lerpVectors(a.q0, a.q1, e);
+    camera.near = Math.max(0.005, Math.min(0.05, camera.position.distanceTo(controls.target) * 0.05)); camera.updateProjectionMatrix();
+    if (u >= 1) FOCUS.anim = null;
+  };
+  // frame a box: keep looking from the side we are on, or from outside the dome for parts on the skin
+  // look from outside, on the side where the parts are (horizontal bearing of `side`), elevation `el` degrees
+  function frameBox(box, side, el = 28, pad = 1.25) {
+    const c = box.getCenter(V()), r = Math.max(0.12, box.getSize(V()).length() / 2);
+    const fov = THREE.MathUtils.degToRad(camera.fov), fit = r / Math.sin(Math.min(fov, 2 * Math.atan(Math.tan(fov / 2) * camera.aspect)) / 2) * pad;
+    let h = (side || c).clone().sub(C0); h.y = 0;
+    if (h.length() < 0.15) { h = camera.position.clone().sub(controls.target); h.y = 0; }
+    h.normalize(); const e = THREE.MathUtils.degToRad(el);
+    const dir = h.multiplyScalar(Math.cos(e)).add(V(0, Math.sin(e), 0));
+    flyTo(c, c.clone().add(dir.multiplyScalar(Math.max(fit, 0.5))));
+  }
+  const boxOf = re => { const box = new THREE.Box3(); let any = false; for (const [n, P] of Object.entries(parts)) if (re.test(n) && P.mesh && P.holder.visible) { box.expandByObject(P.mesh); any = true; } return any ? box : null; };
+  const setX = on => { const b = document.getElementById("xray"); if (xrayUser !== on) b.click(); };
+  // [label, parts to frame, parts whose bearing sets the viewing side, elevation, x-ray]
+  const AREAS = [
+    ["Whole dome", null],
+    ["Shutter & slit", /^(lower_skin|upper_skin|slit_arches)$/, /^lower_skin$/, 32, false],
+    ["Shutter drive", /^(shutter_motor|shutter_gearbox|shutter_shafts|shutter_couplings|shutter_bearings)$/, null, 25, true],
+    ["Coupling chains", /^(upper_coupling_sprockets|upper_coupling_chain|coupling_.*|lower_coupling_clamps)$/, /^lower_skin$/, 40, true],
+    ["Rotation drive", /^(az_motor|az_gearbox|az_sprocket|az_spring)$/, null, 22, true],
+    ["Ring & rollers", /^roller_1$/, null, 15, true],
+    ["Telescope", /^(tel_.*|pier_top)$/, null, 18, true]
+  ];
+  const fb = document.createElement("div"); fb.className = "focusbar"; fb.id = "focusbar";
+  fb.innerHTML = '<span class="fl">Look at</span>' + AREAS.map((a, i) => `<button data-a="${i}">${a[0]}</button>`).join("");
+  fb.onclick = e => {
+    const b = e.target.closest("button"); if (!b) return; const [lbl, re, sideRe, el, xr] = AREAS[+b.dataset.a];
+    if (!re) { setX(false); const k = MOB.on ? 1.95 : 1; flyTo(V(0, 1.35, 0), V(-4.3 * k, 2.6 + 1.4 * (k - 1), 3.9 * k)); return; }
+    const box = boxOf(re);
+    if (!box) { tip.textContent = `${lbl}: not built yet at this step`; showTip(); return; }
+    const sb = sideRe && boxOf(sideRe); setX(!!xr);
+    frameBox(box, sb ? sb.getCenter(V()) : null, el);
+  };
+  const tip = document.createElement("div"); tip.className = "ftip"; let tipT = 0;
+  const showTip = () => { tip.style.opacity = 1; clearTimeout(tipT); tipT = setTimeout(() => tip.style.opacity = 0, 2200); };
+  const hint = document.createElement("div"); hint.className = "fhint"; hint.textContent = "Double-click a part to zoom to it · scroll zooms toward the pointer · right-drag pans";
+  const vwr = document.getElementById("viewer"); vwr.append(fb, tip, hint);
+  if (MOB.on && MOB.placeFocus) MOB.placeFocus();
+  setTimeout(() => hint.style.opacity = 0, 9000);
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  function pickAt(cx, cy) {
+    const r = renderer.domElement.getBoundingClientRect(); ndc.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera); const hit = ray.intersectObjects(visibleMeshes(), false)[0];
+    if (!hit) return;
+    const n = nameOf(hit.object), P = parts[n];
+    const box = new THREE.Box3().setFromObject(hit.object), size = box.getSize(V()).length();
+    // small part: frame it; big part (skin, wall): close in on the point that was hit
+    const d = Math.min(Math.max(size * 1.1, 0.35), 1.6, camera.position.distanceTo(hit.point));
+    const dir = camera.position.clone().sub(hit.point).normalize();
+    flyTo(hit.point.clone(), hit.point.clone().add(dir.multiplyScalar(Math.max(d, 0.3))));
+    tip.textContent = n ? n.replace(/_/g, " ") : "part"; showTip();
+  }
+  renderer.domElement.addEventListener("dblclick", e => pickAt(e.clientX, e.clientY));
+  let lastTap = 0, lastXY = [0, 0];
+  renderer.domElement.addEventListener("pointerup", e => {
+    if (e.pointerType !== "touch") return; const now = performance.now();
+    if (now - lastTap < 320 && Math.hypot(e.clientX - lastXY[0], e.clientY - lastXY[1]) < 30) { pickAt(e.clientX, e.clientY); lastTap = 0; }
+    else { lastTap = now; lastXY = [e.clientX, e.clientY]; }
+  });
+  controls.addEventListener("start", () => { FOCUS.anim = null; });
+  controls.addEventListener("change", () => { const d = camera.position.distanceTo(controls.target); const n = Math.max(0.005, Math.min(0.05, d * 0.05)); if (Math.abs(n - camera.near) > 1e-4) { camera.near = n; camera.updateProjectionMatrix(); } });
 }
 document.getElementById("xray").onclick = e => { xrayUser = !xrayUser; e.target.classList.toggle("on", xrayUser); };
 document.getElementById("cut").onclick = e => { cutUser = !cutUser; e.target.classList.toggle("on", cutUser); };
@@ -1227,7 +1318,7 @@ function loop(now) {
     const lv = T >= TB - 1e-3;
     if (lv !== LIVE) { LIVE = lv; if (!lv) { beam.visible = false; tgtMark.visible = false; } if (window.__xtab) window.__xtab(lv ? "live" : "build"); }
     if (LIVE) { stepLive(dt); updateLiveHud(); }
-    controls.update(); if (MOB.update) MOB.update();
+    if (FOCUS.step) FOCUS.step(); controls.update(); if (MOB.update) MOB.update();
     renderAt(LIVE ? LIVE_T : T);
     scrub.value = Math.round(Math.min(T, TB) / TB * 1000); timeEl.textContent = stepLabel(T);
   } else if (ready && !FILM) {
