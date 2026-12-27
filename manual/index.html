@@ -37,8 +37,11 @@
 </ul>
 </li>
 <li><a href="#shutter-drive-options-a-or-b">Shutter drive options: A or B</a><ul>
+<li><a href="#no-sliding-chain-anywhere-revision-28-dec">No sliding chain anywhere (revision, 28 Dec)</a></li>
 <li><a href="#option-a-21-coupling-loop-l-17-l-23">Option A: 2:1 coupling loop (L-17 … L-23)</a></li>
-<li><a href="#option-b-direct-drive-lb-01-lb-09">Option B: direct drive (LB-01 … LB-09)</a></li>
+<li><a href="#option-b-direct-drive-lb-01-lb-10">Option B: direct drive (LB-01 … LB-10)</a></li>
+<li><a href="#load-check-chains-and-their-attachments-28-dec">Load check: chains and their attachments (28 Dec)</a></li>
+<li><a href="#motors-and-gearboxes-28-dec">Motors and gearboxes (28 Dec)</a></li>
 </ul>
 </li>
 </ul>
@@ -1122,16 +1125,23 @@
 <li>No hot work on the roof without a fire watch and an extinguisher; the roof membrane burns.</li>
 </ul>
 <h2 id="shutter-drive-options-a-or-b">Shutter drive options: A or B</h2>
-<p>The website shows two ways to drive the upper shutter panel. Both use the same single worm gearmotor and the same lower-panel drive (L-03 … L-07), and both move the lower panel exactly twice as far as the upper one, so the panels open and close together. Choose one before fabrication; the rest of the dome is the same for both. Switch between them in the 3D explorer and the parts viewer.</p>
-<h3 id="option-a-21-coupling-loop-l-17-l-23">Option A: 2:1 coupling loop (L-17 … L-23)</h3>
-<p>A chain loop rides on two 11 T sprockets on each side of the upper panel. A red bracket (L-22) bolted to the upper rail holds its inner run still through a K-1 attachment link. A blue bracket (L-23) on the lower panel's rear corner pulls its outer run through a second attachment link. When the lower panel moves, the loop rolls round its sprockets and carries the upper panel half as far.</p>
+<p>The website shows two ways to drive the upper shutter panel. Both use the same single worm gearmotor and the same lower-panel drive (L-03 … L-07), and the panels open and close together in both. Choose one before fabrication; the rest of the dome is the same for both. Switch between them in the 3D explorer and the parts viewer.</p>
+<h3 id="no-sliding-chain-anywhere-revision-28-dec">No sliding chain anywhere (revision, 28 Dec)</h3>
+<p>A tight chain always pulls itself straight, so a run that has to follow the shutter's curve must be held on its inner side. The earlier design did that with UHMW-PE wear strips. They are now replaced by free-running idler sprockets on ball bearings, so every chain only rolls:</p>
 <ul>
-<li>No hole in the dome skin; all drive parts for the upper panel ride on the panel.</li>
-<li>The lower drive chain carries both panels; if it breaks, both panels are free (the worm still holds while it is intact).</li>
-<li>Setting the closed positions: the anchor bracket's slotted holes set the upper panel relative to the lower one.</li>
+<li><strong>Lower drive channel (L-14):</strong> 13 T idlers every 7°: one row between the runs (carries the outer run), one row under the inner run, staggered half a pitch. Their axles are M8 shoulder bolts through both cheeks. The chain spans straight between idlers, at most 2.0 mm inside the arc. The drive arm grips the chain by the side tabs of a K-1 attachment link, so the idlers' teeth pass between them.</li>
+<li><strong>Option A coupling (L-20):</strong> 11 T idlers on the upper panel, between the runs, every ~7°. The inner run still lies on its fixed UHMW strip, but it is held still by the anchor, so nothing slides there.</li>
+<li><strong>Option B upper drive (LB-04):</strong> 13 T idlers on a 4 mm side plate, two staggered rows, every 7°.</li>
 </ul>
-<h3 id="option-b-direct-drive-lb-01-lb-09">Option B: direct drive (LB-01 … LB-09)</h3>
-<p>A second cross shaft sits just below the shutter drive at the back, turned at 11/19 of its speed by a short chain step (LB-08) from the right half shaft. Its 13 T sprockets drive a fixed chain loop on each side, outside the skin at 420 mm from the centre: the chain drops through a slot in the skin, round the drive sprocket and back up over a small idler. The upper panel's blue drive arms (LB-09) bolt to the loop's outer run through K-1 attachment links.</p>
+<h3 id="option-a-21-coupling-loop-l-17-l-23">Option A: 2:1 coupling loop (L-17 … L-23)</h3>
+<p>A chain loop rides on two 11 T sprockets on each side of the upper panel. A red bracket (L-22) bolted to the upper rail holds its inner run still through a K-1 attachment link. A blue bracket (L-23) on the lower panel's rear corner pulls its outer run through a second attachment link. When the lower panel moves, the loop rolls round its sprockets and carries the upper panel.</p>
+<ul>
+<li>The ratio is not exactly 2:1. The held run (r 1 227) and the pulled run (r 1 273) are at different radii, so the upper panel turns RCO / (RCO + RCI) = 0.509 of the lower panel's angle: 53.05° for the lower panel's 104.2°. The upper panel therefore parks 0.94° further back, and its rails are 0.94° longer.</li>
+<li>No hole in the dome skin; all drive parts for the upper panel ride on the panel.</li>
+<li>The lower drive chain carries both panels; if it breaks, both panels are free.</li>
+</ul>
+<h3 id="option-b-direct-drive-lb-01-lb-10">Option B: direct drive (LB-01 … LB-10)</h3>
+<p>A second cross shaft sits just below the shutter drive at the back, turned at 11/19 of its speed by a short chain step (LB-08) from the right half shaft. Its 13 T sprockets drive a fixed chain loop on each side, outside the skin at 420 mm from the centre: the chain drops through a slot in the skin, round the drive sprocket and back up over a return idler. The upper panel's blue drive arms (LB-09) bolt to the loop's outer run through K-1 attachment links. With these tooth counts and radii the ratio is exactly 2:1.</p>
 <table>
 <thead>
 <tr>
@@ -1148,23 +1158,23 @@
 </tr>
 <tr>
 <td>LB-02</td>
-<td>08B 13 T sprocket (3 idlers on stub axles, 1 drive on the cross shaft)</td>
+<td>08B 13 T: front idler (take-up), rear idler, return idler, drive sprocket</td>
 <td>8</td>
 </tr>
 <tr>
 <td>LB-03</td>
 <td>Ø12 stub axle with 6201-2RS housing</td>
-<td>6</td>
+<td>per idler</td>
 </tr>
 <tr>
 <td>LB-04</td>
-<td>UHMW floor and run separator, CNC-cut arcs</td>
-<td>2 + 2</td>
+<td>08B 13 T support idlers with ball bearings, two staggered rows every 7°</td>
+<td>20</td>
 </tr>
 <tr>
 <td>LB-05</td>
-<td>4 mm bracket plate from the upper rail, M5 through-bolts</td>
-<td>16</td>
+<td>4 mm side plate, r 1 146–1 258, bolted to the upper rail's vertical leg</td>
+<td>2</td>
 </tr>
 <tr>
 <td>LB-06</td>
@@ -1186,11 +1196,117 @@
 <td>Upper-panel drive arm, 6 mm plate, with K-1 link</td>
 <td>2</td>
 </tr>
+<tr>
+<td>LB-10</td>
+<td>Chain take-up at the front idler: slotted plate and M8 jack screw</td>
+<td>2</td>
+</tr>
 </tbody>
 </table>
 <ul>
-<li>Each panel is pulled directly; the upper panel is lighter and each panel's closed position is set by its own chain tensioner.</li>
+<li>Each panel is pulled directly; the upper panel is lighter and each panel's closed position is set by its own take-up.</li>
 <li>Needs a chain slot through the skin at 32° behind the zenith on each side, sealed with a rubber boot. The panels cover it at all times.</li>
-<li>Loads (estimate, from the same panel weights as option A): the upper drive chain carries about 200 N per side, against an 08B breaking load of about 18 kN. The gearbox output torque stays near 12 N·m against its 36 N·m rating, because the motor does the same work in both options.</li>
-<li>Checks run on the model: shutter motion at 9 positions with no collisions; 38 telescope positions, closest 142 mm (unchanged).</li>
+<li>Loads (estimate): the upper drive chain carries about 200 N per side against an 08B breaking load of about 18 kN; the gearbox output stays near 12 N·m against its 36 N·m rating.</li>
+<li>Checks: shutter motion at 9 positions with no collisions in either option; telescope clearance 142 mm at worst (38 positions, option B).</li>
+</ul>
+<h3 id="load-check-chains-and-their-attachments-28-dec">Load check: chains and their attachments (28 Dec)</h3>
+<p>Panel masses from the model (steel 7.85 g/cm³, UHMW 0.94, nylon 1.15): option A lower 17.1 kg, upper 44.0 kg (it carries the coupling); option B lower 16.5 kg, upper 34.7 kg. Design torque on each panel = the worst gravity torque over its travel + 5 % of its weight for wheel and keeper friction + 60 N of brush-seal drag + wind at 15 m/s while moving (the controller must not open above that).</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Option A</th>
+<th>Option B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Worst gravity torque, lower / upper panel</td>
+<td>171 / 425 N·m</td>
+<td>168 / 334 N·m</td>
+</tr>
+<tr>
+<td>Lower drive chain, per side</td>
+<td>274 N</td>
+<td>141 N</td>
+</tr>
+<tr>
+<td>Coupling chain (A) or upper drive chain (B), per side</td>
+<td>122 N</td>
+<td>203 N</td>
+</tr>
+<tr>
+<td>Gearbox output torque (rated 36 N·m)</td>
+<td>14.6 N·m</td>
+<td>13.1 N·m</td>
+</tr>
+<tr>
+<td>If the motor stalls (gearbox at 1.5 × rating), worst chain per side</td>
+<td>1 018 N</td>
+<td>1 758 N</td>
+</tr>
+</tbody>
+</table>
+<p>Capacities and margins:</p>
+<ul>
+<li>08B-1 chain, minimum breaking load 18 kN (ISO 606): at least 65 × the running load and 10 × the stall load.</li>
+<li>Each connection between a panel and its chain (both arms, the anchor and the lower-panel bracket) uses <strong>two K-2 attachment links</strong>, two pitches apart, with <strong>4 × M5 grade 8.8</strong> bolts. Tear-out of the link tab governs at about 6.1 kN per hole, so about 24 kN for the connection: about 14 × the worst stall load and over 90 × the running load. One link would still carry the stall load 7 times over; the second is there so one cracked tab or loose bolt cannot drop the panel's drive.</li>
+<li>Option B's drive arm (6 mm plate, 64 × 51 mm cantilever): 35 MPa at the stall load, against 235 MPa for S235 steel.</li>
+<li>The links bolt to a clevis plate on a Ø8 grade 8.8 pin (48 kN in double shear), in holes slotted ± 3 mm radially. Between idlers the chain is up to 2 mm inside the arc, so the arm must not hold the chain's radius rigidly; along the chain the joint is solid.</li>
+<li>The panels are located by their wheels and keeper bearings, not by the chain; the self-locking worm holds them at rest.</li>
+<li>Set the motor controller's current limit to about 1.5 × the running current, with the limit switches, so the stall loads above never actually arise.</li>
+</ul>
+<h3 id="motors-and-gearboxes-28-dec">Motors and gearboxes (28 Dec)</h3>
+<p>Both drives run from the dome's 24 V battery. Worm-gear efficiency taken as 40 % for the shutter (ratio about 100, self-locking) and 55 % for the dome (ratio about 55).</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Shutter drive (A / B)</th>
+<th>Dome rotation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Speed</td>
+<td>lower panel 104° in about 50 s: 14.3 rpm at the gearbox output</td>
+<td>4°/s: 27.5 rpm at the 13 T sprocket</td>
+</tr>
+<tr>
+<td>Design torque at the gearbox output</td>
+<td>14.6 / 13.1 N·m</td>
+<td>7.5 N·m (ring chain 282 N)</td>
+</tr>
+<tr>
+<td>Power at the output</td>
+<td>22 / 20 W</td>
+<td>22 W</td>
+</tr>
+<tr>
+<td>Power at the motor shaft</td>
+<td>54 / 49 W (0.07 hp)</td>
+<td>39 W (0.05 hp)</td>
+</tr>
+<tr>
+<td><strong>Specify</strong></td>
+<td><strong>24 V DC permanent-magnet motor, 90–120 W (about 1/8 hp), 1 500–1 800 rpm, 63 B14 flange, Ø11 shaft; worm gearbox size 040 (NMRV040 or equal), ratio 100:1, rated ≥ 30 N·m output, Ø18–20 output</strong></td>
+<td><strong>24 V DC motor, 60–90 W, 1 500–1 800 rpm; worm gearbox size 030 or 040, ratio 60:1, rated ≥ 15 N·m output</strong></td>
+</tr>
+<tr>
+<td>Margin</td>
+<td>about 2.5 × on torque (36 N·m gearbox)</td>
+<td>about 2 ×</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The dome-rotation torque assumes PU rollers on steel with a rolling-resistance coefficient of 0.03 (conservative), 30 N of brush and guide-roller drag at r 1.25 m, an asymmetric wind load at 15 m/s on the open dome, and × 1.5 for starting.</li>
+<li>A motor much faster than 1 800 rpm (many "120 W 24 V" motors run at 3 000–4 500 rpm) would open the shutter in 20 s or less with too little torque at the output: with such a motor, use a ratio near 200 (two-stage worm) instead.</li>
+<li>Current at 24 V: about 5 A running for a 120 W motor; size the driver for 20 A peak and set its current limit at 1.5 × the running current.</li>
+</ul>
+<p>Examples of parts that meet the specification (any equivalent will do; local gearbox shops in Dhaka sell the same NMRV sizes):</p>
+<ul>
+<li>Gearbox: Motovario NMRV040, 100:1, 63 B14 input, 36 N·m rated output (RS 216-6507).</li>
+<li>Motor and gearbox together: generic "DM09" 24 V DC 120 W 1 800 rpm motor on an NMRV-040 worm gearbox, sold widely online.</li>
+<li>Branded geared motors in the same class: Ruhrgetriebe GP-SN4F (24 V DC, 57 or 90 W, two-stage worm); DOGA 317 series (24 V DC worm, 12 N·m, 25 rpm, suits the dome drive).</li>
 </ul></article></div></main><footer class="site">IUB CORE — a 2.3 m rotating dome observatory for CASSA, Independent University, Bangladesh. Design by Md. Shahadat Hossain Shahal. Loads and sizes here are engineering estimates; have a qualified structural engineer check the design before it is built.</footer></body></html>
