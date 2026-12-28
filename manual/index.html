@@ -2,8 +2,9 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IUB CORE — Build manual</title><meta name="description" content="Step-by-step build manual for the IUB CORE 2.3 m dome: parts, fabrication, electronics, assembly and commissioning.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css">
-</head><body><nav class="site"><a class="logo" href="/"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><path d="M4 22a12 12 0 0 1 24 0z" fill="#e8ecf5"/><rect x="14" y="9" width="4" height="13" fill="#0b1020"/><rect x="3" y="22" width="26" height="6" rx="1" fill="#f2a93b"/></svg>IUB CORE</a><button class="burger" onclick="this.parentNode.classList.toggle('open')" aria-label="Menu">☰</button><div class="links"><a href="/">Home</a><a href="/dome/">Explore 3D</a><a href="/parts/">Parts</a><a href="/manual/" class=on>Build manual</a><a href="/wiring/">Wiring</a><a href="/feasibility/">Feasibility</a><a href="/drawings/">Drawings</a><a href="/downloads/">Downloads</a></div></nav><main><div class="doc"><aside class="toc"><b>Contents</b><div class="toc">
+</head><body><nav class="site"><a class="logo" href="/"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><path d="M4 22a12 12 0 0 1 24 0z" fill="#e8ecf5"/><rect x="14" y="9" width="4" height="13" fill="#0b1020"/><rect x="3" y="22" width="26" height="6" rx="1" fill="#f2a93b"/></svg>IUB CORE</a><button class="burger" onclick="this.parentNode.classList.toggle('open')" aria-label="Menu">☰</button><div class="links"><a href="/">Home</a><a href="/dome/">Explore 3D</a><a href="/parts/">Parts</a><a href="/manual/" class=on>Build manual</a><a href="/wiring/">Wiring</a><a href="/software/">Software</a><a href="/checks/">Checks</a><a href="/feasibility/">Feasibility</a><a href="/drawings/">Drawings</a><a href="/downloads/">Downloads</a></div></nav><main><div class="doc"><aside class="toc"><b>Contents</b><div class="toc">
 <ul>
+<li><a href="#revision-c-28-dec-2026-what-changed">Revision C (28 Dec 2026): what changed</a></li>
 <li><a href="#how-to-use-this-manual">How to use this manual</a></li>
 <li><a href="#design-loads-and-sizing">Design loads and sizing</a></li>
 <li><a href="#engineering-audit">Engineering audit</a><ul>
@@ -15,7 +16,7 @@
 <li><a href="#parts-make-buy-or-import">Parts: make, buy or import</a><ul>
 <li><a href="#structure-and-rotation">Structure and rotation</a></li>
 <li><a href="#shutter">Shutter</a></li>
-<li><a href="#shutter-panel-coupling-21">Shutter panel coupling (2:1)</a></li>
+<li><a href="#upper-panel-drive-rev-c">Upper-panel drive (rev C)</a></li>
 <li><a href="#shutter-weatherproofing">Shutter weatherproofing</a></li>
 <li><a href="#dome-drive-and-electrical">Dome drive and electrical</a></li>
 <li><a href="#fasteners-and-consumables">Fasteners and consumables</a></li>
@@ -24,7 +25,7 @@
 <li><a href="#fabrication">Fabrication</a></li>
 <li><a href="#electronics-and-control">Electronics and control</a><ul>
 <li><a href="#wiring-rules">Wiring rules</a></li>
-<li><a href="#what-the-firmware-must-do">What the firmware must do</a></li>
+<li><a href="#what-the-firmware-does">What the firmware does</a></li>
 </ul>
 </li>
 <li><a href="#assembly-sequence">Assembly sequence</a></li>
@@ -36,26 +37,50 @@
 <li><a href="#safety-rules">Safety rules</a></li>
 </ul>
 </li>
-<li><a href="#shutter-drive-options-a-or-b">Shutter drive options: A or B</a><ul>
-<li><a href="#no-sliding-chain-anywhere-revision-28-dec">No sliding chain anywhere (revision, 28 Dec)</a></li>
-<li><a href="#option-a-21-coupling-loop-l-17-l-23">Option A: 2:1 coupling loop (L-17 … L-23)</a></li>
-<li><a href="#option-b-direct-drive-lb-01-lb-10">Option B: direct drive (LB-01 … LB-10)</a></li>
+<li><a href="#shutter-drive-rev-c">Shutter drive (rev C)</a><ul>
+<li><a href="#no-sliding-chain-anywhere">No sliding chain anywhere</a></li>
+<li><a href="#where-the-upper-drive-passes-the-dome-skin-rev-c">Where the upper drive passes the dome skin (rev C)</a></li>
 <li><a href="#load-check-chains-and-their-attachments-28-dec">Load check: chains and their attachments (28 Dec)</a></li>
 <li><a href="#motors-and-gearboxes-28-dec">Motors and gearboxes (28 Dec)</a></li>
 <li><a href="#shutter-position-sensing-28-dec">Shutter position sensing (28 Dec)</a></li>
 </ul>
 </li>
 <li><a href="#control-box-key-switch-and-manual-operation-28-dec">Control box, key switch and manual operation (28 Dec)</a><ul>
-<li><a href="#the-wall-control-box">The wall control box</a></li>
+<li><a href="#the-control-box-inside-and-the-door-station-outside">The control box (inside) and the door station (outside)</a></li>
 <li><a href="#what-the-key-switch-does">What the key switch does</a></li>
 <li><a href="#the-maintenance-panel-on-the-dome">The maintenance panel on the dome</a></li>
 <li><a href="#running-the-dome-with-no-power">Running the dome with no power</a></li>
 </ul>
 </li>
+<li><a href="#heat-and-insulation-rev-c">Heat and insulation (rev C)</a></li>
+<li><a href="#dome-drive-with-three-units-rev-c">Dome drive with three units (rev C)</a></li>
 <li><a href="#controller-boards-28-dec">Controller boards (28 Dec)</a></li>
 </ul>
 </div>
 </aside><article><h1>IUB CORE dome — build manual</h1><p>Dec 26, 2026 · Md. Shahadat Hossain Shahal</p>
+<h2 id="revision-c-28-dec-2026-what-changed">Revision C (28 Dec 2026): what changed</h2>
+<ul>
+<li><strong>One shutter drive.</strong> The 2:1 coupling (design A) is dropped. The upper panel is driven directly (old design B), with a change: <strong>no opening in the dome skin.</strong> The second cross shaft is now an <em>upper</em> cross shaft. It runs across the slit lane at r 1 140, 31.3° behind the zenith, always under the parked panels. It leaves the slit through the two vertical slit flanges in sealed UCFL204 flange bearings and drives the outer chain loops from outside. The old chain slot through the skin is gone.</li>
+<li><strong>Three link clamps per arm.</strong> Each drive arm (lower and upper panel, both sides) clamps its chain with a saddle bolted to three attachment links, 6 × M5. Before, it used one link and 2 bolts. The stall-load safety factor is now 9.4 (was 2.6), and the arm cannot rock on the chain.</li>
+<li><strong>Three dome drives</strong> instead of one, 120° apart, each behind a slip clutch (torque limiter):</li>
+<li>Any two turn the dome at 4°/s, even dragging a dead third.</li>
+<li>A free idler in the ring chain carries the azimuth encoder, because a slipping clutch would fool a motor encoder.</li>
+<li><strong>Insulation:</strong></li>
+<li>40 mm PIR in the wall bays;</li>
+<li>25 mm PIR in the door;</li>
+<li>25 mm foil-faced XLPE foam under the dome skin;</li>
+<li>25 mm XPS + plywood floor;</li>
+<li>a thermostat day fan.</li>
+<li><strong>Controls:</strong></li>
+<li>Key switch and the three lamps move to an IP65 station <strong>outside on the door</strong>.</li>
+<li>The motor control box stays <strong>inside</strong>, with the E-stop and the hold-to-run buttons.</li>
+<li>A second E-stop goes <strong>in the CASSA room</strong> next to the dome.</li>
+<li>A dome E-stop goes on the shutter controller.</li>
+<li>A 24 V 12 Ah backup battery runs the controls without mains.</li>
+<li><strong>Software:</strong></li>
+<li>Firmware for both boards, an ASCOM Alpaca dome interface for CRITO, a web control screen and a simulator (<a href="/software/">Software</a>).</li>
+<li>The cross-checks of every part against the parts it touches, powers or drives are on <a href="/checks/">Engineering checks</a>.</li>
+</ul>
 <h2 id="how-to-use-this-manual">How to use this manual</h2>
 <p>This manual takes the IUB CORE 2.3 m dome from bare roof slab to first powered rotation. It is written for the CASSA team doing the assembly, with cutting, rolling, welding and machining sent to local Dhaka workshops.</p>
 <ul>
@@ -416,8 +441,8 @@
 <td>use a cordless drill on the hex: 3 min</td>
 </tr>
 <tr>
-<td>Coupling chain tension</td>
-<td>about 100 N per side</td>
+<td>Upper drive chain tension</td>
+<td>about 200 N per side</td>
 <td>08B working load about 1 800 N</td>
 <td>ok</td>
 </tr>
@@ -438,7 +463,7 @@
 <h3 id="still-to-prove-by-testing">Still to prove by testing</h3>
 <p>The model can only show that parts fit and move. These have to be proven on real parts before the dome goes on the roof:</p>
 <ol>
-<li>Full-size wooden mock-up of one shutter side: coupling chain tension, wheels on the flange, keepers under the lips.</li>
+<li>Full-size wooden mock-up of one shutter side: both chain tensions, the 11:19 step, the upper cross shaft through the flange bearing, wheels on the flange, keepers under the lips.</li>
 <li>One trial gore bent over two ribs: check it seats without wrinkling, and seal one seam for the hose test.</li>
 <li>Trial assembly of the ring on its rollers on the ground: round to ±3 mm, level to ±1 mm.</li>
 <li>Hose test of the closed shutter and the rim flashing (Shutter weatherproofing, below).</li>
@@ -639,8 +664,8 @@
 </tr>
 </tbody>
 </table>
-<h3 id="shutter-panel-coupling-21">Shutter panel coupling (2:1)</h3>
-<p>The two shutter panels are geared together by a chain loop on each side, so the lower panel always moves exactly twice as far as the upper one (104° against 52°). There is no latch: both panels open and close in one motion and park 19.4° past the zenith. It works like a forklift mast or a telescopic drawer slide.</p>
+<h3 id="upper-panel-drive-rev-c">Upper-panel drive (rev C)</h3>
+<p>The same gearmotor drives the upper panel at exactly half the lower panel's angle (104.2° against 52.1°): an 11:19 chain step turns an upper cross shaft, whose 13 T sprockets drive a fixed chain loop on each side outside the skin. The upper panel's arms clamp the loops' outer runs.</p>
 <table>
 <thead>
 <tr>
@@ -653,57 +678,78 @@
 </thead>
 <tbody>
 <tr>
-<td>L-17</td>
-<td>Coupling chain loop</td>
+<td>LB-01</td>
+<td>Upper drive chain loop</td>
 <td>Buy</td>
 <td>2</td>
-<td>08B-1, 232 links, nickel-plated, 2 extended-pin links each</td>
+<td>08B-1 with three K-2 attachment links per loop for the arm saddle</td>
 </tr>
 <tr>
-<td>L-18</td>
-<td>Coupling sprocket</td>
+<td>LB-02</td>
+<td>Sprockets: drive, rear, return and front idlers</td>
+<td>Buy</td>
+<td>8</td>
+<td>08B 13 T; the drive sprockets Ø20 keyed on the upper cross shaft, idlers on 6201-2RS</td>
+</tr>
+<tr>
+<td>LB-04</td>
+<td>Support idlers</td>
+<td>Buy</td>
+<td>2 × 10</td>
+<td>08B 13 T idlers every 7°, two staggered rows (no sliding chain)</td>
+</tr>
+<tr>
+<td>LB-05</td>
+<td>Side plate</td>
+<td>Make</td>
+<td>2</td>
+<td>4 mm plate arc r 1 146–1 258 on the upper rail's vertical leg</td>
+</tr>
+<tr>
+<td>LB-06</td>
+<td>Upper cross shaft</td>
+<td>Make</td>
+<td>1</td>
+<td>Ø20 bright bar × 850, keyed; r 1 140 at 31.3° past the zenith, inside the slit lane under the parked panels</td>
+</tr>
+<tr>
+<td>LB-07</td>
+<td>Sealed flange bearings</td>
 <td>Buy</td>
 <td>4</td>
-<td>08B 11 T, bored Ø12, cross-pinned</td>
+<td>UCFL204 (2RS): two on the slit flanges' outer faces through a Ø32 hole with a V-ring seal and EPDM gasket, two on the outboard plates</td>
 </tr>
 <tr>
-<td>L-19</td>
-<td>Axle and hanger</td>
-<td>Make</td>
-<td>4</td>
-<td>Ø12 stainless axle in two 6201-2RS; 6 mm hanger plate on the upper skirt; rear hangers slotted with an M8 jack screw for tension</td>
+<td>LB-08</td>
+<td>11:19 chain step</td>
+<td>Buy</td>
+<td>1</td>
+<td>08B 11 T on the right half shaft, 19 T on the upper cross shaft, short 08B-1 loop (inside)</td>
 </tr>
 <tr>
-<td>L-20</td>
-<td>Outer-run guide and arms</td>
-<td>Make</td>
-<td>2 + 10</td>
-<td>UHMW strip 15 wide on 20 × 6 arms, carried by the upper panel</td>
-</tr>
-<tr>
-<td>L-21</td>
-<td>Fixed inner-run guide and brackets</td>
-<td>Make</td>
-<td>2 + 16</td>
-<td>UHMW strip 15 wide on 4 mm brackets bolted to the upper rails</td>
-</tr>
-<tr>
-<td>L-22</td>
-<td>Coupling anchor</td>
+<td>LB-09</td>
+<td>Upper-panel arm and 3-link saddle</td>
 <td>Make</td>
 <td>2</td>
-<td>4 × 44 × 96 plate on the upper rail at 27.5° past the zenith; pins the inner run</td>
+<td>6 mm arm; clevis plate on three K-2 links, 6 × M5 8.8</td>
 </tr>
 <tr>
-<td>L-23</td>
-<td>Lower-panel clamp</td>
+<td>LB-10</td>
+<td>Take-up</td>
 <td>Make</td>
 <td>2</td>
-<td>Block welded to the lower panel’s rear corner; pins the outer run</td>
+<td>Slotted plate and M8 jack screw at the front idler</td>
+</tr>
+<tr>
+<td>LB-11</td>
+<td>Outboard bearing plate and drip cap</td>
+<td>Make</td>
+<td>2</td>
+<td>6 mm plate on two ribs welded to the slit flange; 1 mm cap bent over both bearings</td>
 </tr>
 </tbody>
 </table>
-<p>How it works: the inner run is pinned to the dome, so it acts as a fixed rack that the upper panel’s sprockets roll along. The outer run is pinned to the lower panel. When the drive chain moves the lower panel, the loop turns and carries the upper panel at half the speed. Before cutting steel, build one side full size in wood and check that the tension stays even over the whole travel.</p>
+<p>Why no hole: the slit flanges are vertical, so water runs past the shaft instead of pooling. The bearing housings bolt on over gaskets. Every penetration sits under the parked panels, behind the slit end dam, and the drip cap covers it.</p>
 <h3 id="shutter-weatherproofing">Shutter weatherproofing</h3>
 <p>With the shutter closed, every way into the slit must make water climb an upstand or pass a brush seal. The sides are closed by the 120 mm flange upstands under the panel skirts. The front is closed by the sill seal and drip lip, and the joint between the panels by the lap brush. The rear end of the slit is closed by the parts below.</p>
 <table>
@@ -772,19 +818,67 @@
 </tr>
 <tr>
 <td>L-02</td>
-<td>Dome gearmotor</td>
-<td>24 V worm gearmotor, ≈ 30 rpm, ≥ 10 N·m rated, on a sprung pivot plate</td>
+<td>Dome gearmotors</td>
+<td>24 V DC 60–90 W on a size-040 worm box about 55:1, ≈ 27 rpm, rated ≥ 20 N·m, each on a sprung pivot plate with a hand-release lever</td>
+<td>3</td>
+<td>BUY or IMPORT</td>
+<td>12 000–36 000</td>
+</tr>
+<tr>
+<td>L-09</td>
+<td>Slip clutches</td>
+<td>Sprocket torque limiter (two friction discs and disc springs) for the 13 T, set to 9.7 N·m</td>
+<td>3</td>
+<td>BUY Nawabpur or make</td>
+<td>3 000–9 000</td>
+</tr>
+<tr>
+<td>L-10</td>
+<td>Azimuth encoder</td>
+<td>600 PPR NPN encoder (Omron E6B2-CWZ6C type) on a 13 T idler in the ring chain, sprung arm</td>
 <td>1</td>
-<td>BUY or IMPORT; a used car wiper motor is a fallback</td>
-<td>4 000–12 000</td>
+<td>BUY</td>
+<td>2 500–4 000</td>
 </tr>
 <tr>
 <td>M-01</td>
-<td>Battery</td>
-<td>24 V LiFePO4, 20–50 Ah, with BMS</td>
+<td>Dome battery</td>
+<td>24 V LiFePO4 20 Ah with BMS (needs 5.4 Ah: 3 days unparked + 13 shutter cycles; 20 Ah gives 13 days)</td>
 <td>1</td>
 <td>BUY (IPS and solar battery sellers)</td>
 <td>13 000–20 000</td>
+</tr>
+<tr>
+<td>M-23</td>
+<td>Backup battery (wall)</td>
+<td>Mean Well DR-UPS40 + 2 × 12 V 12 Ah AGM in a vented box under the control box (about 2 days of control power)</td>
+<td>1 set</td>
+<td>BUY</td>
+<td>7 000–10 000</td>
+</tr>
+<tr>
+<td>M-20</td>
+<td>Door station</td>
+<td>IP65 box on the door leaf with the key switch and three 24 V LED lamps, cable through a hinge loop</td>
+<td>1</td>
+<td>BUY</td>
+<td>3 000–5 000</td>
+</tr>
+<tr>
+<td>M-24</td>
+<td>Remote E-stop</td>
+<td>IP65 E-stop station in the CASSA room, 2 NC, 4-core cable in Ø20 GI conduit</td>
+<td>1</td>
+<td>BUY</td>
+<td>2 000–3 500</td>
+</tr>
+<tr>
+<td>M-26</td>
+<td>Dome E-stop</td>
+<td>22 mm mushroom on the shutter controller, in EN_OUT before the limit switches</td>
+<td>1</td>
+<td>BUY</td>
+<td>800–1 200</td>
 </tr>
 <tr>
 <td>M-02</td>
@@ -797,10 +891,10 @@
 <tr>
 <td>M-03</td>
 <td>Motor drivers</td>
-<td>BTS7960 43 A H-bridge modules</td>
-<td>2</td>
+<td>BTS7960 43 A H-bridge modules (3 for the dome drives, 1 for the shutter)</td>
+<td>4</td>
 <td>BUY</td>
-<td>1 200–2 000</td>
+<td>2 400–4 000</td>
 </tr>
 <tr>
 <td>M-04</td>
@@ -983,21 +1077,21 @@
 </thead>
 <tbody>
 <tr>
-<td>Fixed controller (ESP32 #1)</td>
-<td>Wall control box, mains-powered 24 V supply</td>
-<td>Dome gearmotor through a BTS7960 driver; battery charger output to the park contacts</td>
-<td>Motor encoder, home hall sensor, rain sensor, E-stop, Wi-Fi to the PC</td>
+<td>Fixed controller (board A1)</td>
+<td>Control box inside the wall, 24 V supply with backup battery</td>
+<td>Three dome gearmotors through three BTS7960 drivers on one PWM; charge relay K2; fault lamp</td>
+<td>Ring-chain encoder, home sensor, rain sensor, both E-stops, key switch, box buttons, Wi-Fi to the PC</td>
 </tr>
 <tr>
-<td>Dome controller (ESP32 #2)</td>
+<td>Dome controller (board A2)</td>
 <td>Shelf at the back of the ring, 24 V LiFePO4 battery</td>
 <td>Shutter gearmotor through a BTS7960 driver</td>
-<td>Open and closed limit switches; battery voltage and current; motor current</td>
+<td>Limit switches, halls at 30° and 60°, AS5600 shaft encoder, INA226 battery monitor, dome E-stop, maintenance switch</td>
 </tr>
 <tr>
 <td>PC</td>
 <td>Control room</td>
-<td>Sends Alpaca commands from NINA, SGP or Voyager</td>
+<td>Alpaca commands from CRITO, NINA, SGP or Voyager</td>
 <td>Dome azimuth, shutter state</td>
 </tr>
 </tbody>
@@ -1011,7 +1105,8 @@
 <li>Motor leads 1.5 mm², signal leads 0.5 mm² shielded, every cable through an IP65 gland, ferrules on every terminal.</li>
 <li>The park contacts carry the charger output (29.2 V for an 8-cell LiFePO4) through a Schottky diode on the dome side, and are live only when the home sensor says the dome is parked.</li>
 </ol>
-<h3 id="what-the-firmware-must-do">What the firmware must do</h3>
+<h3 id="what-the-firmware-does">What the firmware does</h3>
+<p>The firmware is written and compiles for both boards. Its control logic is tested in a simulator against 11 scenarios. Code, simulator and screenshots are on the <a href="/software/">Software</a> page.</p>
 <table>
 <thead>
 <tr>
@@ -1022,35 +1117,51 @@
 <tbody>
 <tr>
 <td>Slew command</td>
-<td>Move at up to 4°/s; stop within a 2° deadband; while tracking, lead the telescope by 120 s</td>
+<td>Shortest way round at up to 4°/s with a 2 s soft start and slow-down; stops within 0.3°</td>
 </tr>
 <tr>
 <td>Position</td>
-<td>Count motor encoder pulses: one dome turn = 540 ÷ 13 = 41.54 sprocket turns. Reset at the home sensor every time it passes</td>
+<td>Ring-chain encoder (600 PPR on a 13 T idler: 99 692 counts per dome turn), set by the home sensor. Not the motors: a slipping clutch would fool them</td>
+</tr>
+<tr>
+<td>One drive unit fails</td>
+<td>Its clutch slips; the other two carry on at 4°/s. High current at full speed flags it: check F7–F9</td>
+</tr>
+<tr>
+<td>Dome jammed</td>
+<td>No movement for 3 s at more than 40 % duty: drives stop, fault lamp on</td>
 </tr>
 <tr>
 <td>Open or close</td>
-<td>Run the shutter until its limit switch; stop at once if motor current exceeds the set limit; full travel ≈ 50 s</td>
+<td>Run to the limit switch, slow for the last 5°, trip on over-current or stall; full travel ≈ 50 s. Halls at 30° and 60° re-zero the position</td>
 </tr>
 <tr>
 <td>Radio link lost for 60 s</td>
-<td>Dome controller closes the shutter</td>
+<td>Dome controller closes the shutter by itself</td>
 </tr>
 <tr>
-<td>Rain sensor wet</td>
-<td>Close the shutter, then park the dome</td>
+<td>Rain, or the rain sensor stops answering</td>
+<td>Close the shutter, then park; no opening until 10 min after the last rain</td>
 </tr>
 <tr>
-<td>Battery below 24.0 V</td>
+<td>Dome battery below 24.0 V</td>
 <td>Close the shutter and refuse to open until recharged</td>
 </tr>
 <tr>
-<td>Idle</td>
-<td>Park the dome over the charging contacts</td>
+<td>Either E-stop (box, CASSA room)</td>
+<td>K1 drops (hardware): dome drives stop; shutter stopped by radio. Nothing restarts on release</td>
+</tr>
+<tr>
+<td>Dome E-stop S11</td>
+<td>Cuts the shutter driver's enables in hardware</td>
+</tr>
+<tr>
+<td>Mains fails</td>
+<td>Backup battery keeps the controls alive about 2 days; the dome can still park and close</td>
 </tr>
 <tr>
 <td>Power or motor failure</td>
-<td>Close by hand: fit the crank on the shutter motor’s tail shaft (emergency procedure in section 8)</td>
+<td>Close by hand: fit the crank on the shutter motor's tail shaft (emergency procedure in section 8)</td>
 </tr>
 </tbody>
 </table>
@@ -1069,8 +1180,8 @@
 <li><strong>Slit arches and ribs (E).</strong> Bolt both arches to the ring, then the ribs, mid ring and sill beam. Fit the keeper lips. <em>Check:</em> flanges parallel and 640 mm apart within ±2 mm along their full length.</li>
 <li><strong>Dome skin (F).</strong> Fit one gore and check it before fitting the rest. Lay butyl tape on every lap; fit cap strips and stitch at 150 mm. Fit the skirt and brush seal. <em>Check:</em> hose test from outside with the lights off inside.</li>
 <li><strong>Shutter drive (L-03 to L-07).</strong> Bolt the chain channels to the arches, thread the 332-link loops, and set the tension with the jack screws to 5 mm sag at mid-span. Fit the gearbox, couplings, half shafts and bearings. <em>Check:</em> drive arms at the same link count on both sides; no tight spots over a full cycle by hand.</li>
-<li><strong>Shutter panels (G, H).</strong> Fit the rails, then the upper panel, then the lower panel with its keepers and drive arms. Fit the 2:1 coupling (sprockets and guides on the upper panel, fixed guide and anchors on the upper rails, clamps on the lower panel), tension both coupling chains, then set the limit switches. <em>Check:</em> five full open and close cycles by hand crank before any power; panels cannot be lifted off at any point.</li>
-<li><strong>Electronics (M).</strong> Fit both controllers, the battery and the rain sensor, then connect to the PC. <em>Check:</em> the commissioning tests in section 8.</li>
+<li><strong>Shutter panels (G, H).</strong> Fit the rails, then the upper panel, then the lower panel with its keepers and drive arms. Fit the upper drive: the outboard bearing plates on the slit flanges, the upper cross shaft through both sealed flange bearings, the 11:19 step, the side plates with their idlers, the chain loops and the upper arms' 3-link saddles. Set the lower panel closed, then the upper panel closed, before clamping each saddle. Tension both loops, then set the limit switches. <em>Check:</em> five full open and close cycles by hand crank before any power; panels cannot be lifted off at any point.</li>
+<li><strong>Insulation and electronics (C-14 … C-16, F-04, K-09, M).</strong> Fit the wall boards and liner, the door board, the dome foam and the floor. Then fit the control box inside, the door station outside, both E-stops, the backup battery, both controllers, the dome battery and the rain sensor, and connect to the PC. <em>Check:</em> the commissioning tests in section 8.</li>
 </ol>
 <h2 id="commissioning-maintenance-and-safety">Commissioning, maintenance and safety</h2>
 <p>The dome is ready for use when it passes all eight tests below on two separate days. After that it needs about an hour of checks a month, plus a storm drill before every cyclone warning.</p>
@@ -1133,134 +1244,93 @@
 <li>Wear a harness clipped to the roof railing when working outside the wall.</li>
 <li>No hot work on the roof without a fire watch and an extinguisher; the roof membrane burns.</li>
 </ul>
-<h2 id="shutter-drive-options-a-or-b">Shutter drive options: A or B</h2>
-<p>The website shows two ways to drive the upper shutter panel. Both use the same single worm gearmotor and the same lower-panel drive (L-03 … L-07), and the panels open and close together in both. Choose one before fabrication; the rest of the dome is the same for both. Switch between them in the 3D explorer and the parts viewer.</p>
-<h3 id="no-sliding-chain-anywhere-revision-28-dec">No sliding chain anywhere (revision, 28 Dec)</h3>
-<p>A tight chain always pulls itself straight, so a run that has to follow the shutter's curve must be held on its inner side. The earlier design did that with UHMW-PE wear strips. They are now replaced by free-running idler sprockets on ball bearings, so every chain only rolls:</p>
+<h2 id="shutter-drive-rev-c">Shutter drive (rev C)</h2>
+<p>One worm gearmotor drives both panels. The lower panel rides a chain loop in a captive channel each side of the slit (L-03 … L-07). The upper panel rides a fixed chain loop each side outside the skin, driven through the 11:19 step and the upper cross shaft at exactly half the lower panel's angle (see <em>Upper-panel drive</em> above). Design A, the 2:1 coupling, was dropped on 28 Dec 2026.</p>
+<h3 id="no-sliding-chain-anywhere">No sliding chain anywhere</h3>
+<p>A tight chain always pulls itself straight, so a run that follows the shutter's curve must be held on its inner side. Free-running idler sprockets on ball bearings do that everywhere:</p>
 <ul>
-<li><strong>Lower drive channel (L-14):</strong> 13 T idlers every 7°: one row between the runs (carries the outer run), one row under the inner run, staggered half a pitch. Their axles are M8 shoulder bolts through both cheeks. The chain spans straight between idlers, at most 2.0 mm inside the arc. The drive arm grips the chain by the side tabs of a K-1 attachment link, so the idlers' teeth pass between them.</li>
-<li><strong>Option A coupling (L-20):</strong> 11 T idlers on the upper panel, between the runs, every ~7°. The inner run still lies on its fixed UHMW strip, but it is held still by the anchor, so nothing slides there.</li>
-<li><strong>Option B upper drive (LB-04):</strong> 13 T idlers on a 4 mm side plate, two staggered rows, every 7°.</li>
+<li><strong>Lower drive channel (L-14):</strong> 13 T idlers every 7°, one row between the runs and one under the inner run, staggered half a pitch. The chain spans straight between idlers, at most 2 mm inside the arc.</li>
+<li><strong>Upper drive (LB-04):</strong> 13 T idlers on a 4 mm side plate, two staggered rows, every 7°.</li>
 </ul>
-<h3 id="option-a-21-coupling-loop-l-17-l-23">Option A: 2:1 coupling loop (L-17 … L-23)</h3>
-<p>A chain loop rides on two 11 T sprockets on each side of the upper panel. A red bracket (L-22) bolted to the upper rail holds its inner run still through a K-1 attachment link. A blue bracket (L-23) on the lower panel's rear corner pulls its outer run through a second attachment link. When the lower panel moves, the loop rolls round its sprockets and carries the upper panel.</p>
-<ul>
-<li>The ratio is not exactly 2:1. The held run (r 1 227) and the pulled run (r 1 273) are at different radii, so the upper panel turns RCO / (RCO + RCI) = 0.509 of the lower panel's angle: 53.05° for the lower panel's 104.2°. The upper panel therefore parks 0.94° further back, and its rails are 0.94° longer.</li>
-<li>No hole in the dome skin; all drive parts for the upper panel ride on the panel.</li>
-<li>The lower drive chain carries both panels; if it breaks, both panels are free.</li>
-</ul>
-<h3 id="option-b-direct-drive-lb-01-lb-10">Option B: direct drive (LB-01 … LB-10)</h3>
-<p>A second cross shaft sits just below the shutter drive at the back, turned at 11/19 of its speed by a short chain step (LB-08) from the right half shaft. Its 13 T sprockets drive a fixed chain loop on each side, outside the skin at 420 mm from the centre: the chain drops through a slot in the skin, round the drive sprocket and back up over a return idler. The upper panel's blue drive arms (LB-09) bolt to the loop's outer run through K-1 attachment links. With these tooth counts and radii the ratio is exactly 2:1.</p>
+<h3 id="where-the-upper-drive-passes-the-dome-skin-rev-c">Where the upper drive passes the dome skin (rev C)</h3>
+<p>The upper cross shaft (Ø20, r 1 140, 31.3° past the zenith) never pierces the dome skin. Along its length it meets these parts:</p>
 <table>
 <thead>
 <tr>
-<th>Item</th>
-<th>Part</th>
-<th>Quantity</th>
+<th>Position across the dome</th>
+<th>What is there</th>
+<th>Clearance or fit</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>LB-01</td>
-<td>08B-1 chain loop, with 1 K-1 attachment link</td>
-<td>2 loops</td>
+<td>inside the slit lane, x 0–300</td>
+<td>19 T step sprocket at x 199.5; lower drive chain and rear sprocket end plates below it</td>
+<td>27 mm above the gearbox, 25 mm below the open limit switch, 30 mm behind the lower arm at full open</td>
 </tr>
 <tr>
-<td>LB-02</td>
-<td>08B 13 T: front idler (take-up), rear idler, return idler, drive sprocket</td>
-<td>8</td>
+<td>slit flange, x 320–326</td>
+<td>Ø32 hole, V-ring seal, UCFL204 flange bearing bolted to the outer face over an EPDM gasket</td>
+<td>flange spans r 1 103–1 225: hole 37 mm above the skin root</td>
 </tr>
 <tr>
-<td>LB-03</td>
-<td>Ø12 stub axle with 6201-2RS housing</td>
-<td>per idler</td>
+<td>outside the flange, x 326–398</td>
+<td>outboard plate and bearing on two ribs welded to the flange; 1 mm drip cap</td>
+<td>44 mm below the lower keeper bearings, 60 mm below the lower skirt's bottom edge</td>
 </tr>
 <tr>
-<td>LB-04</td>
-<td>08B 13 T support idlers with ball bearings, two staggered rows every 7°</td>
-<td>20</td>
-</tr>
-<tr>
-<td>LB-05</td>
-<td>4 mm side plate, r 1 146–1 258, bolted to the upper rail's vertical leg</td>
-<td>2</td>
-</tr>
-<tr>
-<td>LB-06</td>
-<td>Second cross shaft, Ø20 × 870</td>
-<td>1</td>
-</tr>
-<tr>
-<td>LB-07</td>
-<td>UCFL204 flange bearing on a 6 mm hanger from the slit arch</td>
-<td>2</td>
-</tr>
-<tr>
-<td>LB-08</td>
-<td>11 T + 19 T sprockets and a short 08B-1 loop</td>
-<td>1 set</td>
-</tr>
-<tr>
-<td>LB-09</td>
-<td>Upper-panel drive arm, 6 mm plate, with K-1 link</td>
-<td>2</td>
-</tr>
-<tr>
-<td>LB-10</td>
-<td>Chain take-up at the front idler: slotted plate and M8 jack screw</td>
-<td>2</td>
+<td>x 413–427</td>
+<td>13 T drive sprocket and the chain loop (rear idler straight above, return idler ahead)</td>
+<td>8 mm between the drive sprocket's and the return idler's teeth</td>
 </tr>
 </tbody>
 </table>
-<ul>
-<li>Each panel is pulled directly; the upper panel is lighter and each panel's closed position is set by its own take-up.</li>
-<li>Needs a chain slot through the skin at 32° behind the zenith on each side, sealed with a rubber boot. The panels cover it at all times.</li>
-<li>Loads (estimate): the upper drive chain carries about 200 N per side against an 08B breaking load of about 18 kN; the gearbox output stays near 12 N·m against its 36 N·m rating.</li>
-<li>Checks: shutter motion at 9 positions with no collisions in either option; telescope clearance 142 mm at worst (38 positions, option B).</li>
-</ul>
+<p>All of it lies behind the lower arm's open position (29.4°) and in front of the slit end dam (32.7°). The parked panels cover it at all times. The clearance check found no contact at any of 9 shutter positions; see <a href="/checks/">Engineering checks</a>.</p>
 <h3 id="load-check-chains-and-their-attachments-28-dec">Load check: chains and their attachments (28 Dec)</h3>
-<p>Panel masses from the model (steel 7.85 g/cm³, UHMW 0.94, nylon 1.15): option A lower 17.1 kg, upper 44.0 kg (it carries the coupling); option B lower 16.5 kg, upper 34.7 kg. Design torque on each panel = the worst gravity torque over its travel + 5 % of its weight for wheel and keeper friction + 60 N of brush-seal drag + wind at 15 m/s while moving (the controller must not open above that).</p>
+<p>Panel masses from the model (steel 7.85 g/cm³, UHMW 0.94, nylon 1.15): lower 16.5 kg, upper 34.7 kg. Design torque on each panel = the worst gravity torque over its travel + 5 % of its weight for wheel and keeper friction + 60 N of brush-seal drag + wind at 15 m/s while moving (the controller must not open above that).</p>
 <table>
 <thead>
 <tr>
 <th></th>
-<th>Option A</th>
-<th>Option B</th>
+<th>Value</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Worst gravity torque, lower / upper panel</td>
-<td>171 / 425 N·m</td>
 <td>168 / 334 N·m</td>
 </tr>
 <tr>
 <td>Lower drive chain, per side</td>
-<td>274 N</td>
 <td>141 N</td>
 </tr>
 <tr>
-<td>Coupling chain (A) or upper drive chain (B), per side</td>
-<td>122 N</td>
+<td>Upper drive chain, per side</td>
 <td>203 N</td>
 </tr>
 <tr>
 <td>Gearbox output torque (rated 36 N·m)</td>
-<td>14.6 N·m</td>
 <td>13.1 N·m</td>
 </tr>
 <tr>
 <td>If the motor stalls (gearbox at 1.5 × rating), worst chain per side</td>
-<td>1 018 N</td>
 <td>1 758 N</td>
+</tr>
+<tr>
+<td>Worst M5 bolt in an arm saddle at stall: 1 link, 2 bolts (rev B) / 3 links, 6 bolts (rev C)</td>
+<td>2 609 N / 725 N</td>
+</tr>
+<tr>
+<td>Safety factor on the M5 bolts at stall (shear capacity 6.8 kN)</td>
+<td>2.6 / <strong>9.4</strong></td>
 </tr>
 </tbody>
 </table>
 <p>Capacities and margins:</p>
 <ul>
 <li>08B-1 chain, minimum breaking load 18 kN (ISO 606): at least 65 × the running load and 10 × the stall load.</li>
-<li>Each connection between a panel and its chain (both arms, the anchor and the lower-panel bracket) uses <strong>two K-2 attachment links</strong>, two pitches apart, with <strong>4 × M5 grade 8.8</strong> bolts. Tear-out of the link tab governs at about 6.1 kN per hole, so about 24 kN for the connection: about 14 × the worst stall load and over 90 × the running load. One link would still carry the stall load 7 times over; the second is there so one cracked tab or loose bolt cannot drop the panel's drive.</li>
-<li>Option B's drive arm (6 mm plate, 64 × 51 mm cantilever): 35 MPa at the stall load, against 235 MPa for S235 steel.</li>
+<li>Each connection between a panel and its chain (both drive arms, both sides) uses <strong>three attachment links</strong>, two pitches apart, with <strong>6 × M5 grade 8.8</strong> bolts (rev C). Tear-out of the link tab governs at about 6.1 kN per hole, so about 24 kN for the connection: about 14 × the worst stall load and over 90 × the running load. One link would still carry the stall load 7 times over; the second is there so one cracked tab or loose bolt cannot drop the panel's drive.</li>
+<li>Upper drive arm (6 mm plate, 92 × 51 mm cantilever): under 35 MPa at the stall load, against 235 MPa for S235 steel.</li>
 <li>The links bolt to a clevis plate on a Ø8 grade 8.8 pin (48 kN in double shear), in holes slotted ± 3 mm radially. Between idlers the chain is up to 2 mm inside the arc, so the arm must not hold the chain's radius rigidly; along the chain the joint is solid.</li>
 <li>The panels are located by their wheels and keeper bearings, not by the chain; the self-locking worm holds them at rest.</li>
 <li>Set the motor controller's current limit to about 1.5 × the running current, with the limit switches, so the stall loads above never actually arise.</li>
@@ -1330,8 +1400,8 @@
 <h2 id="control-box-key-switch-and-manual-operation-28-dec">Control box, key switch and manual operation (28 Dec)</h2>
 <p>The full electrical schematics (sheets E-01 to E-05, every pin and terminal) are on the <a href="/wiring/">Wiring page</a>. This section says what each control does and how to run the dome with no power.</p>
 <p><img alt="Power and control wiring" src="/wiring/wiring.svg" /></p>
-<h3 id="the-wall-control-box">The wall control box</h3>
-<p>A 300 × 400 × 120 mm IP65 steel box on the wall, 21° west of south, at chest height (centre about 1 m above the floor). It holds everything that runs on mains. The battery and the shutter electronics ride on the dome.</p>
+<h3 id="the-control-box-inside-and-the-door-station-outside">The control box (inside) and the door station (outside)</h3>
+<p>Rev C: the <strong>key switch S1 and the lamps H1–H3 sit in a small IP65 station outside on the door</strong>, hinge side, so the dome can be locked out and its state seen without going in. The cable crosses the hinges in a flexible loop. Everything else stays in the motor control box <strong>inside</strong>: a 300 × 400 × 120 mm IP65 steel box on the wall, 21° west of south, at chest height (centre about 1 m above the floor). It has the E-stop S0 and the hold-to-run buttons. A second E-stop S10 is <strong>in the CASSA room</strong> next door, wired in series with S0: a cut cable also stops the dome. The backup battery box is under the control box. It holds everything that runs on mains. The battery and the shutter electronics ride on the dome.</p>
 <table>
 <thead>
 <tr>
@@ -1348,8 +1418,8 @@
 </tr>
 <tr>
 <td>G1</td>
-<td>24 V DC power supply, 150 W</td>
-<td>Mean Well HDR-150-24 (DIN rail)</td>
+<td>24 V DC power supply, 240 W (three drives: one unit dead means 2 × 3 A + controls)</td>
+<td>Mean Well SDR-240-24 (DIN rail)</td>
 </tr>
 <tr>
 <td>G2</td>
@@ -1358,8 +1428,23 @@
 </tr>
 <tr>
 <td>F1–F3</td>
-<td>Fuses 8 A T (dome motor), 2 A T (control), 2 A T (5 V logic)</td>
+<td>Fuses 10 A T (dome drives), 2 A T (control), 2 A T (5 V logic)</td>
 <td>DIN fuse holders, 5 × 20 mm</td>
+</tr>
+<tr>
+<td>F7–F9</td>
+<td>Fuses 5 A T, one per dome drive (blown-fuse indicating)</td>
+<td>DIN fuse holders</td>
+</tr>
+<tr>
+<td>G6, G7</td>
+<td>DC-UPS and 2 × 12 V 12 Ah AGM (backup battery)</td>
+<td>Mean Well DR-UPS40</td>
+</tr>
+<tr>
+<td>S10</td>
+<td>Remote E-stop in the CASSA room, 2 × NC</td>
+<td>IP65 station, Schneider XAPJ1201 type</td>
 </tr>
 <tr>
 <td>S0</td>
@@ -1368,7 +1453,7 @@
 </tr>
 <tr>
 <td>S1</td>
-<td>Key selector, 3 positions OFF / LOCAL / REMOTE, key out in OFF and REMOTE, three contact blocks</td>
+<td>Key selector <strong>on the door station</strong>, 3 positions OFF / LOCAL / REMOTE, key out in OFF and REMOTE, three contact blocks</td>
 <td>22 mm key selector head + 3 contact blocks (13-14 and 33-34 LOCAL, 23-24 REMOTE)</td>
 </tr>
 <tr>
@@ -1378,13 +1463,13 @@
 </tr>
 <tr>
 <td>H1–H3</td>
-<td>Lamps POWER (green), LOCAL (amber), FAULT (red)</td>
-<td>22 mm 24 V LED</td>
+<td>Lamps POWER (green), LOCAL (amber), FAULT (red), <strong>on the door station</strong></td>
+<td>22 mm 24 V LED, IP65</td>
 </tr>
 <tr>
 <td>K1</td>
-<td>Safety relay, 24 V coil, 2 changeover 8 A</td>
-<td>Finder 40.52 on a DIN socket</td>
+<td>Safety relay, 24 V coil, 2 changeover 16 A (three drives)</td>
+<td>Finder 62.32 on a DIN socket</td>
 </tr>
 <tr>
 <td>K2</td>
@@ -1398,8 +1483,8 @@
 </tr>
 <tr>
 <td>—</td>
-<td>Dome motor driver</td>
-<td>BTS7960 43 A H-bridge module (IBT-2)</td>
+<td>Dome motor drivers</td>
+<td>3 × BTS7960 43 A H-bridge module (IBT-2); RPWM, LPWM, EN and IS bridged at terminal strip X5</td>
 </tr>
 <tr>
 <td>A1</td>
@@ -1410,6 +1495,11 @@
 <td>B1</td>
 <td>Home sensor</td>
 <td>A3144 or a sealed hall switch, magnet on the ring</td>
+</tr>
+<tr>
+<td>B3</td>
+<td>Azimuth encoder</td>
+<td>600 PPR NPN encoder on the ring-chain idler (L-10)</td>
 </tr>
 <tr>
 <td>B2</td>
@@ -1457,8 +1547,100 @@
 <p>The battery isolator (Q2) is next to it. Turn it off and lock it before working on the shutter, chains or sprockets.</p>
 <h3 id="running-the-dome-with-no-power">Running the dome with no power</h3>
 <p><strong>Shutter.</strong> Turn the isolator off. Fit an 8 mm hex bit in a cordless drill and put it on the hex tail shaft at the back of the shutter motor. About 1 200 turns of the motor shaft move the shutter the full way: 3 minutes at 400 rpm. The worm gearbox is self-locking, so the panels stay wherever you stop. Do not use an impact driver.</p>
-<p><strong>Dome rotation.</strong> Pull the red release lever on the dome drive down and drop it into its latch. This swings the gearmotor away from the ring so the sprocket leaves the ring chain. Push the dome round by the skirt; it takes about 120 N (12 kg force) to keep it moving. To re-engage, lift the lever out of the latch: the spring pushes the sprocket back into the chain. Turn the dome a few degrees by hand to feel it seat.</p>
+<p><strong>Dome rotation.</strong> Pull the red release lever on <strong>each of the three</strong> dome drives down and drop it into its latch. This swings each gearmotor away from the ring so its sprocket leaves the ring chain. With one lever left engaged, the dome can still be pushed round against that unit's slip clutch, but it takes about 550 N (two people). Push the dome round by the skirt; it takes about 190 N (19 kg force) to keep it moving. To re-engage, lift each lever out of its latch: the spring pushes the sprocket back into the chain. Turn the dome a few degrees by hand to feel it seat.</p>
 <p>After a manual move, press PARK in LOCAL (or let the PC home the dome). The dome finds its position again when it passes the home sensor.</p>
+<h2 id="heat-and-insulation-rev-c">Heat and insulation (rev C)</h2>
+<p>The dome stands on the roof of a 10-storey building in Dhaka. A lumped heat model of the dome was run for a clear late-April day: air 27–36 °C, sun on the hemisphere and the wall, paint absorbing 40 % of the sun, a sky 10 °C below the air at night. The model is on <a href="/checks/">Engineering checks</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Peak air inside</th>
+<th>Inside minus outside at 19:00</th>
+<th>Coldest inner dome surface on a closed night</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bare steel</td>
+<td>43.4 °C</td>
+<td>0.6 °C</td>
+<td>24.9 °C, against a dew point of about 24.3 °C: <strong>condensation on most nights</strong></td>
+</tr>
+<tr>
+<td>Insulated, closed all day</td>
+<td>39.0 °C</td>
+<td>3.2 °C</td>
+<td>28.7 °C: dry</td>
+</tr>
+<tr>
+<td>Insulated + day fan (20 air changes an hour)</td>
+<td>37.3 °C</td>
+<td>1.1 °C</td>
+<td>28.7 °C: dry</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>What to build:</strong></li>
+<li>40 mm foil-faced PIR boards in every wall bay;</li>
+<li>25 mm PIR in the door;</li>
+<li>25 mm foil-faced closed-cell XLPE foam bonded under the dome skin;</li>
+<li>25 mm XPS with plywood on the floor;</li>
+<li>keep the outside white.</li>
+<li><strong>Run the extract fan through the day</strong> (thermostat at 30 °C, or a timer from 10:00 to dusk). Insulation alone keeps heat in until the evening. With the fan, the dome is within about 1 °C of the night air when observing starts.</li>
+<li><strong>Air conditioning</strong> (if added later): holding 28 °C inside at 15:00 needs about 2.7 kW bare but about 0.8 kW insulated. A 1-ton (3.5 kW) inverter split covers it easily. Switch it off an hour before opening.</li>
+<li>The insulation stops the steel from sweating on the inside at night. That protects the electronics, the bearings and the telescope.</li>
+</ul>
+<h2 id="dome-drive-with-three-units-rev-c">Dome drive with three units (rev C)</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rotating mass (with insulation)</td>
+<td>443 kg</td>
+</tr>
+<tr>
+<td>Running torque at the ring (rolling 0.03, brush, wind at 15 m/s)</td>
+<td>210 N·m</td>
+</tr>
+<tr>
+<td>Design torque (× 1.5 start, plus 2 s acceleration)</td>
+<td>334 N·m</td>
+</tr>
+<tr>
+<td>Slip clutch setting, each unit</td>
+<td>401 N·m at the ring = <strong>9.7 N·m at the sprocket</strong></td>
+</tr>
+<tr>
+<td>Each unit must give</td>
+<td>459 N·m at the ring = <strong>11.2 N·m at the gearbox, 58 W at the motor</strong>, 27 rpm</td>
+</tr>
+<tr>
+<td>Normal share, three running</td>
+<td>70 N·m each (1.7 N·m at the sprocket)</td>
+</tr>
+<tr>
+<td>One unit dead (worm locked, clutch slipping)</td>
+<td>the other two give 2 × 401 against 334 + 401: the dome keeps 4°/s (simulated)</td>
+</tr>
+<tr>
+<td>Holding in a storm, dome closed</td>
+<td>3 × 401 = 1 203 N·m against about 180 N·m</td>
+</tr>
+<tr>
+<td>Ring chain force per unit, worst</td>
+<td>421 N (08B breaks at 18 kN)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why the clutches:</strong> a worm gearmotor locks when it loses power. Without a clutch, one dead unit would jam the ring and the other two could not turn it. With a clutch set above the full design load, the dead unit only drags, and two live units still win.</p>
+<p><strong>Why a separate encoder:</strong> a slipping clutch lets a motor turn without the dome. So position is counted on a free idler in the ring chain, not on any motor.</p>
 <h2 id="controller-boards-28-dec">Controller boards (28 Dec)</h2>
 <p>Both controllers are single-sided boards with surface-mount parts, so they can be etched in Bangladesh by toner transfer or milled. The only holes are two M3 mounting holes.</p>
 <ul>

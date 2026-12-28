@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IUB CORE — Dome control software</title><meta name="description" content="Firmware, ASCOM Alpaca interface, control screen and simulator for the IUB CORE dome.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css">
+</head><body><nav class="site"><a class="logo" href="/"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><path d="M4 22a12 12 0 0 1 24 0z" fill="#e8ecf5"/><rect x="14" y="9" width="4" height="13" fill="#0b1020"/><rect x="3" y="22" width="26" height="6" rx="1" fill="#f2a93b"/></svg>IUB CORE</a><button class="burger" onclick="this.parentNode.classList.toggle('open')" aria-label="Menu">☰</button><div class="links"><a href="/">Home</a><a href="/dome/">Explore 3D</a><a href="/parts/">Parts</a><a href="/manual/">Build manual</a><a href="/wiring/">Wiring</a><a href="/software/" class=on>Software</a><a href="/checks/">Checks</a><a href="/feasibility/">Feasibility</a><a href="/drawings/">Drawings</a><a href="/downloads/">Downloads</a></div></nav><main><div class="doc"><aside class="toc"><b>Contents</b><div class="toc">
+<ul>
+<li><a href="#what-runs-where">What runs where</a></li>
+<li><a href="#the-control-screen">The control screen</a></li>
+<li><a href="#for-crito-and-other-programs-ascom-alpaca">For CRITO and other programs: ASCOM Alpaca</a></li>
+<li><a href="#what-it-does-on-its-own">What it does on its own</a></li>
+<li><a href="#tested-in-the-simulator">Tested in the simulator</a></li>
+<li><a href="#try-it-on-a-pc">Try it on a PC</a></li>
+</ul>
+</div>
+</aside><article><h1>Dome control software</h1><p>The dome now has software for both controller boards, a control screen for any phone or PC, an ASCOM Alpaca interface that CRITO and other observatory programs can drive, and a simulator. The simulator runs the same control code against a model of the dome. The code is in the repo under <a href="https://github.com/shahal-dev/dome/tree/main/software"><code>software/</code></a>. It can move to its own repo later.</p>
+<p><img alt="The control screen, connected to the simulator: shutter opening while the dome slews" src="/software/control-opening.png" /></p>
+<h2 id="what-runs-where">What runs where</h2>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Runs on</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>core/dome_core.cpp</code></td>
+<td>both boards, the simulator and the tests</td>
+<td>All decisions: motion, position, safety rules, the radio protocol. Plain C++17, no hardware calls, so the same code is tested here and runs on the boards</td>
+</tr>
+<tr>
+<td><code>firmware/wall</code></td>
+<td>board A1 (WB-1), control box</td>
+<td>Three dome drives on one PWM, ring encoder, home and park, charge relay, rain sensor, both E-stops, key switch, box buttons, Wi-Fi, the control screen and the Alpaca API</td>
+</tr>
+<tr>
+<td><code>firmware/dome</code></td>
+<td>board A2 (DB-1), on the dome</td>
+<td>Shutter drive, AS5600 position with hall and limit re-zeroing, battery monitor, dome E-stop, maintenance switch, and the dome's own safety rules</td>
+</tr>
+<tr>
+<td><code>ui/index.html</code></td>
+<td>any browser</td>
+<td>The control screen. The wall board serves it; so does the simulator</td>
+</tr>
+<tr>
+<td><code>sim/</code></td>
+<td>a PC</td>
+<td>The model of the dome plus the real control code, with the same web and Alpaca interface as the wall board</td>
+</tr>
+</tbody>
+</table>
+<p>Both firmware projects build with PlatformIO for the ESP32-WROOM-32E. Checked on 28 Dec 2026: the wall firmware uses 68 % of flash and the dome firmware 59 %. <strong>They have not yet run on the real boards.</strong> Commission them with the chains off first, as section 8 of the build manual says.</p>
+<h2 id="the-control-screen">The control screen</h2>
+<p><img alt="Rain arrives while drive 2 has failed: the shutter closes and the dome heads for park on two drives" src="/software/control-rain-fault.png" /></p>
+<p>The screen shows:</p>
+<ul>
+<li>the slit azimuth on a dial (click it to slew), with the target, park and home marks;</li>
+<li>the shutter position, drawn as the two panels on their arcs;</li>
+<li>the three drive units and the torque each one carries;</li>
+<li>the dome battery and whether it is charging;</li>
+<li>the key position, the radio link, rain and both E-stops;</li>
+<li>a log of everything the controller decided.</li>
+</ul>
+<p>It works on a phone:</p>
+<p><img alt="On a phone" src="/software/control-phone.png" /></p>
+<h2 id="for-crito-and-other-programs-ascom-alpaca">For CRITO and other programs: ASCOM Alpaca</h2>
+<p>The wall board is an <strong>ASCOM Alpaca Dome, device 0</strong>. It answers Alpaca discovery on UDP port 32227, so CRITO, NINA, Voyager or ASCOM Remote find it on the network with no driver to install.</p>
+<ul>
+<li>It can slew to an azimuth, sync, find home, park and set the park position.</li>
+<li>It can open and close the shutter, and abort.</li>
+<li>It reports azimuth, at-home and at-park, shutter state and slewing.</li>
+<li>Commands are accepted only with the key in REMOTE and no E-stop pressed. Closing is always allowed. Opening is refused in rain, with a low dome battery, or without the radio link.</li>
+</ul>
+<h2 id="what-it-does-on-its-own">What it does on its own</h2>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rain, or the rain sensor stops answering</td>
+<td>Shutter closes, dome parks; no opening until 10 minutes after the last rain</td>
+</tr>
+<tr>
+<td>Radio link lost for 60 s</td>
+<td>The dome board closes the shutter by itself, even if the wall board, the PC and the network are all dead</td>
+</tr>
+<tr>
+<td>Dome battery below 24.0 V</td>
+<td>Shutter closes and will not open</td>
+</tr>
+<tr>
+<td>One of the three dome drives dies</td>
+<td>Its slip clutch lets the other two carry on at 4°/s; the controller flags the high current and the fault lamp lights</td>
+</tr>
+<tr>
+<td>Dome jammed</td>
+<td>No movement for 3 s: drives stop, fault lamp on</td>
+</tr>
+<tr>
+<td>E-stop (control box or CASSA room)</td>
+<td>K1 drops the drive power in hardware; the shutter is stopped by radio; nothing restarts on release</td>
+</tr>
+<tr>
+<td>Dome E-stop (on the shutter controller)</td>
+<td>Cuts the shutter driver's enables in hardware</td>
+</tr>
+<tr>
+<td>Shutter encoder slips</td>
+<td>The 30° and 60° hall switches and the limit switches correct the position as the shutter passes them</td>
+</tr>
+<tr>
+<td>Parked</td>
+<td>Charge relay on; the dome battery charges at 5 A</td>
+</tr>
+</tbody>
+</table>
+<h2 id="tested-in-the-simulator">Tested in the simulator</h2>
+<p><code>make test</code> runs the real control code against the dome model through 11 scenarios. All <strong>32 checks pass</strong>:</p>
+<ol>
+<li>Find home, then slew the short way round (10° to 350° goes through 0°, 20° in under 12 s, stops within 0.4°).</li>
+<li>Open and close the shutter from the PC (opens in 45–75 s).</li>
+<li>Rain while open (closed within 70 s, dome parked, charging, re-opening blocked for 10 minutes).</li>
+<li>Radio link lost while open (the dome closes by itself after 60 s).</li>
+<li>Low dome battery (opening refused).</li>
+<li>E-stop while slewing and while the shutter moves (both stop; nothing restarts on release).</li>
+<li>Key switch modes (OFF and LOCAL refuse the PC; LOCAL buttons are hold-to-run).</li>
+<li>One drive unit dies mid-slew (slew completes, fault flagged, the next 60° slew takes under 25 s).</li>
+<li>Shutter encoder slips 3° (corrected to under 0.5° at the 30° hall).</li>
+<li>Wall board dead (the dome still closes).</li>
+<li>Jammed dome (stall detected, drives off).</li>
+</ol>
+<h2 id="try-it-on-a-pc">Try it on a PC</h2>
+<p>You need a C++ compiler and Python 3; nothing else.</p>
+<p><code>git clone https://github.com/shahal-dev/dome
+cd dome/software
+make test     # expect: 32 passed, 0 failed
+make run      # then open http://localhost:11111</code></p>
+<p>The simulator panel on the screen can make it rain, cut the radio link, press either E-stop, turn the key, kill a drive unit or flatten the battery. The clock runs at 1×, 10× or 30×.</p></article></div></main><footer class="site">IUB CORE — a 2.3 m rotating dome observatory for CASSA, Independent University, Bangladesh. Design by Md. Shahadat Hossain Shahal. Loads and sizes here are engineering estimates; have a qualified structural engineer check the design before it is built.</footer></body></html>

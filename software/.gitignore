@@ -1,0 +1,4 @@
+.pio/
+sim/libdomesim.so
+tests/test_scenarios
+__pycache__/

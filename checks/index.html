@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IUB CORE — Engineering checks</title><meta name="description" content="How every part of the IUB CORE dome was checked against the parts it touches, drives or powers: clearances, loads, heat, batteries and control logic.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css">
+</head><body><nav class="site"><a class="logo" href="/"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><path d="M4 22a12 12 0 0 1 24 0z" fill="#e8ecf5"/><rect x="14" y="9" width="4" height="13" fill="#0b1020"/><rect x="3" y="22" width="26" height="6" rx="1" fill="#f2a93b"/></svg>IUB CORE</a><button class="burger" onclick="this.parentNode.classList.toggle('open')" aria-label="Menu">☰</button><div class="links"><a href="/">Home</a><a href="/dome/">Explore 3D</a><a href="/parts/">Parts</a><a href="/manual/">Build manual</a><a href="/wiring/">Wiring</a><a href="/software/">Software</a><a href="/checks/" class=on>Checks</a><a href="/feasibility/">Feasibility</a><a href="/drawings/">Drawings</a><a href="/downloads/">Downloads</a></div></nav><main><div class="doc"><aside class="toc"><b>Contents</b><div class="toc">
+<ul>
+<li><a href="#1-clearances-through-every-motion">1. Clearances through every motion</a><ul>
+<li><a href="#the-closest-planned-gaps-measured-in-the-model">The closest planned gaps (measured in the model)</a></li>
+</ul>
+</li>
+<li><a href="#2-how-the-parts-depend-on-each-other">2. How the parts depend on each other</a></li>
+<li><a href="#3-three-dome-drives-with-slip-clutches">3. Three dome drives with slip clutches</a></li>
+<li><a href="#4-batteries">4. Batteries</a></li>
+<li><a href="#5-shutter-attachments">5. Shutter attachments</a></li>
+<li><a href="#6-control-logic-in-the-simulator">6. Control logic in the simulator</a></li>
+<li><a href="#still-to-prove-on-real-parts">Still to prove on real parts</a></li>
+</ul>
+</div>
+</aside><article><h1>Engineering checks (revision C, 28 Dec 2026)</h1><p>This page records how each part was checked against the parts it touches, drives, powers or protects. It covers sizes, angles, clearances, loads, power, heat and control logic. Everything here comes from the 3D model, from calculations run on that model, or from the control code running in the simulator. None of it has been tested on built parts yet; <em>Still to prove on real parts</em> at the end lists what must be.</p>
+<h2 id="1-clearances-through-every-motion">1. Clearances through every motion</h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Positions</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shutter: every moving part of both panels against every fixed part of the dome</td>
+<td>9 positions, closed to fully open</td>
+<td>No contact. Closest planned gaps are listed below</td>
+</tr>
+<tr>
+<td>Rotation: everything on the turning dome against the wall, drives, posts, control box, insulation and door</td>
+<td>36 headings, every 10°</td>
+<td>No contact other than the intended ones (rollers on the ring, sprockets in the ring chain, brush on the cladding). Closest: hold-down clips 3.3 mm from the curb (by design)</td>
+</tr>
+<tr>
+<td>Telescope (EdgeHD 14 on the EQ8-R Pro): tube, camera train, mount and counterweights against the pier, the wall and everything on the dome, including the new dome foam</td>
+<td>every pointing above the horizon on a 30° grid in declination and hour angle</td>
+<td>No contact. Closest: 133 mm, the tube's front cell to the shutter chain channel at 7° elevation</td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-closest-planned-gaps-measured-in-the-model">The closest planned gaps (measured in the model)</h3>
+<table>
+<thead>
+<tr>
+<th>Parts</th>
+<th>Gap</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lower arm saddle and the front chain-channel end plate</td>
+<td>2.9 mm</td>
+<td>shutter fully closed or fully open (rigid parts, no tolerance stack)</td>
+</tr>
+<tr>
+<td>Slip clutch and ring chain</td>
+<td>6.0 mm</td>
+<td>always</td>
+</tr>
+<tr>
+<td>Upper drive sprocket and return idler (teeth)</td>
+<td>6.8 mm</td>
+<td>always</td>
+</tr>
+<tr>
+<td>Upper arm and the rear idler</td>
+<td>7.2 mm</td>
+<td>shutter fully open</td>
+</tr>
+<tr>
+<td>Wall insulation and X-braces</td>
+<td>9.5 mm</td>
+<td>always</td>
+</tr>
+<tr>
+<td>Lower arm and the dome ribs</td>
+<td>12.2 mm</td>
+<td>fully open (rib legs now turned away from the slit)</td>
+</tr>
+<tr>
+<td>Upper cross shaft and the shutter gearbox</td>
+<td>16.5 mm</td>
+<td>always</td>
+</tr>
+<tr>
+<td>Dome foam and the battery shelf</td>
+<td>17.0 mm</td>
+<td>always</td>
+</tr>
+<tr>
+<td>Upper cross shaft and the slit end dam</td>
+<td>19.0 mm</td>
+<td>always</td>
+</tr>
+<tr>
+<td>Outboard bearing plate and the lower keeper brackets</td>
+<td>22.0 mm</td>
+<td>75 % open, as they pass</td>
+</tr>
+<tr>
+<td>Upper cross shaft and the open limit switch</td>
+<td>25.0 mm</td>
+<td>always</td>
+</tr>
+<tr>
+<td>Upper cross shaft and the lower arm</td>
+<td>26.3 mm</td>
+<td>fully open</td>
+</tr>
+<tr>
+<td>Control box and the release lever of the drive at 322°</td>
+<td>45 mm</td>
+<td>always</td>
+</tr>
+<tr>
+<td>Upper cross shaft and the lower panel skirt</td>
+<td>60 mm</td>
+<td>as it passes</td>
+</tr>
+<tr>
+<td>19 T step sprocket and the lower panel bows</td>
+<td>101 mm</td>
+<td>fully open</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-how-the-parts-depend-on-each-other">2. How the parts depend on each other</h2>
+<p>Each row is one link between parts: what changes in one forces something in the other.</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Affects</th>
+<th>Link</th>
+<th>Checked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Upper cross shaft (r 1 140, 31.3°)</td>
+<td>slit flanges, skin</td>
+<td>passes the vertical flanges in sealed bearings, never the skin</td>
+<td>flange spans r 1 103–1 225; skin has no opening</td>
+</tr>
+<tr>
+<td>Upper cross shaft</td>
+<td>lower arm, end dam, gearbox, limit switch</td>
+<td>must sit behind the arm's open position (29.4°) and in front of the dam (32.7°)</td>
+<td>gaps above; all ≥ 16 mm</td>
+</tr>
+<tr>
+<td>11:19 step</td>
+<td>upper panel speed</td>
+<td>11/19 × 1 090 / 1 262 = ½: the upper panel always moves half the lower panel's angle</td>
+<td>ratio from the tooth counts; motion check at 9 positions</td>
+</tr>
+<tr>
+<td>Upper drive loop</td>
+<td>rear idler, return idler, drive sprocket</td>
+<td>the chain drops from the rear idler to the drive sprocket and climbs to the return idler</td>
+<td>6.8 mm tooth clearance</td>
+</tr>
+<tr>
+<td>Arm saddles (3 links)</td>
+<td>chain run length</td>
+<td>a clamped span cannot pass a sprocket</td>
+<td>lower saddle ±2.0° stays 1.2° clear of both end sprockets; upper arm stops 3.2° before the rear idler</td>
+</tr>
+<tr>
+<td>Slip clutch setting (9.7 N·m)</td>
+<td>each drive unit's rating</td>
+<td>a dead unit drags at the clutch torque, so the other two must beat load + one clutch</td>
+<td>2 × 459 &gt; 334 + 401 N·m at the ring</td>
+</tr>
+<tr>
+<td>Slip clutches</td>
+<td>azimuth position</td>
+<td>a slipping clutch would fool a motor encoder</td>
+<td>position counted on a free idler in the ring chain</td>
+</tr>
+<tr>
+<td>Three drives</td>
+<td>24 V supply, K1, fuses</td>
+<td>one unit dead: two units at the clutch limit, about 2 × 3 A</td>
+<td>supply raised to 240 W (10 A), K1 to 16 A, a 5 A fuse per driver</td>
+</tr>
+<tr>
+<td>Insulation</td>
+<td>dome battery</td>
+<td>LiFePO4 may charge only up to 45 °C</td>
+<td>inside peak 37–39 °C insulated, 43 °C bare</td>
+</tr>
+<tr>
+<td>Insulation</td>
+<td>dew inside</td>
+<td>the bare steel inside surface falls to 24.9 °C at night, against a 24.3 °C dew point</td>
+<td>insulated surface stays at 28.7 °C</td>
+</tr>
+<tr>
+<td>Insulation</td>
+<td>evening seeing</td>
+<td>insulation keeps heat in</td>
+<td>the day fan brings the dome to within about 1 °C of the night air by 19:00</td>
+</tr>
+<tr>
+<td>Wall insulation (between posts)</td>
+<td>X-braces, vents, door</td>
+<td>boards behind the braces, cut round vents and the door</td>
+<td>9.5 mm to the braces</td>
+</tr>
+<tr>
+<td>Dome foam</td>
+<td>telescope, battery shelf, ribs</td>
+<td>25 mm under the skin, cut round the shelf and the slit</td>
+<td>telescope check includes it; 17 mm to the shelf</td>
+</tr>
+<tr>
+<td>Door station</td>
+<td>key, lamps, cable</td>
+<td>the cable crosses at the hinges, not the latch</td>
+<td>loop beside the hinges</td>
+</tr>
+<tr>
+<td>Remote E-stop</td>
+<td>K1</td>
+<td>NC in series with the box E-stop: a cut cable stops the dome</td>
+<td>E-02 rev C</td>
+</tr>
+<tr>
+<td>E-stops</td>
+<td>shutter</td>
+<td>K1 cannot cut the dome battery</td>
+<td>radio stop (tested) and a hardware dome E-stop S11 in EN_OUT</td>
+</tr>
+<tr>
+<td>Rain sensor</td>
+<td>shutter, park</td>
+<td>a silent sensor counts as rain</td>
+<td>tested in the simulator</td>
+</tr>
+<tr>
+<td>Radio link</td>
+<td>shutter</td>
+<td>the dome closes by itself after 60 s without a message</td>
+<td>tested</td>
+</tr>
+<tr>
+<td>Firmware pin map</td>
+<td>boards WB-1 and DB-1</td>
+<td>each GPIO matches the board's net</td>
+<td>taken from the board netlists; both firmware projects compile</td>
+</tr>
+<tr>
+<td>Ring encoder (600 PPR)</td>
+<td>read rate</td>
+<td>at 4°/s the counter moves 11 counts per 10 ms cycle, far inside its range</td>
+<td>±30 000 counter, read every 10 ms</td>
+</tr>
+<tr>
+<td>Shutter encoder</td>
+<td>turns counting</td>
+<td>8.68° of panel travel per shaft turn; under 1° of shaft per cycle</td>
+<td>no aliasing at 2.08°/s</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-three-dome-drives-with-slip-clutches">3. Three dome drives with slip clutches</h2>
+<p><img alt="Inside temperature over a hot day, and dome speed when one of three drives fails" src="/checks/dome-heat-and-failover.png" /></p>
+<p>Left: air inside the dome over a clear late-April day in Dhaka, for a bare, an insulated and an insulated-with-day-fan dome. Peaks are 43.4, 39.0 and 37.3 °C, against 36.0 °C outside. Right: dome speed through a slew in which drive 2 loses power at 25 s. Its self-locking worm holds, its clutch slips and drags 401 N·m, and the other two keep the dome at 4.0°/s (it dips briefly to 3.7°/s).</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rotating mass</td>
+<td>443 kg (with insulation)</td>
+</tr>
+<tr>
+<td>Running torque at the ring</td>
+<td>210 N·m (rolling resistance 0.03, brush 30 N, wind at 15 m/s on the open slit)</td>
+</tr>
+<tr>
+<td>Design torque</td>
+<td>334 N·m (× 1.5 for starting, plus a 2 s acceleration)</td>
+</tr>
+<tr>
+<td>Clutch slip setting</td>
+<td>401 N·m at the ring, 9.7 N·m at each sprocket</td>
+</tr>
+<tr>
+<td>Each unit</td>
+<td>459 N·m at the ring = 11.2 N·m at the gearbox, 58 W at the motor, 27 rpm (size-040 worm, about 55:1, rated ≥ 20 N·m)</td>
+</tr>
+<tr>
+<td>Storm holding, dome closed</td>
+<td>3 × 401 = 1 203 N·m against about 180 N·m</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-batteries">4. Batteries</h2>
+<table>
+<thead>
+<tr>
+<th>Battery</th>
+<th>Needs</th>
+<th>Fitted</th>
+<th>Margin</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dome, for the shutter (24 V LiFePO4)</td>
+<td>5.4 Ah: 3 days away from park at 0.8 W standby, 13 open-close cycles at 0.08 Ah each, 80 % depth, 80 % for ageing and heat</td>
+<td>20 Ah</td>
+<td>13 days with 2 cycles a day and no charging</td>
+</tr>
+<tr>
+<td>Wall, backup for the controls (DC-UPS + 2 × 12 V AGM)</td>
+<td>2.0 Ah: 8 h without mains at 3.3 W (board, rain sensor, relays, lamps), plus two parking runs</td>
+<td>12 Ah</td>
+<td>about 56 h of control power</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-shutter-attachments">5. Shutter attachments</h2>
+<table>
+<thead>
+<tr>
+<th>Clamp</th>
+<th>Bolts</th>
+<th>Worst bolt if the motor stalls (1 758 N on the chain)</th>
+<th>Safety factor (M5 8.8, 6.8 kN in shear)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One link (rev B)</td>
+<td>2 × M5</td>
+<td>2 609 N</td>
+<td>2.6</td>
+</tr>
+<tr>
+<td>Three links (rev C)</td>
+<td>6 × M5</td>
+<td>725 N</td>
+<td><strong>9.4</strong></td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-control-logic-in-the-simulator">6. Control logic in the simulator</h2>
+<p>The same control code that runs on the boards passes 32 of 32 checks in 11 scenarios. They cover rain, a lost link, a low battery, both E-stops, the key switch, a dead drive, encoder slip, a dead wall board and a jammed dome. Details are on <a href="/software/">Software</a>.</p>
+<h2 id="still-to-prove-on-real-parts">Still to prove on real parts</h2>
+<ol>
+<li>A full-size mock-up of one shutter side: both chain tensions, the flange bearing seal in a hose test, and the 3-link saddles over a full cycle by hand.</li>
+<li>The slip clutches: set each to 9.7 N·m on a torque wrench, then lock one drive and check that the other two turn the dome.</li>
+<li>The heat model is a lumped estimate. Log inside and outside temperatures for a week after building, and set the fan thermostat from them.</li>
+<li>The firmware on the boards, with the chains off, through commissioning tests 1–8 in the build manual.</li>
+<li>A structural engineer to confirm the roof slab, the anchors and the storm restraints, as before.</li>
+</ol></article></div></main><footer class="site">IUB CORE — a 2.3 m rotating dome observatory for CASSA, Independent University, Bangladesh. Design by Md. Shahadat Hossain Shahal. Loads and sizes here are engineering estimates; have a qualified structural engineer check the design before it is built.</footer></body></html>
