@@ -1340,7 +1340,7 @@ document.querySelectorAll("[data-warp]").forEach(b => b.addEventListener("click"
 document.getElementById("look").onclick = () => setLook(!LOOK);
 /* ---------------- load ---------------- */
 let ready = false;
-new GLTFLoader().load("/dome/IUB-CORE-dome.glb", gltf => {
+new GLTFLoader().load("/dome/IUB-CORE-dome.glb?v=9f83dfd1e1", gltf => {
   const meshes = [];
   gltf.scene.traverse(o => { if (o.isMesh) meshes.push(o); });
   for (const m of meshes) {

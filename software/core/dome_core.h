@@ -50,12 +50,24 @@ bool valid(const DomeToWall& m);
 struct Config {
   // azimuth
   double az_counts_per_rev = 99692.3;  // 600 PPR quadrature encoder on a 13T idler in the 540-link ring chain
-  double home_az = 164.0;              // slit azimuth when the home magnet passes the home sensor
+  // Coded index magnets (rev C): four magnet strips of different lengths on the ring, read by the one hall sensor.
+  // The strip's length (in encoder counts) says which one passed; its centre gives the true slit azimuth.
+  // index_az is learned: training sets the spacing, the true-north calibration sets the anchor.
+  static constexpr int N_INDEX = 4;
+  double index_az[N_INDEX] = {164.0, 256.3, 345.7, 72.9};   // slit azimuth (true) when strip k's centre is at the sensor
+  double index_len[N_INDEX] = {0.4, 0.8, 1.2, 1.6};         // strip lengths, deg of ring (10 mm magnets: 2, 4, 6, 8 of them)
+  double index_tol = 0.19;             // deg: a measured length must be this close to a strip's length
+  double sensor_lag_deg = 0.0;         // half the CW/CCW centre difference (learned by training)
+  double drift_warn = 0.15;            // deg: correct and log
+  double drift_alarm = 1.0;            // deg: correct, log and raise an alarm (chain jumped a tooth?)
+  double home_az = 164.0;              // = index_az[0]; kept for the screen
   double park_az = 0.0;                // charging contacts meet at this slit azimuth
   double az_tol = 0.3;                 // deg: arrived
   double az_full_speed = 4.0;          // deg/s at duty 1
   double az_slow_zone = 6.0;           // deg: ramp down inside this
   double az_min_duty = 0.25;
+  double az_fine_tol = 0.04;           // deg: arrived, for moves under 2 deg (centring the slit by hand, slaving trims)
+  double az_fine_duty = 0.10;          // creep for those (about 0.25 deg/s)
   double az_ramp = 0.5;                // duty per second (2 s soft start)
   double az_home_duty = 0.35;
   double az_stall_s = 3.0;             // no movement this long at duty > 0.4 -> stalled
@@ -80,7 +92,7 @@ struct Config {
 
 // ------------------------------------------------------------------ wall controller (board A1)
 enum class KeyMode : uint8_t { Off = 0, Local = 1, Remote = 2 };
-enum class AzState : uint8_t { Idle = 0, Slewing = 1, Homing = 2, Parking = 3, Jogging = 4, Stopped = 5, Fault = 6 };
+enum class AzState : uint8_t { Idle = 0, Slewing = 1, Homing = 2, Parking = 3, Jogging = 4, Stopped = 5, Fault = 6, Training = 7, LearnPark = 8 };
 
 struct WallIn {
   double  t = 0;               // s, monotonic
@@ -105,6 +117,16 @@ struct WallOut {
   WallToDome msg{};
 };
 struct LogLine { double t; char text[72]; };
+struct IndexPass { int k; int dir; double center; double len_deg; };
+struct TrainResult {
+  bool running = false, done = false, ok = false;
+  double progress = 0;                 // 0..1
+  double cpr_old = 0, cpr_cw = 0, cpr_ccw = 0, cpr = 0;
+  double az_old[Config::N_INDEX] = {}, az_new[Config::N_INDEX] = {}, len_meas[Config::N_INDEX] = {}, lag_deg = 0;
+  int passes = 0;
+  char msg[96] = "";
+};
+struct ParkLearn { bool running = false, done = false, ok = false; double a0 = 0, a1 = 0, from = 0; char msg[80] = ""; };
 
 class WallController {
  public:
@@ -116,13 +138,15 @@ class WallController {
   bool findHome(const char** why = nullptr);
   bool park(const char** why = nullptr);
   bool setPark();
+  bool startTraining(const char** why = nullptr);
+  bool learnPark(const char** why = nullptr);
   bool syncToAzimuth(double az, const char** why = nullptr);
   bool openShutter(const char** why = nullptr);
   bool closeShutter(const char** why = nullptr);
   // state for the API / UI
   double azimuth() const { return az_; }
   bool azKnown() const { return az_known_; }
-  bool slewing() const { return st_ == AzState::Slewing || st_ == AzState::Homing || st_ == AzState::Parking || st_ == AzState::Jogging; }
+  bool slewing() const { return st_ == AzState::Slewing || st_ == AzState::Homing || st_ == AzState::Parking || st_ == AzState::Jogging || st_ == AzState::Training || st_ == AzState::LearnPark; }
   bool atHome() const { return home_now_; }
   bool atPark() const;
   AzState azState() const { return st_; }
@@ -137,6 +161,15 @@ class WallController {
   const DomeToWall& dome() const { return dome_; }
   double azSpeed() const { return speed_; }
   const LogLine* log(int& n) const { n = nlog_; return log_; }
+  const TrainResult& training() const { return tr_; }
+  const ParkLearn& parkLearn() const { return pl_; }
+  int lastIndex() const { return last_k_; }
+  double lastIndexErr() const { return last_err_; }
+  double lastIndexT() const { return last_idx_t_; }
+  bool driftAlarm() const { return drift_alarm_; }
+  int indexSeen(int k) const { return seen_[k]; }
+  void forgetAzimuth() { az_known_ = false; }
+  void clearDriftAlarm() { drift_alarm_ = false; }
   Config cfg;
  private:
   void say(double t, const char* s);
@@ -150,6 +183,15 @@ class WallController {
   ShutterCmd pending_ = ShutterCmd::None, last_cmd_ = ShutterCmd::None; uint32_t seq_ = 0; double last_send_ = -1, last_cmd_t_ = -1e9;
   bool prev_pb_open_ = false, prev_pb_close_ = false, prev_pb_park_ = false, park_after_close_ = false;
   LogLine log_[24]; int nlog_ = 0;
+  // index-strip tracking
+  bool idx_in_ = false; int idx_dir_ = 0; int64_t idx_rise_ = 0; bool idx_found_since_home_ = false;
+  int last_k_ = -1; double last_err_ = 0, last_idx_t_ = -1; bool drift_alarm_ = false; int seen_[Config::N_INDEX] = {};
+  void onIndex(const WallIn& in, int k, double center_counts);
+  // training
+  TrainResult tr_; IndexPass passes_[48]; int npass_ = 0; int tr_phase_ = 0; int64_t tr_start_ = 0;
+  void finishTraining(double t);
+  bool fine_ = false;
+  ParkLearn pl_; int pl_stage_ = 0, pl_n_ = 0; bool pl_on_ = false; double pl_e_[4] = {}; int64_t last_enc_ = 0; double train_t0_ = 0;
 };
 
 // ------------------------------------------------------------------ shutter controller (board A2)

@@ -125,6 +125,50 @@ int main() {
     run_until(s, [] { return false; }, 8);
     check(s.wall.azState() == AzState::Fault && s.wo.az_duty == 0, "stall detected, duty 0");
   }
+  { std::puts("12. As built (north 2.85 deg off, chain 0.21 % long, hall lag): coded strips, training, true north, park");
+    Sim s; s.as_built(); s.az = 120.0; s.step(0.01); run_until(s, [&] { return s.wall.linkOk(); }, 2);
+    s.wall.findHome(&w);
+    double t = run_until(s, [&] { return s.wall.azKnown(); }, 200);
+    check(t > 0 && t < 45, "azimuth known from the nearest strip within 90 deg of travel");
+    check(s.wall.lastIndex() == 0, "strip 1 (0.4 deg) identified by its length");
+    run_until(s, [&] { return !s.wall.slewing(); }, 100);
+    check(s.wall.startTraining(&w), "training starts");
+    t = run_until(s, [&] { return s.wall.training().done; }, 1200);
+    const TrainResult& T = s.wall.training();
+    check(t > 0 && T.ok, T.msg);
+    check(std::fabs(T.cpr - s.true_cpr) < 3.0, "counts per turn within 3 counts of the real 99,903");
+    check(std::fabs(T.lag_deg - s.hall_lag) < 0.02, "hall lag learned within 0.02 deg");
+    double sp = 0; for (int k = 1; k < 4; ++k) sp = std::fmax(sp, std::fabs(wrap180((s.wall.cfg.index_az[k] - s.wall.cfg.index_az[0]) - (s.strip_az[k] - s.strip_az[0]))));
+    check(sp < 0.03, "strip spacing learned within 0.03 deg");
+    // true north: the star calibration ends in a sync to the true azimuth (computed by the server); here, the truth itself
+    run_until(s, [&] { return s.w == 0; }, 20); run_until(s, [] { return false; }, 1);
+    s.wall.syncToAzimuth(s.az, &w);
+    check(std::fabs(wrap180(s.wall.cfg.index_az[0] - s.strip_az[0])) < 0.03, "after the north sync, the strip map is true to 0.03 deg");
+    double worst = 0;
+    for (double a : {20.0, 140.0, 250.0, 330.0, 100.0}) {
+      s.wall.slewToAzimuth(a, &w); run_until(s, [&] { return !s.wall.slewing(); }, 200);
+      worst = std::fmax(worst, std::fabs(wrap180(s.wall.azimuth() - s.az)));
+    }
+    check(worst < 0.1, "five slews: reported vs true azimuth within 0.1 deg");
+    { double a0 = s.az; s.wall.slewToAzimuth(wrap360(s.wall.azimuth() + 0.1), &w); run_until(s, [&] { return !s.wall.slewing(); }, 30);
+      check(std::fabs(wrap180(s.az - a0) - 0.1) < 0.05, "a 0.1 deg nudge moves the slit 0.1 deg (within 0.05)"); }
+    s.wall.cfg.park_az = 0.0;    // as drawn; the shoes are really at 3.35
+    check(s.wall.learnPark(&w), "park learning starts");
+    t = run_until(s, [&] { return s.wall.parkLearn().done && !s.wall.slewing(); }, 300);
+    check(t > 0 && s.wall.parkLearn().ok && std::fabs(s.wall.cfg.park_az - s.park_true) < 0.15, s.wall.parkLearn().msg);
+    run_until(s, [] { return false; }, 5);
+    check(s.wall.dome().flags & DF_CHARGING, "parked on the learned spot: charging");
+    // the chain jumps a tooth on the encoder idler: 1.4 deg of counts lost
+    s.enc += (int64_t)std::llround(1.4 / 360.0 * s.true_cpr);
+    s.wall.slewToAzimuth(wrap360(s.az + 120), &w); run_until(s, [&] { return !s.wall.slewing(); }, 200);
+    check(s.wall.driftAlarm(), "chain jump raised the drift alarm at the next strip");
+    check(std::fabs(wrap180(s.wall.azimuth() - s.az)) < 0.15, "and the azimuth is right again (within 0.15 deg)");
+    // power cut: azimuth forgotten, encoder count meaningless
+    s.wall.forgetAzimuth(); s.enc = 777777;
+    s.wall.findHome(&w);
+    t = run_until(s, [&] { return s.wall.azKnown(); }, 200);
+    check(t > 0 && t < 45 && std::fabs(wrap180(s.wall.azimuth() - s.az)) < 0.1, "after a power cut: true azimuth back within 45 s, 0.1 deg");
+  }
   std::printf("\n%d passed, %d failed\n", passes, fails);
   return fails ? 1 : 0;
 }

@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IUB CORE · Dome</title>
+<style>
+/* CRITO's tokens (web/src/styles.css), so this module drops into CRITO's console unchanged in look */
+:root{--bg:#070a12;--bg-elev:#0c111d;--bg-elev-2:#131a29;--bg-sunken:#050810;--ink:#f4f7ff;--ink-soft:#a7b2c8;--ink-faint:#68758e;
+--line:rgba(160,180,220,.11);--line-strong:rgba(160,180,220,.22);--accent:#7c9cff;--accent-2:#49d6c7;--ok:#52d49a;--warn:#f2ba62;--danger:#ff727c;--side:252px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+.app{display:grid;grid-template-columns:var(--side) 1fr;height:100vh}
+aside{background:var(--bg-elev);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.brand{padding:18px 18px 14px;border-bottom:1px solid var(--line)}
+.brand b{display:block;font-size:15px;letter-spacing:.3px}.brand span{color:var(--ink-faint);font-size:12px}
+nav{display:flex;flex-direction:column;gap:2px;padding:10px;flex:1;overflow:auto}
+nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:1px solid transparent;color:var(--ink-soft);padding:9px 10px;border-radius:9px;font:500 13.5px inherit;font-family:inherit;cursor:pointer}
+nav button svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav button:hover{background:var(--bg-elev-2);color:var(--ink)}
+nav button.active{background:rgba(124,156,255,.12);border-color:rgba(124,156,255,.28);color:var(--ink)}
+nav .sep{height:1px;background:var(--line);margin:8px 4px}
+nav button .dot{margin-left:auto;width:7px;height:7px;border-radius:50%;background:transparent}
+nav button .dot.warn{background:var(--warn)} nav button .dot.bad{background:var(--danger)} nav button .dot.ok{background:var(--ok)}
+.conn{padding:12px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-faint)}
+.conn div{display:flex;justify-content:space-between;gap:8px}.conn b{color:var(--ink-soft);font-weight:500;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.topbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--bg-elev)}
+.topbar h1{font-size:16px;margin:0 auto 0 0;font-weight:600}
+.topbar h1 small{color:var(--ink-faint);font-weight:400;margin-left:8px;font-size:12.5px}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-strong);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;color:var(--ink-soft);white-space:nowrap}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--ink-faint)}
+.pill.ok i{background:var(--ok)}.pill.warn i{background:var(--warn)}.pill.bad i{background:var(--danger)}.pill.bad{border-color:rgba(255,114,124,.45);color:#ffd0d4}
+.pill.live i{background:var(--accent-2);box-shadow:0 0 0 3px rgba(73,214,199,.18)}
+.view{flex:1;overflow:auto;padding:18px 20px 28px}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}.grid>*{min-width:0}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g21{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+@media(max-width:1250px){.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{background:var(--bg-elev);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+.card h2{font-size:11.5px;text-transform:uppercase;letter-spacing:.9px;color:var(--ink-faint);margin:0 0 10px;font-weight:700;display:flex;align-items:center;gap:8px}
+.card h2 .pill{text-transform:none;letter-spacing:0;font-size:11px;padding:1px 8px}
+.card h3{font-size:14px;margin:0 0 6px;font-weight:600}
+.muted{color:var(--ink-soft)}.faint{color:var(--ink-faint);font-size:12.5px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.view button{background:var(--bg-elev-2);color:var(--ink);border:1px solid var(--line-strong);border-radius:9px;padding:7px 12px;font:600 13px inherit;font-family:inherit;cursor:pointer}
+.view button:hover{border-color:var(--accent)}
+.view button.active{background:var(--accent);color:#0a0f1f;border-color:var(--accent)}
+.view button.danger{background:rgba(255,114,124,.12);border-color:rgba(255,114,124,.45);color:#ffd0d4}
+.view button.ghost{background:none}
+.view button.small{padding:4px 9px;font-size:12px}
+.view button.sim{border-style:dashed;color:var(--accent-2)}
+.view button:disabled{opacity:.4;cursor:not-allowed}
+input,select{background:var(--bg-sunken);border:1px solid var(--line-strong);color:var(--ink);border-radius:9px;padding:7px 9px;font:500 13px inherit;font-family:inherit;width:96px}
+select{width:auto;max-width:100%}
+.big{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.3px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:13px}
+.kv span{color:var(--ink-faint)}.kv b{font-weight:600;font-variant-numeric:tabular-nums}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.stat div{background:var(--bg-elev-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.stat span{display:block;color:var(--ink-faint);font-size:11.5px}.stat b{font-size:17px;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:6px;background:var(--bg-sunken);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+th{text-align:left;color:var(--ink-faint);font-weight:600;padding:5px 6px;border-bottom:1px solid var(--line-strong)}
+td{padding:5px 6px;border-bottom:1px solid var(--line)}
+.msg{min-height:18px;color:var(--warn);font-size:12.5px;margin-top:8px}
+.note{background:var(--bg-elev-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink-soft);font-size:12.5px}
+.note b{color:var(--ink)}
+.steps{display:flex;flex-direction:column;gap:8px}
+.step{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;background:var(--bg-elev-2);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.step .n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;border:1px solid var(--line-strong);color:var(--ink-soft)}
+.step.done .n{background:var(--ok);border-color:var(--ok);color:#06140d}
+.step.now{border-color:rgba(124,156,255,.45)}
+.step small{display:block;color:var(--ink-faint)}
+.units{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.unit{border:1px solid var(--line);border-radius:10px;padding:7px;text-align:center;background:var(--bg-elev-2)}
+.unit .n{font-size:11px;color:var(--ink-faint)}.unit .v{font-weight:700;font-size:15px}
+.unit.dead{border-color:rgba(255,114,124,.5);background:rgba(255,114,124,.08)}
+#log,#logFull{font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;background:var(--bg-sunken);border:1px solid var(--line);border-radius:10px;padding:8px 10px;overflow:auto}
+#log{max-height:230px}#logFull{max-height:calc(100vh - 170px)}
+#log div,#logFull div{padding-left:70px;text-indent:-70px}#log span,#logFull span{color:var(--ink-faint);margin-right:8px}
+svg text{font-family:ui-sans-serif,system-ui,sans-serif}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--ink-soft);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.hide{display:none!important}
+.simonly{border-style:dashed}
+@media(max-width:860px){
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}aside{min-width:0}
+  aside{order:2;border-right:none;border-top:1px solid var(--line)}
+  .brand,.conn,nav .sep{display:none}
+  nav{flex-direction:row;padding:4px;gap:0;overflow-x:auto}
+  nav button{flex-direction:column;gap:2px;font-size:10.5px;padding:6px 4px;min-width:62px;justify-content:center;text-align:center}
+  nav button .dot{position:absolute;margin:0}
+  .g2,.g3,.g4,.g21{grid-template-columns:minmax(0,1fr)}
+  #pLink,#pRain,#pStop{display:none}.topbar h1{width:100%}
+  nav button{position:relative}nav button .dot{top:5px;right:12px}
+  .view{padding:12px}.topbar{padding:10px 12px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand"><b>IUB CORE · Dome</b><span>2.3 m dome · CASSA, IUB</span></div>
+  <nav id="nav"></nav>
+  <div class="conn"><div><span>Dome</span><b id="cDome">—</b></div><div><span>Telescope</span><b id="cScope">—</b></div><div><span>Sky clock</span><b id="cClock">—</b></div></div>
+</aside>
+<main>
+  <div class="topbar"><h1 id="title">Control</h1>
+    <span class="pill" id="pKey"><i></i>key</span><span class="pill" id="pLink"><i></i>link</span><span class="pill" id="pRain"><i></i>rain</span>
+    <span class="pill" id="pStop"><i></i>E-stop</span><span class="pill" id="pAz"><i></i>azimuth</span><span class="pill" id="pNorth"><i></i>north</span><span class="pill" id="pSlave"><i></i>slaving</span>
+  </div>
+  <div class="view">
+
+  <!-- ========================================================== CONTROL -->
+  <section id="v-control">
+    <div class="grid g3">
+      <div class="card">
+        <h2>Dome azimuth</h2>
+        <svg id="dial" viewBox="-130 -130 260 260" style="width:100%;max-width:330px;display:block;margin:auto;cursor:crosshair" aria-label="Azimuth dial: click to slew">
+          <circle r="118" fill="#050810" stroke="rgba(160,180,220,.22)" stroke-width="1.5"/><g id="ticks"></g>
+          <circle r="78" fill="#0c111d" stroke="rgba(160,180,220,.18)"/>
+          <g id="domeg"><path d="M -14 -112 L 14 -112 L 10 -44 L -10 -44 Z" fill="#7c9cff"/><circle r="44" fill="#131a29" stroke="rgba(160,180,220,.3)" stroke-width="1.5"/></g>
+          <line id="needm" x1="0" y1="-124" x2="0" y2="-98" stroke="#49d6c7" stroke-width="3" stroke-dasharray="3 3"/>
+          <line id="tgt" x1="0" y1="-120" x2="0" y2="-100" stroke="#f2ba62" stroke-width="4" stroke-linecap="round"/>
+          <circle id="parkm" r="5" fill="#52d49a"/>
+          <text id="dialaz" y="8" text-anchor="middle" font-size="22" font-weight="700" fill="#f4f7ff">—</text>
+          <text y="25" text-anchor="middle" font-size="9" fill="#68758e">slit azimuth (true)</text>
+        </svg>
+        <div class="legend" style="justify-content:center"><span><i style="background:#52d49a"></i>park</span><span><i style="background:#f2ba62"></i>target</span><span><i style="background:#49d6c7"></i>telescope needs</span></div>
+        <div class="kv" style="margin-top:8px"><span>State</span><b id="azState">—</b><span>Speed</span><b id="azSpd">—</b></div>
+        <div class="row"><input id="azIn" type="number" min="0" max="359.9" step="0.1" placeholder="az°"><button class="active" onclick="slewIn()">Slew</button>
+          <button onclick="dcmd('home')">Find azimuth</button><button onclick="dcmd('park')">Park</button><button class="danger" onclick="dcmd('abort')">Stop</button></div>
+        <div class="msg" id="msgAz"></div>
+      </div>
+      <div class="card">
+        <h2>Shutter</h2>
+        <svg viewBox="-150 -150 300 165" style="width:100%;max-width:380px;display:block;margin:auto" aria-label="Shutter side view">
+          <path d="M -125 0 A 125 125 0 0 1 125 0" fill="none" stroke="rgba(160,180,220,.16)" stroke-width="16"/>
+          <path id="pLow" fill="none" stroke="#f4f7ff" stroke-width="10" stroke-linecap="round"/>
+          <path id="pUp" fill="none" stroke="#a7b2c8" stroke-width="10" stroke-linecap="round"/>
+          <rect x="-150" y="0" width="300" height="14" fill="#131a29"/>
+          <text x="-146" y="11" font-size="10" fill="#68758e">slit side</text><text x="120" y="11" font-size="10" fill="#68758e">back</text>
+        </svg>
+        <div style="text-align:center"><span class="big" id="shState">—</span><div class="faint" id="shPos">—</div></div>
+        <div class="bar" style="margin-top:8px"><i id="shBar" style="width:0%"></i></div>
+        <div class="row" style="justify-content:center"><button class="active" onclick="dcmd('open')">Open</button><button onclick="dcmd('close')">Close</button><button class="danger" onclick="dcmd('abort')">Stop</button></div>
+        <div class="msg" id="msgSh"></div>
+      </div>
+      <div class="card">
+        <h2>Power and drives</h2>
+        <div class="stat"><div><span>Dome battery</span><b id="vb">—</b></div><div><span>Charge</span><b id="soc">—</b></div><div><span>Current</span><b id="ib">—</b></div><div><span>Charging</span><b id="chg">—</b></div></div>
+        <div class="bar" style="margin-top:8px"><i id="socBar"></i></div>
+        <h2 style="margin-top:14px">Azimuth drive units</h2>
+        <div class="units" id="units"></div>
+        <div class="faint" id="unitNote" style="margin-top:6px"></div>
+        <h2 style="margin-top:14px">Recent events</h2>
+        <div id="log"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================== SLAVING -->
+  <section id="v-slaving" class="hide">
+    <div class="grid g21">
+      <div class="grid" style="align-content:start">
+        <div class="card">
+          <h2>Top view <span class="pill" id="beamPill"><i></i>beam</span></h2>
+          <svg id="top" viewBox="-1350 -1350 2700 2700" style="width:100%;max-height:520px;display:block;margin:auto"></svg>
+          <div class="legend"><span><i style="background:#7c9cff"></i>slit opening (dome's own reading)</span><span><i style="background:#ff727c"></i>slit where it really is (simulator)</span>
+            <span><i style="background:#f4f7ff"></i>telescope tube</span><span><i style="background:#49d6c7"></i>where the beam meets the dome</span><span><i style="background:#68758e"></i>telescope's own azimuth</span></div>
+        </div>
+        <div class="card">
+          <h2>Why the slit is not at the telescope's azimuth</h2>
+          <div class="note">The EQ8-R's axes cross at the dome's centre, but the tube sits <b>416 mm</b> to one side of that point, along the declination axis.
+            The slit has to be over the spot where the tube's beam reaches the dome, which can be <b>tens of degrees</b> from the telescope's own azimuth near the meridian and the zenith,
+            and it changes when the mount flips. Right now the difference is <b id="gemDiff">—</b>.
+            The service works it out from the mount's RA, Dec and pier side every 0.2 s, and moves the dome when the slit drifts more than the deadband from centre, or when any part of the 356 mm beam would be clipped.
+            It aims halfway between where the beam is now and where it will be after the look-ahead time, so the dome moves less often.</div>
+        </div>
+      </div>
+      <div class="grid" style="align-content:start">
+        <div class="card">
+          <h2>Slaving <span class="pill" id="slavePill2"><i></i>off</span></h2>
+          <div class="row" style="margin-top:0"><button id="slaveBtn" onclick="ocmd({name:'slave',on:!O.slave.enabled})">Slave dome to telescope</button></div>
+          <div class="stat" style="margin-top:10px"><div><span>Beam needs</span><b id="sNeed">—</b></div><div><span>Dome at</span><b id="sDome">—</b></div><div><span>Off centre</span><b id="sErr">—</b></div><div><span>Beam clear</span><b id="sClear">—</b></div></div>
+          <div class="faint" id="sNote" style="margin-top:8px">—</div>
+          <div class="row"><label class="faint">Deadband °</label><input id="dbIn" type="number" step="0.1" min="0.3" max="10"><label class="faint">Look-ahead s</label><input id="leadIn" type="number" step="10" min="0" max="600"><button class="small" onclick="ocmd({name:'slave_cfg',deadband:+$('dbIn').value,lead:+$('leadIn').value})">Set</button></div>
+          <div class="note hide" id="truthNote" style="margin-top:10px"></div>
+        </div>
+        <div class="card">
+          <h2>Telescope <span class="pill" id="mountPill"><i></i>—</span></h2>
+          <div class="kv"><span>RA / Dec</span><b id="mRaDec">—</b><span>Hour angle</span><b id="mHa">—</b><span>Alt / Az</span><b id="mAltAz">—</b><span>Pier side</span><b id="mSide">—</b><span>State</span><b id="mState">—</b></div>
+          <div id="gotoBox">
+            <div class="row"><select id="starSel"></select><button onclick="ocmd({name:'goto',star:$('starSel').value})">Go to star</button></div>
+            <div class="row"><input id="raIn" placeholder="RA h"><input id="decIn" placeholder="Dec °"><button onclick="ocmd({name:'goto',ra:+$('raIn').value*15,dec:+$('decIn').value})">Go</button>
+              <button onclick="ocmd({name:'track',on:!O.mount.tracking})" id="trackBtn">Tracking</button><button class="danger" onclick="ocmd({name:'mount_stop'})">Stop</button></div>
+            <div class="faint" style="margin-top:6px">Telescope simulator. With a real mount the service only reads it (RA, Dec, pier side); CRITO does the pointing.</div>
+          </div>
+          <div class="msg" id="msgMount"></div>
+        </div>
+        <div class="card">
+          <h2>Sky from the dome</h2>
+          <svg id="skymap" viewBox="-120 -120 240 240" style="width:100%;max-width:330px;display:block;margin:auto"></svg>
+          <div class="legend" style="justify-content:center"><span><i style="background:rgba(124,156,255,.6)"></i>open slit</span><span><i style="background:#49d6c7"></i>telescope</span><span><i style="background:#f2ba62"></i>sun</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================== TRUE NORTH -->
+  <section id="v-north" class="hide">
+    <div class="grid g21">
+      <div class="grid" style="align-content:start">
+        <div class="card">
+          <h2>True north <span class="pill" id="northPill"><i></i>—</span></h2>
+          <div class="note">The dome measures its azimuth from the four magnet strips on its ring. Training measures where the strips are <i>relative to each other</i>;
+            this page finds where they are <i>relative to true north</i>, once, at setup. The result goes into the controller's flash, and from then on every power-up
+            gives true azimuth after at most 90° of turning. Record 3-4 sightings with any mix of methods, look at the scatter, then apply.
+            Repeat once a year, or after work on the ring, the strips or the hall sensor.</div>
+          <div class="kv" style="margin-top:10px"><span>Last applied</span><b id="nLast">never</b><span>Dome reads</span><b id="nDome">—</b></div>
+        </div>
+        <div class="grid g2">
+          <div class="card">
+            <h3>1 · Star (best, at night)</h3>
+            <div class="faint" id="mStar"></div>
+            <div class="faint" style="margin-top:8px">Suggested now, one per quarter of the sky:</div>
+            <div class="row" id="sugg" style="margin-top:6px"></div>
+            <div class="row"><button onclick="rec('star_eye')">Record: centred by eye</button></div>
+            <div class="row"><button onclick="ocmd({name:'calib_edge',method:'star_edges'})" id="edgeBtn">Mark edge 1</button><span class="faint">±0.05° · turn until the star dims, each side</span></div>
+            <div class="row simbox"><button class="sim small" onclick="ocmd({name:'sim_operator',method:'star_eye'})">Sim: centre by eye</button><button class="sim small" onclick="ocmd({name:'sim_operator',method:'star_edges',which:1})">Sim: to edge 1</button><button class="sim small" onclick="ocmd({name:'sim_operator',method:'star_edges',which:2})">Sim: to edge 2</button></div>
+          </div>
+          <div class="card">
+            <h3>2 · Sun (daytime)</h3>
+            <div class="faint" id="mSun"></div>
+            <div class="stat" style="margin-top:8px"><div><span>Sun azimuth</span><b id="sunAz">—</b></div><div><span>Sun altitude</span><b id="sunAlt">—</b></div></div>
+            <div class="row"><button onclick="rec('sun')">Record: patch centred now</button></div>
+            <div class="note" style="margin-top:8px"><b>Telescope capped or pointed away.</b> Never look at the sun through the slit; watch the patch of light on the floor and the pier.</div>
+            <div class="row simbox"><button class="sim small" onclick="ocmd({name:'sim_operator',method:'sun'})">Sim: centre on the sun</button></div>
+          </div>
+          <div class="card">
+            <h3>3 · Surveyed landmark</h3>
+            <div class="faint" id="mLand"></div>
+            <div class="row"><input id="lLat" placeholder="lat °" value="23.7104"><input id="lLon" placeholder="lon °" value="90.4074"><span class="faint">or bearing</span><input id="lBrg" placeholder="°"></div>
+            <div class="kv" style="margin-top:8px"><span>Bearing from the dome</span><b id="lCalc">—</b></div>
+            <div class="row"><button onclick="rec('landmark')">Record: slit centred on it</button></div>
+            <div class="row simbox"><button class="sim small" onclick="ocmd({name:'sim_operator',method:'landmark',lat:+$('lLat').value,lon:+$('lLon').value,bearing:$('lBrg').value})">Sim: centre on it</button></div>
+          </div>
+          <div class="card">
+            <h3>Turn the dome by hand</h3>
+            <div class="faint">Fine steps for centring. Slaving must be off.</div>
+            <div class="row"><button onclick="nudge(-2)">◀ 2°</button><button onclick="nudge(-0.5)">◀ 0.5°</button><button onclick="nudge(-0.1)">◀ 0.1°</button><button onclick="nudge(0.1)">0.1° ▶</button><button onclick="nudge(0.5)">0.5° ▶</button><button onclick="nudge(2)">2° ▶</button></div>
+            <div class="note" style="margin-top:10px"><b>Not a compass.</b> A magnetic compass in a steel dome on a 10-storey building is off by degrees, and the magnetic declination
+              changes every year. A GNSS dual-antenna heading sensor would work, but costs more than everything here and needs open sky above the dome.</div>
+          </div>
+        </div>
+      </div>
+      <div class="grid" style="align-content:start">
+        <div class="card">
+          <h2>Sightings</h2>
+          <table><thead><tr><th>Method</th><th>Dome read</th><th>True</th><th>Offset</th><th>±</th><th>Resid.</th><th></th></tr></thead><tbody id="obsT"></tbody></table>
+          <div class="faint" id="obsEmpty" style="margin-top:8px">No sightings yet.</div>
+          <svg id="obsPlot" viewBox="0 0 320 120" style="width:100%;margin-top:10px"></svg>
+          <div class="stat" style="margin-top:8px"><div><span>North correction</span><b id="fC0">—</b></div><div><span>Scatter (rms)</span><b id="fRms">—</b></div><div><span>Centre offset</span><b id="fEcc">—</b></div></div>
+          <div class="faint" id="fNote" style="margin-top:6px"></div>
+          <div class="row"><button class="active" id="applyBtn" onclick="ocmd({name:'calib_apply'})">Apply correction</button><button class="ghost" onclick="ocmd({name:'calib_clear'})">Clear</button></div>
+          <div class="msg" id="msgN"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================== TRAINING -->
+  <section id="v-training" class="hide">
+    <div class="grid g2">
+      <div class="card">
+        <h2>Setup sequence</h2>
+        <div class="steps" id="seq"></div>
+        <div class="msg" id="msgT"></div>
+      </div>
+      <div class="grid" style="align-content:start">
+        <div class="card">
+          <h2>Training the ring <span class="pill" id="trPill"><i></i>—</span></h2>
+          <div class="note">The dome turns two full turns clockwise and two anticlockwise by itself (about 11 minutes, slit closed is fine).
+            From the encoder counts between passes of the same magnet strip it measures <b>counts per real turn</b> (the chain stretches, so this changes over the years);
+            from the clockwise and anticlockwise centres of each strip it measures the <b>hall sensor's lag</b>; and it maps where the four strips are relative to strip 1.
+            Run it at setup, after any chain work, and every few months.</div>
+          <div class="row"><button class="active" onclick="dcmd('train')">Start training</button><button class="danger" onclick="dcmd('abort')">Stop</button></div>
+          <div class="bar" style="margin-top:10px"><i id="trBar" style="width:0%;background:var(--accent)"></i></div>
+          <table style="margin-top:10px"><tbody id="trT"></tbody></table>
+        </div>
+        <div class="card">
+          <h2>Learning the park spot <span class="pill" id="plPill"><i></i>—</span></h2>
+          <div class="note">The battery on the dome only charges when the spring shoes meet the wall contacts. The dome creeps across them one way and back,
+            watching the dome report "charging", and parks on the middle of the four edges. Do this after true north (the park spot is stored in true azimuth).</div>
+          <div class="row"><button class="active" onclick="dcmd('learn_park')">Learn park</button></div>
+          <div class="faint" id="plMsg" style="margin-top:8px">—</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================== SENSORS -->
+  <section id="v-sensors" class="hide">
+    <div class="grid g2">
+      <div class="card">
+        <h2>Direction sensor: coded magnet strips <span class="pill" id="hallPill"><i></i>hall</span></h2>
+        <svg id="ring" viewBox="-140 -140 280 280" style="width:100%;max-width:400px;display:block;margin:auto"></svg>
+        <table style="margin-top:8px"><thead><tr><th>Strip</th><th>Length</th><th>Measured</th><th>At (true)</th><th>Passes</th></tr></thead><tbody id="ixT"></tbody></table>
+      </div>
+      <div class="grid" style="align-content:start">
+        <div class="card">
+          <h2>Drift at each strip <span class="pill" id="driftPill"><i></i>—</span></h2>
+          <svg id="driftPlot" viewBox="0 0 320 130" style="width:100%"></svg>
+          <div class="stat" style="margin-top:8px"><div><span>Last correction</span><b id="dLast">—</b></div><div><span>Counts per turn</span><b id="dCpr">—</b></div><div><span>Hall lag</span><b id="dLag">—</b></div></div>
+          <div class="row"><button onclick="dcmd('clear_alarm')">Clear drift alarm</button></div>
+          <div class="faint" style="margin-top:6px">Each time a strip passes the sensor the controller compares where it thinks it is with where the strip is, and corrects.
+            Under 0.15° it corrects silently; over 1° it raises the alarm, because that means the chain jumped a tooth on the encoder sprocket or the strip map is wrong.</div>
+        </div>
+        <div class="card">
+          <h2>How it works</h2>
+          <div class="note">Four strips of N52 magnets (8, 16, 24 and 32 mm long, so 0.4°, 0.8°, 1.2° and 1.6° of the ring) sit about 90° apart on the dome's skirt.
+            One hall switch on the wall curb (the existing HOME input, GPIO 14) sees each strip go by. The controller counts encoder pulses while the switch is on,
+            so the <b>length tells it which strip</b> and the <b>middle tells it exactly where</b>, in either direction of travel. After a power cut it knows true azimuth
+            again within 90° of turning, and every pass checks the encoder.</div>
+          <div class="note" style="margin-top:8px">Why not an absolute encoder: the encoder sprocket has 13 teeth on a 540-link chain, so it turns 41.5 times per dome turn and
+            cannot say where the dome is. An absolute encoder would need a toothed ring of its own (expensive at 2.3 m) or a cable reel. The strips cost about 600 taka.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================== LOG -->
+  <section id="v-log" class="hide"><div class="card"><h2>Events</h2><div id="logFull"></div></div></section>
+
+  <!-- ========================================================== SIMULATOR -->
+  <section id="v-sim" class="hide">
+    <div class="grid g3">
+      <div class="card simonly"><h2>Weather, links, safety</h2>
+        <div class="row" style="margin-top:0"><button id="tRain" onclick="tog('rain')">Rain</button><button id="tLink" onclick="tog('link')">Radio link</button><button onclick="tog('rain_sensor')" id="tRs">Rain sensor</button></div>
+        <div class="row"><button id="tEb" onclick="tog('estop_box')">E-stop (box)</button><button id="tEr" onclick="tog('estop_room')">E-stop (CASSA room)</button></div>
+        <div class="row"><span class="faint">Door key</span><button id="k0" onclick="dcmd('key',0)">OFF</button><button id="k1" onclick="dcmd('key',1)">LOCAL</button><button id="k2" onclick="dcmd('key',2)">REMOTE</button></div>
+        <div class="row" id="localBtns"><span class="faint">Box buttons (hold)</span><button data-h="pb_left">◀</button><button data-h="pb_right">▶</button><button data-h="pb_open">Open</button><button data-h="pb_close">Close</button><button data-h="pb_park">Park</button></div>
+      </div>
+      <div class="card simonly"><h2>Faults</h2>
+        <div class="row" style="margin-top:0"><button onclick="dcmd('fail_unit',1)">Kill drive 2</button><button onclick="dcmd('repair_units')">Repair drives</button></div>
+        <div class="row"><button onclick="dcmd('chain_jump',1.4)">Chain jumps a tooth (1.4°)</button><button onclick="dcmd('power_cycle')">Power cut</button></div>
+        <div class="row"><button onclick="dcmd('battery',0.06)">Flat battery</button><button onclick="dcmd('battery',0.9)">Full battery</button></div>
+        <div class="row"><button onclick="dcmd('as_built')">As built (uncalibrated)</button><button onclick="dcmd('ideal')">Ideal dome</button></div>
+      </div>
+      <div class="card simonly"><h2>Clocks</h2>
+        <div class="row" style="margin-top:0"><span class="faint">Speed</span><button id="s1" onclick="dcmd('speed',1)">1×</button><button id="s10" onclick="dcmd('speed',10)">10×</button><button id="s30" onclick="dcmd('speed',30)">30×</button></div>
+        <div class="row"><span class="faint">Sky</span><button onclick="ocmd({name:'sky_time',when:'now'})">Now</button><button onclick="ocmd({name:'sky_time',when:'tonight'})">21:00 tonight</button><button onclick="ocmd({name:'sky_time',when:'noon'})">Today 12:15</button></div>
+        <div class="faint" style="margin-top:8px">Sky time runs with the simulator's clock, so at 30× the stars move 30× faster too.</div>
+      </div>
+      <div class="card simonly" style="grid-column:1/-1"><h2>What only the simulator knows</h2>
+        <table id="truthT"></table>
+        <div class="faint" style="margin-top:8px">"As built" starts the dome the way a new installation really is: true north 2.85° off what the drawings say, the chain 0.21 % longer,
+          the strips up to 0.7° from their drawn places, and a 0.07° hall lag. Training, true north and park learning should bring every error to about zero.</div>
+      </div>
+    </div>
+  </section>
+
+  </div>
+</main>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const fx = (v, n = 1) => (v == null || isNaN(v)) ? "—" : (+v).toFixed(n);
+const sgn = (v, n = 2) => (v >= 0 ? "+" : "") + (+v).toFixed(n);
+const w180 = a => ((a + 180) % 360 + 360) % 360 - 180, w360 = a => ((a % 360) + 360) % 360;
+const D = Math.PI / 180;
+let S = null, O = null, view = "control";
+const ICON = {
+  control: '<circle cx="12" cy="12" r="8"/><path d="M12 4v4M12 12l4-3"/>',
+  slaving: '<path d="M3 20h18M7 20l5-14 5 14"/><circle cx="12" cy="6" r="1.5"/><path d="M15 9l4-3"/>',
+  north: '<circle cx="12" cy="12" r="9"/><path d="M12 5l3 8-3-2-3 2z"/>',
+  training: '<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>',
+  sensors: '<circle cx="12" cy="12" r="8"/><path d="M12 4v3M20 12h-3M12 20v-3M4 12h3"/>',
+  log: '<path d="M5 5h14M5 10h14M5 15h10M5 20h7"/>',
+  sim: '<rect x="4" y="5" width="16" height="11" rx="2"/><path d="M9 20h6M12 16v4"/>',
+};
+const VIEWS = [["control", "Control"], ["slaving", "Telescope slaving"], ["north", "True north"], ["training", "Training"], ["sensors", "Direction sensor"], null, ["log", "Events"], ["sim", "Simulator"]];
+$("nav").innerHTML = VIEWS.map(v => v ? `<button data-v="${v[0]}" id="n-${v[0]}"><svg viewBox="0 0 24 24">${ICON[v[0]]}</svg>${v[1]}<span class="dot"></span></button>` : '<div class="sep"></div>').join("");
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => show(b.dataset.v));
+function show(v) {
+  view = v; location.hash = v;
+  VIEWS.forEach(x => { if (!x) return; $("v-" + x[0]).classList.toggle("hide", x[0] !== v); $("n-" + x[0]).classList.toggle("active", x[0] === v); });
+  $("title").innerHTML = VIEWS.find(x => x && x[0] === v)[1];
+  draw();
+}
+// ---------------------------------------------------------------- commands
+async function dcmd(name, arg = 0) {
+  try { const r = await fetch("/api/cmd", { method: "POST", body: JSON.stringify({ name, arg }) }); const j = await r.json();
+    say(j.ok ? "" : "Refused: " + (j.why || name)); return j; } catch (e) { say("No answer from the dome service"); }
+}
+async function ocmd(body) {
+  try { const r = await fetch("/api/obs/cmd", { method: "POST", body: JSON.stringify(body) }); const j = await r.json();
+    say(j.ok ? (j.why || "") : "Refused: " + j.why); return j; } catch (e) { say("No answer from the dome service"); }
+}
+function say(m) { const id = { control: "msgAz", slaving: "msgMount", north: "msgN", training: "msgT" }[view]; if (id) { $(id).textContent = m; clearTimeout(say.t); say.t = setTimeout(() => $(id).textContent = "", 6000); } }
+function slewIn() { const v = parseFloat($("azIn").value); if (!isNaN(v)) dcmd("slew", w360(v)); }
+function nudge(d) { if (S) dcmd("slew", w360(S.azimuth + d)); }
+function rec(method) { const b = { name: "calib_record", method }; if (method === "landmark") Object.assign(b, { lat: +$("lLat").value, lon: +$("lLon").value, bearing: $("lBrg").value }); ocmd(b); }
+const togState = { rain_sensor: true };
+function tog(n) { const cur = n === "rain_sensor" ? togState.rain_sensor : { rain: S.rain, link: S.link, estop_box: S.estop_box, estop_room: S.estop_room }[n];
+  if (n === "rain_sensor") togState.rain_sensor = !cur; dcmd(n, cur ? 0 : 1); }
+document.querySelectorAll("[data-h]").forEach(b => {
+  const on = e => { e.preventDefault(); dcmd(b.dataset.h, 1); b.classList.add("active"); }, off = () => { dcmd(b.dataset.h, 0); b.classList.remove("active"); };
+  b.addEventListener("pointerdown", on); b.addEventListener("pointerup", off); b.addEventListener("pointerleave", () => b.classList.contains("active") && off()); });
+// ---------------------------------------------------------------- dial
+(() => { let g = "";
+  for (let a = 0; a < 360; a += 10) { const r0 = a % 90 ? 110 : 102, s = Math.sin(a * D), c = -Math.cos(a * D);
+    g += `<line x1="${s * r0}" y1="${c * r0}" x2="${s * 118}" y2="${c * 118}" stroke="rgba(160,180,220,.35)" stroke-width="${a % 90 ? 1 : 2}"/>`; }
+  [["N", 0], ["E", 90], ["S", 180], ["W", 270]].forEach(([t, a]) => g += `<text x="${Math.sin(a * D) * 90}" y="${-Math.cos(a * D) * 90 + 4}" text-anchor="middle" font-size="12" font-weight="700" fill="#a7b2c8">${t}</text>`);
+  $("ticks").innerHTML = g; })();
+$("dial").addEventListener("click", e => {
+  const b = $("dial").getBoundingClientRect(), x = (e.clientX - b.left) / b.width * 260 - 130, y = (e.clientY - b.top) / b.height * 260 - 130;
+  if (Math.hypot(x, y) < 50) return; dcmd("slew", w360(Math.atan2(x, -y) / D)); });
+const pol = (r, a) => [r * Math.sin(a * D), -r * Math.cos(a * D)];
+function arc(r, a0, a1) { const p = a => [-r * Math.cos(a * D), -r * Math.sin(a * D)]; const [x0, y0] = p(a0), [x1, y1] = p(a1);
+  return `M ${x0.toFixed(1)} ${y0.toFixed(1)} A ${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`; }
+function pill(id, cls, text) { const e = $(id); e.className = "pill " + cls; e.lastChild.textContent = text; }
+const fmtT = t => { t = Math.floor(t); return `${String(Math.floor(t / 3600)).padStart(2, "0")}:${String(Math.floor(t / 60) % 60).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`; };
+const hms = h => { h = w360(h * 15) / 15; const hh = Math.floor(h), m = (h - hh) * 60; return `${hh}h ${m.toFixed(1)}m`; };
+const dms = d => (d < 0 ? "−" : "+") + Math.abs(d).toFixed(2) + "°";
+const local = u => new Date(u * 1000).toLocaleString("en-GB", { timeZone: "Asia/Dhaka", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "short" });
+// ---------------------------------------------------------------- views
+function draw() {
+  if (!S || !O) return;
+  const s = S, o = O, m = o.mount, north = o.calib.applied.length;
+  $("cDome").textContent = s.offline ? "offline" : s.sim ? "simulator" : "wall controller"; $("cScope").textContent = m.name; $("cClock").textContent = local(o.utc) + " Dhaka";
+  pill("pKey", s.key === "REMOTE" ? "ok" : s.key === "LOCAL" ? "warn" : "bad", "key " + (s.key || "?"));
+  pill("pLink", s.link ? "ok" : "bad", s.link ? "link" : "link lost");
+  pill("pRain", s.rain_latch ? "bad" : "ok", s.rain ? "rain" : s.rain_latch ? "rain (wait)" : "dry");
+  pill("pStop", s.estop ? "bad" : "ok", s.estop ? "E-STOP" : "E-stop ok");
+  pill("pAz", s.az_known ? (s.index && s.index.alarm ? "bad" : "ok") : "warn", s.az_known ? (s.index && s.index.alarm ? "drift alarm" : "azimuth known") : "azimuth unknown");
+  pill("pNorth", north ? "ok" : "warn", north ? "north calibrated" : "north not calibrated");
+  pill("pSlave", o.slave.enabled ? "live" : "", o.slave.enabled ? "slaved" : "not slaved");
+  const dot = (v, c) => $("n-" + v).querySelector(".dot").className = "dot " + c;
+  dot("north", north ? "ok" : "warn"); dot("training", s.training && s.training.ok ? "ok" : "warn"); dot("sensors", s.index && s.index.alarm ? "bad" : ""); dot("slaving", o.slave.enabled ? "ok" : "");
+  $("n-sim").classList.toggle("hide", !s.sim);
+  document.querySelectorAll(".simbox").forEach(e => e.classList.toggle("hide", !s.sim));
+  ({ control: vControl, slaving: vSlaving, north: vNorth, training: vTraining, sensors: vSensors, log: vLog, sim: vSim })[view]();
+}
+function vControl() {
+  const s = S, o = O;
+  $("domeg").setAttribute("transform", `rotate(${s.azimuth})`);
+  $("dialaz").textContent = s.az_known ? s.azimuth.toFixed(1) + "°" : "?";
+  $("tgt").setAttribute("transform", `rotate(${s.target})`); $("tgt").style.display = s.slewing ? "" : "none";
+  $("needm").setAttribute("transform", `rotate(${o.need})`); $("needm").style.display = o.mount.connected ? "" : "none";
+  const [px, py] = pol(110, s.park_az); $("parkm").setAttribute("cx", px); $("parkm").setAttribute("cy", py);
+  $("azState").textContent = s.az_state + (s.az_known ? "" : " · press Find azimuth") + (s.at_park ? " · parked" : "");
+  $("azSpd").textContent = Math.abs(s.az_speed).toFixed(2) + " °/s";
+  const L = s.shutter_pos, lo0 = 5.13 + L, up0 = 57.24 + L / 2;
+  $("pLow").setAttribute("d", arc(118, lo0, lo0 + 55.5)); $("pUp").setAttribute("d", arc(130, up0, up0 + 68.5));
+  $("shState").textContent = s.link ? s.shutter.toUpperCase() : "NO LINK";
+  $("shState").style.color = s.shutter === "open" ? "var(--ok)" : s.shutter === "error" ? "var(--danger)" : s.shutter === "closed" ? "var(--ink)" : "var(--warn)";
+  const pct = Math.max(0, Math.min(100, L / 104.22 * 100)); $("shPos").textContent = `${pct.toFixed(0)} % open · lower panel ${L.toFixed(1)}° · upper ${(L / 2).toFixed(1)}°`; $("shBar").style.width = pct + "%";
+  $("vb").textContent = fx(s.vbat, 2) + " V"; $("ib").textContent = fx(Math.abs(s.ibat), 2) + " A"; $("soc").textContent = s.sim ? (s.soc * 100).toFixed(0) + " %" : fx(s.soc * 100, 0) + " %";
+  $("chg").textContent = s.charging ? "yes" : "no"; $("socBar").style.width = (s.soc * 100) + "%"; $("socBar").style.background = s.soc < 0.15 ? "var(--danger)" : "var(--ok)";
+  $("units").innerHTML = (s.units || []).map((a, i) => `<div class="unit ${a ? "" : "dead"}"><div class="n">Drive ${i + 1}</div><div class="v">${a ? Math.abs(s.unit_torque[i]).toFixed(0) + " N·m" : "FAILED"}</div></div>`).join("");
+  $("unitNote").textContent = s.unit_fault ? "Drive-unit fault: the dome still turns on two units. Check fuses F7-F9." : "Any two of the three units can turn the dome.";
+  $("log").innerHTML = (s.log || []).slice().reverse().slice(0, 12).map(l => `<div><span>${fmtT(l.t)}</span>${l.m}</div>`).join("");
+}
+function vSlaving() {
+  const s = S, o = O, m = o.mount, g = o.geom, Rm = g.R * 1000;
+  // ---- top view, north up, mm
+  const P = (r, a) => [r * Math.sin(a * D), -r * Math.cos(a * D)];
+  const slitPoly = (az, col, dash) => { const a = az * D, ca = Math.cos(a), sa = Math.sin(a), hw = g.slit_hw * 1000;
+    const near = -Rm * Math.sin(g.sky_end), far = Rm * Math.sin(-g.low[0]);
+    const pt = (x, y) => [(x * ca + y * sa).toFixed(0), (x * sa - y * ca).toFixed(0)];   // x across (east when az=0), y along the slit
+    return `<polygon points="${[pt(-hw, near), pt(hw, near), pt(hw, far), pt(-hw, far)].map(p => p.join(",")).join(" ")}" fill="${col}" fill-opacity="${dash ? 0 : 0.28}" stroke="${col}" stroke-width="${dash ? 14 : 8}" ${dash ? 'stroke-dasharray="40 30"' : ""}/>`; };
+  let t = `<circle r="${Rm}" fill="#050810" stroke="rgba(160,180,220,.3)" stroke-width="10"/>`;
+  for (let a = 0; a < 360; a += 30) { const [x1, y1] = P(Rm, a), [x2, y2] = P(Rm + 60, a); t += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="rgba(160,180,220,.4)" stroke-width="8"/>`; }
+  [["N", 0], ["E", 90], ["S", 180], ["W", 270]].forEach(([n, a]) => { const [x, y] = P(Rm + 140, a); t += `<text x="${x}" y="${y + 40}" text-anchor="middle" font-size="110" font-weight="700" fill="#a7b2c8">${n}</text>`; });
+  t += slitPoly(s.azimuth, "#7c9cff", false);
+  if (o.truth) t += slitPoly(o.truth.dome_az, "#ff727c", true);
+  // telescope: tube from its offset origin along the pointing, projected; beam hit point
+  const alt = m.alt * D, az = m.az * D, p = [Math.cos(alt) * Math.sin(az), Math.cos(alt) * Math.cos(az), Math.sin(alt)];
+  const lat = o.site.lat * D, pole = [0, Math.cos(lat), Math.sin(lat)];
+  let u = [pole[1] * p[2] - pole[2] * p[1], pole[2] * p[0] - pole[0] * p[2], pole[0] * p[1] - pole[1] * p[0]]; const un = Math.hypot(...u) || 1; u = u.map(x => x / un * (m.side === 0 ? 1 : -1) * g.tube_off * 1000);
+  const tx = (v) => [v[0], -v[1]];
+  const o0 = tx(u), front = tx([u[0] + p[0] * 500, u[1] + p[1] * 500]), back = tx([u[0] - p[0] * 290, u[1] - p[1] * 290]);
+  const b2 = u[0] * p[0] + u[1] * p[1] + u[2] * p[2], c2 = u[0] ** 2 + u[1] ** 2 + u[2] ** 2 - Rm * Rm, tt = -b2 + Math.sqrt(b2 * b2 - c2);
+  const hit = tx([u[0] + p[0] * tt, u[1] + p[1] * tt]);
+  t += `<line x1="0" y1="0" x2="${o0[0]}" y2="${o0[1]}" stroke="#a7b2c8" stroke-width="40" stroke-linecap="round"/>`;   // dec axis
+  t += `<circle r="90" fill="#131a29" stroke="#a7b2c8" stroke-width="10"/>`;                                         // pier
+  const [sx, sy] = P(Rm, m.az); t += `<line x1="0" y1="0" x2="${sx}" y2="${sy}" stroke="#68758e" stroke-width="10" stroke-dasharray="30 30"/>`;
+  t += `<line x1="${o0[0]}" y1="${o0[1]}" x2="${hit[0]}" y2="${hit[1]}" stroke="#49d6c7" stroke-width="10" stroke-dasharray="20 20"/>`;
+  t += `<line x1="${back[0]}" y1="${back[1]}" x2="${front[0]}" y2="${front[1]}" stroke="#f4f7ff" stroke-width="${178 * 2 * Math.max(0.35, Math.abs(Math.sin(alt)))}" stroke-linecap="round" opacity=".85"/>`;
+  t += `<circle cx="${hit[0]}" cy="${hit[1]}" r="45" fill="#49d6c7"/>`;
+  $("top").innerHTML = t;
+  const b = o.beam, clear = Math.round(b.clear * 100);
+  pill("beamPill", s.shutter !== "open" ? "" : clear >= 99 ? "ok" : clear > 60 ? "warn" : "bad", s.shutter !== "open" ? "shutter " + s.shutter : clear >= 99 ? "beam clear" : `${clear} % clear · ${b.blocked_by}`);
+  $("gemDiff").textContent = sgn(o.need_minus_scope, 1) + "°";
+  // slaving numbers
+  $("slaveBtn").textContent = o.slave.enabled ? "Stop slaving" : "Slave dome to telescope"; $("slaveBtn").className = o.slave.enabled ? "danger" : "active";
+  pill("slavePill2", o.slave.enabled ? "live" : "", o.slave.enabled ? "on" : "off");
+  $("sNeed").textContent = fx(o.need, 1) + "°"; $("sDome").textContent = fx(s.azimuth, 1) + "°"; $("sErr").textContent = sgn(o.slave.error, 1) + "°";
+  $("sClear").textContent = s.shutter === "open" ? clear + " %" : "shut"; $("sNote").textContent = o.slave.enabled ? o.slave.note : "Slaving is off.";
+  if (document.activeElement !== $("dbIn")) $("dbIn").value = o.slave.deadband; if (document.activeElement !== $("leadIn")) $("leadIn").value = o.slave.lead;
+  if (o.truth && s.az_known) { const tc = Math.round(o.truth.beam.clear * 100);
+    $("truthNote").innerHTML = `<b>Simulator:</b> the slit is really at ${o.truth.dome_az.toFixed(1)}°, ${sgn(o.truth.north_error, 2)}° from what the dome reads. ` +
+      (Math.abs(o.truth.north_error) > 0.5 ? `Until true north is calibrated, the slit sits that far off the beam (really ${s.shutter === "open" ? tc + " % clear" : "shutter shut"}).` : "North is calibrated: reading and reality agree.");
+    $("truthNote").classList.remove("hide"); } else $("truthNote").classList.add("hide");
+  // mount
+  pill("mountPill", m.connected ? (m.slewing ? "warn" : m.tracking ? "ok" : "") : "bad", !m.connected ? "not connected" : m.flipping ? "meridian flip" : m.slewing ? "slewing" : m.tracking ? "tracking" : "stopped");
+  $("mRaDec").textContent = `${hms(m.ra / 15)}  ${dms(m.dec)}`; $("mHa").textContent = (m.ha / 15).toFixed(2) + " h"; $("mAltAz").textContent = `${m.alt.toFixed(1)}° / ${m.az.toFixed(1)}°`;
+  $("mSide").textContent = m.side === 0 ? "pierEast (tube east, looking west)" : "pierWest (tube west, looking east)";
+  $("mState").textContent = (m.flipping ? "meridian flip · " : m.slewing ? "slewing · " : "") + (m.tracking ? "tracking" : "not tracking") + (m.msg ? " · " + m.msg : "");
+  $("gotoBox").classList.toggle("hide", !m.sim); $("trackBtn").className = m.tracking ? "active" : "";
+  const sel = $("starSel"); if (document.activeElement !== sel) { const v = sel.value;
+    sel.innerHTML = o.stars.filter(r => r.alt > 10).map(r => `<option value="${r.name}">${r.name} · ${r.alt.toFixed(0)}° up, az ${r.az.toFixed(0)}°</option>`).join(""); if (v) sel.value = v; }
+  // sky map (zenith in the middle, N up, E left as seen from below)
+  const sp = (alt, az) => { const r = (90 - alt) / 90 * 110; return [-r * Math.sin(az * D), -r * Math.cos(az * D)]; };
+  let k = `<circle r="110" fill="#050810" stroke="rgba(160,180,220,.3)"/><circle r="73.3" fill="none" stroke="rgba(160,180,220,.12)"/><circle r="36.7" fill="none" stroke="rgba(160,180,220,.12)"/>`;
+  [["N", 0], ["E", 90], ["S", 180], ["W", 270]].forEach(([n, a]) => { const [x, y] = sp(-8, a); k += `<text x="${x}" y="${y + 3}" text-anchor="middle" font-size="9" fill="#a7b2c8">${n}</text>`; });
+  // open slit as seen from the dome centre: edges at +-hw, from the sill (or the lower panel) to the far end (or the upper panel)
+  if (s.shutter_pos > 1) { const R = g.R, hw = g.slit_hw, la = s.shutter_pos * D, uTop = Math.min(g.sky_end, g.upp[0] + la / 2), uBot = Math.max(g.low[0], g.low[1] + la);
+    const pts = []; const A = s.azimuth * D;
+    const pdir = (x, uu) => { const rho = Math.sqrt(R * R - x * x), along = -rho * Math.sin(uu), up = rho * Math.cos(uu);
+      const e = x * Math.cos(A) + along * Math.sin(A), n = -x * Math.sin(A) + along * Math.cos(A); return sp(Math.atan2(up, Math.hypot(e, n)) / D, Math.atan2(e, n) / D); };
+    if (uTop > uBot) { for (let i = 0; i <= 24; i++) pts.push(pdir(hw, uBot + (uTop - uBot) * i / 24)); for (let i = 24; i >= 0; i--) pts.push(pdir(-hw, uBot + (uTop - uBot) * i / 24));
+      k += `<polygon points="${pts.map(q => q.map(v => v.toFixed(1)).join(",")).join(" ")}" fill="rgba(124,156,255,.35)" stroke="#7c9cff" stroke-width="1"/>`; } }
+  o.stars.filter(r => r.alt > 0).forEach(r => { const [x, y] = sp(r.alt, r.az); k += `<circle cx="${x}" cy="${y}" r="1.6" fill="#a7b2c8"/>`; });
+  if (o.sun.alt > -2) { const [x, y] = sp(o.sun.alt, o.sun.az); k += `<circle cx="${x}" cy="${y}" r="5" fill="#f2ba62"/>`; }
+  const [mx, my] = sp(m.alt, m.az); k += `<circle cx="${mx}" cy="${my}" r="5" fill="none" stroke="#49d6c7" stroke-width="2"/><circle cx="${mx}" cy="${my}" r="1.5" fill="#49d6c7"/>`;
+  $("skymap").innerHTML = k;
+}
+const MNAME = { star_edges: "Star (edges)", star_eye: "Star (eye)", sun: "Sun", landmark: "Landmark" };
+function vNorth() {
+  const s = S, o = O, c = o.calib, f = c.fit, ap = c.applied;
+  pill("northPill", ap.length ? "ok" : "warn", ap.length ? "calibrated" : "not calibrated");
+  $("nLast").textContent = ap.length ? `${local(ap[ap.length - 1].t)} · shifted ${sgn(ap[ap.length - 1].shift)}° from ${ap[ap.length - 1].n} sightings` : "never";
+  $("nDome").textContent = s.az_known ? s.azimuth.toFixed(2) + "°" + (s.slewing ? " (moving)" : "") : "unknown: find azimuth first";
+  $("mStar").textContent = c.methods.star_edges.how; $("mSun").textContent = c.methods.sun.how; $("mLand").textContent = c.methods.landmark.how;
+  $("sugg").innerHTML = o.stars.filter(r => r.suggest).map(r => `<button class="small" onclick="ocmd({name:'goto',star:'${r.name}'})">${r.name} · ${r.alt.toFixed(0)}°/${r.az.toFixed(0)}°</button>`).join("") || '<span class="faint">none in reach now</span>';
+  $("edgeBtn").textContent = c.edge ? "Mark edge 2" : "Mark edge 1";
+  $("sunAz").textContent = fx(o.sun.az, 2) + "°"; $("sunAlt").textContent = fx(o.sun.alt, 1) + "°";
+  const la = +$("lLat").value, lo = +$("lLon").value; if ($("lBrg").value) $("lCalc").textContent = (+$("lBrg").value).toFixed(2) + "° (given)";
+  else if (!isNaN(la) && !isNaN(lo)) { const [b, d] = bearing(o.site.lat, o.site.lon, la, lo); $("lCalc").textContent = `${b.toFixed(2)}° · ${(d / 1000).toFixed(1)} km`; }
+  $("obsT").innerHTML = c.obs.map((r, i) => `<tr><td>${MNAME[r.method]}${r.label ? " · " + r.label : ""}</td><td>${r.dome_az.toFixed(2)}°</td><td>${r.true_az.toFixed(2)}°</td><td><b>${sgn(r.offset)}°</b></td><td>${r.sigma.toFixed(2)}</td><td>${f ? sgn(f.residuals[i]) : ""}</td><td><button class="small ghost" onclick="ocmd({name:'calib_delete',i:${i}})">✕</button></td></tr>`).join("");
+  $("obsEmpty").classList.toggle("hide", c.obs.length > 0);
+  $("fC0").textContent = f ? sgn(f.c0) + "° ± " + f.sigma.toFixed(2) : "—"; $("fRms").textContent = f ? f.rms.toFixed(2) + "°" : "—"; $("fEcc").textContent = f && f.ecc != null ? f.ecc.toFixed(0) + " mm" : "—";
+  $("fNote").textContent = !f ? "Record at least 3 sightings, at azimuths well apart." : f.n < 3 ? `Only ${f.n}: add more, at other azimuths.` :
+    f.rms > 0.5 ? "The scatter is large: check the sightings, delete any outlier." : f.ecc != null && f.ecc > 25 ? "The offset changes with azimuth: the pier may be off the dome's centre by about that much. Measure it." : "Good: apply." + (f.ecc == null ? " (6 or more sightings also check the pier is centred.)" : "");
+  $("applyBtn").disabled = !f || s.slewing;
+  // offset vs dome azimuth
+  let p = `<line x1="30" y1="60" x2="315" y2="60" stroke="rgba(160,180,220,.25)"/><text x="2" y="14" font-size="9" fill="#68758e">offset</text>`;
+  [0, 90, 180, 270, 360].forEach(a => p += `<text x="${30 + a / 360 * 285}" y="118" font-size="9" text-anchor="middle" fill="#68758e">${a}°</text>`);
+  if (c.obs.length) { const vals = c.obs.map(r => r.offset), mid = f ? f.c0 : vals[0], span = Math.max(0.5, ...vals.map(v => Math.abs(w180(v - mid)))) * 1.3;
+    const Y = v => 60 - w180(v - mid) / span * 50, X = a => 30 + a / 360 * 285;
+    p += `<text x="2" y="63" font-size="9" fill="#a7b2c8">${sgn(mid, 2)}</text>`;
+    c.obs.forEach(r => { p += `<line x1="${X(r.dome_az)}" x2="${X(r.dome_az)}" y1="${Y(r.offset - r.sigma)}" y2="${Y(r.offset + r.sigma)}" stroke="#68758e"/><circle cx="${X(r.dome_az)}" cy="${Y(r.offset)}" r="3.5" fill="${r.method === "sun" ? "#f2ba62" : r.method === "landmark" ? "#52d49a" : "#7c9cff"}"/>`; }); }
+  $("obsPlot").innerHTML = p;
+}
+function bearing(la1, lo1, la2, lo2) { const p1 = la1 * D, p2 = la2 * D, dl = (lo2 - lo1) * D;
+  const y = Math.sin(dl) * Math.cos(p2), x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
+  const a = Math.sin((p2 - p1) / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2; return [w360(Math.atan2(y, x) / D), 2 * 6371008.8 * Math.asin(Math.sqrt(a))]; }
+function vTraining() {
+  const s = S, o = O, T = s.training || {}, P = s.park_learn || {}, ap = o.calib.applied.length;
+  const steps = [
+    ["Find azimuth", "Turns until a strip passes the sensor (under 90°).", s.az_known, `<button class="small" onclick="dcmd('home')">Find azimuth</button>`],
+    ["Train the ring", "Two turns each way: counts per turn, strip map, sensor lag.", T.ok, `<button class="small" onclick="dcmd('train')">Start</button>`],
+    ["True north", "3-4 sightings of stars, the sun or a landmark, then apply.", ap > 0, `<button class="small" onclick="show('north')">Open</button>`],
+    ["Learn park", "Find the middle of the charging contacts.", P.ok, `<button class="small" onclick="dcmd('learn_park')">Learn</button>`],
+    ["Slave and check", "Slave to the telescope; watch the drift log for a night.", o.slave.enabled && ap > 0 && T.ok, `<button class="small" onclick="show('slaving')">Open</button>`],
+  ];
+  let first = steps.findIndex(x => !x[2]);
+  $("seq").innerHTML = steps.map((x, i) => `<div class="step ${x[2] ? "done" : i === first ? "now" : ""}"><span class="n">${x[2] ? "✓" : i + 1}</span><div><b>${x[0]}</b><small>${x[1]}</small></div>${x[3]}</div>`).join("");
+  pill("trPill", T.running ? "live" : T.ok ? "ok" : T.done ? "bad" : "warn", T.running ? "running" : T.ok ? "trained" : T.done ? "failed" : "not trained");
+  $("trBar").style.width = ((T.progress || 0) * 100) + "%";
+  const rows = [["Counts per turn", T.ok ? `${fx(T.cpr, 1)} <span class="faint">(was ${fx(T.cpr_old, 1)}, ${sgn((T.cpr / T.cpr_old - 1) * 100, 3)} %)</span>` : fx(s.index && s.index.cpr, 1) + ' <span class="faint">(drawing value until trained)</span>'],
+    ["Clockwise / anticlockwise", T.ok ? `${fx(T.cpr_cw, 1)} / ${fx(T.cpr_ccw, 1)}` : "—"], ["Hall sensor lag", fx(s.index && s.index.lag, 3) + "°"], ["Strip passes used", T.passes || "—"],
+    ["Result", T.msg || "—"]];
+  $("trT").innerHTML = rows.map(r => `<tr><td class="faint">${r[0]}</td><td>${r[1]}</td></tr>`).join("");
+  pill("plPill", P.running ? "live" : P.ok ? "ok" : "warn", P.running ? "learning" : P.ok ? "learned" : "not learned");
+  $("plMsg").textContent = P.msg || `Park now set to ${fx(s.park_az, 2)}°.`;
+}
+function vSensors() {
+  const s = S, o = O, ix = s.index; if (!ix) return;
+  pill("hallPill", ix.hall ? "live" : "", ix.hall ? "magnet at the sensor" : "sensor clear");
+  let r = `<circle r="112" fill="none" stroke="rgba(160,180,220,.25)" stroke-width="14"/>`;
+  for (let a = 0; a < 360; a += 30) { const [x, y] = pol(124, a); r += `<text x="${x}" y="${y + 3}" text-anchor="middle" font-size="8" fill="#68758e">${a}</text>`; }
+  ix.az.forEach((a, k) => { const L = Math.max(ix.len[k], 0.4) * 4, [x0, y0] = pol(112, a - L / 2), [x1, y1] = pol(112, a + L / 2), [lx, ly] = pol(88, a);
+    r += `<path d="M ${x0} ${y0} A 112 112 0 0 1 ${x1} ${y1}" stroke="${ix.last === k ? "#49d6c7" : "#f4f7ff"}" stroke-width="14" fill="none"/>`;
+    r += `<text x="${lx}" y="${ly + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#f4f7ff">${k + 1}</text>`; });
+  if (o.truth) (s.truth.strip_az || []).forEach(a => { const [x, y] = pol(100, a); r += `<circle cx="${x}" cy="${y}" r="2.5" fill="#ff727c"/>`; });
+  r += `<g transform="rotate(${s.azimuth})"><line x1="0" y1="-26" x2="0" y2="-70" stroke="#7c9cff" stroke-width="4" stroke-linecap="round"/></g><circle r="22" fill="#131a29" stroke="rgba(160,180,220,.3)"/>`;
+  r += `<text y="4" text-anchor="middle" font-size="10" fill="#a7b2c8">${s.az_known ? s.azimuth.toFixed(1) + "°" : "?"}</text>`;
+  $("ring").innerHTML = r;
+  const nom = [0.4, 0.8, 1.2, 1.6];
+  $("ixT").innerHTML = ix.az.map((a, k) => `<tr><td><b>${k + 1}</b></td><td>${nom[k]}° · ${nom[k] * 20} mm</td><td>${ix.len[k].toFixed(2)}°</td><td>${a.toFixed(2)}°</td><td>${ix.seen[k]}</td></tr>`).join("");
+  pill("driftPill", ix.alarm ? "bad" : "ok", ix.alarm ? "ALARM: over 1°" : "within limits");
+  $("dLast").textContent = ix.last >= 0 ? `${sgn(ix.last_err)}° at ${ix.last + 1}` : "—"; $("dCpr").textContent = fx(ix.cpr, 1); $("dLag").textContent = fx(ix.lag, 3) + "°";
+  const d = o.drift; let p = `<line x1="30" y1="65" x2="315" y2="65" stroke="rgba(160,180,220,.25)"/>`;
+  [0.15, -0.15, 1, -1].forEach(v => { const y = 65 - v / 1.5 * 55; p += `<line x1="30" x2="315" y1="${y}" y2="${y}" stroke="${Math.abs(v) === 1 ? "rgba(255,114,124,.35)" : "rgba(242,186,98,.25)"}" stroke-dasharray="3 3"/>` + (Math.abs(v) === 1 ? `<text x="2" y="${y + 3}" font-size="8" fill="#68758e">${sgn(v, 0)}°</text>` : ""); });
+  if (d.length) { const t0 = d[0].t, t1 = Math.max(d[d.length - 1].t, t0 + 1);
+    d.forEach(e => { const x = 30 + (e.t - t0) / (t1 - t0) * 285, y = 65 - Math.max(-1.6, Math.min(1.6, e.err)) / 1.5 * 55; p += `<circle cx="${x}" cy="${y}" r="2.5" fill="${Math.abs(e.err) > 1 ? "#ff727c" : Math.abs(e.err) > 0.15 ? "#f2ba62" : "#52d49a"}"/>`; }); }
+  else p += `<text x="170" y="60" text-anchor="middle" font-size="10" fill="#68758e">no strip passes yet</text>`;
+  $("driftPlot").innerHTML = p;
+}
+function vLog() { $("logFull").innerHTML = (S.log || []).slice().reverse().map(l => `<div><span>${fmtT(l.t)}</span>${l.m}</div>`).join("") + (O.msg ? `<div><span>service</span>${O.msg}</div>` : ""); }
+function vSim() {
+  const s = S;
+  $("tRain").className = s.rain ? "active" : ""; $("tLink").className = s.link ? "active" : ""; $("tRs").className = togState.rain_sensor ? "active" : "";
+  $("tEb").className = s.estop_box ? "danger" : ""; $("tEr").className = s.estop_room ? "danger" : "";
+  ["k0", "k1", "k2"].forEach((k, i) => $(k).className = ["OFF", "LOCAL", "REMOTE"][i] === s.key ? "active" : "");
+  ["s1", "s10", "s30"].forEach(k => $(k).className = +k.slice(1) === s.speed ? "active" : "");
+  const T = s.truth || {}, ix = s.index || {}, st = v => (v || []).map(x => x.toFixed(2)).join(" · ");
+  const rows = [["Slit azimuth", fx(s.true_az, 2) + "°", fx(s.azimuth, 2) + "°", sgn(w180(s.azimuth - s.true_az)) + "°"],
+    ["Counts per turn", fx(T.cpr, 1), fx(ix.cpr, 1), sgn(ix.cpr - T.cpr, 1)],
+    ["Strips at", st(T.strip_az), st(ix.az), (ix.az || []).map((a, k) => sgn(w180(a - T.strip_az[k]))).join(" · ")],
+    ["Hall lag", fx(T.lag, 3) + "°", fx(ix.lag, 3) + "°", sgn(ix.lag - T.lag, 3) + "°"],
+    ["Charging shoes at", fx(T.park, 2) + "°", fx(s.park_az, 2) + "°", sgn(w180(s.park_az - T.park)) + "°"]];
+  $("truthT").innerHTML = `<thead><tr><th></th><th>Really</th><th>Controller believes</th><th>Error</th></tr></thead>` + rows.map(r => `<tr><td class="faint">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td><b>${r[3]}</b></td></tr>`).join("");
+}
+// ---------------------------------------------------------------- polling
+async function poll() {
+  try { const [a, b] = await Promise.all([fetch("/api/status"), fetch("/api/obs")]); S = await a.json(); O = await b.json(); draw(); }
+  catch (e) { pill("pAz", "bad", "no dome service"); }
+  setTimeout(poll, 400);
+}
+show((location.hash || "#control").slice(1).replace(/[^a-z]/g, "") in { control: 1, slaving: 1, north: 1, training: 1, sensors: 1, log: 1, sim: 1 } ? location.hash.slice(1) : "control");
+addEventListener("hashchange", () => { const h = location.hash.slice(1); if (h !== view && $("v-" + h)) show(h); });
+fetch("/api/v1/dome/0/connected", { method: "PUT", body: new URLSearchParams({ Connected: true, ClientID: 7, ClientTransactionID: 1 }) });
+poll();
+</script>
+</body>
+</html>

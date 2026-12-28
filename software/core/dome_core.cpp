@@ -43,7 +43,7 @@ bool WallController::slewToAzimuth(double az, const char** why) {
   if (!remoteAllowed(why)) return false;
   if (!az_known_) { if (why) *why = "azimuth unknown: find home first"; return false; }
   if (stalled_) { if (why) *why = "dome stalled: check it, then abort to reset"; return false; }
-  target_ = wrap360(az); st_ = AzState::Slewing; return true;
+  target_ = wrap360(az); fine_ = std::fabs(wrap180(target_ - az_)) < 2.0; st_ = AzState::Slewing; return true;
 }
 bool WallController::abortSlew() {
   st_ = AzState::Stopped; stalled_ = false; park_after_close_ = false;
@@ -52,18 +52,37 @@ bool WallController::abortSlew() {
 }
 bool WallController::findHome(const char** why) {
   if (!remoteAllowed(why)) return false;
-  st_ = AzState::Homing; return true;
+  st_ = AzState::Homing; idx_found_since_home_ = false; return true;
+}
+bool WallController::startTraining(const char** why) {
+  if (!remoteAllowed(why)) return false;
+  if (stalled_) { if (why) *why = "dome stalled: check it, then abort to reset"; return false; }
+  tr_ = TrainResult(); tr_.running = true; tr_.cpr_old = cfg.az_counts_per_rev;
+  for (int k = 0; k < Config::N_INDEX; ++k) tr_.az_old[k] = cfg.index_az[k];
+  npass_ = 0; tr_phase_ = 0; tr_start_ = last_enc_; st_ = AzState::Training; train_t0_ = last_t_;
+  say(last_t_, "training: two turns clockwise, then two anticlockwise"); return true;
+}
+bool WallController::learnPark(const char** why) {
+  if (!remoteAllowed(why)) return false;
+  if (!az_known_) { if (why) *why = "azimuth unknown: find home first"; return false; }
+  pl_ = ParkLearn(); pl_.running = true; pl_.from = cfg.park_az; pl_stage_ = 0; st_ = AzState::LearnPark;
+  say(last_t_, "learning park: creeping across the charging contacts"); return true;
 }
 bool WallController::park(const char** why) {
   if (!remoteAllowed(why)) return false;
-  if (!az_known_) { st_ = AzState::Homing; park_after_close_ = true; return true; }   // home first, then park
+  if (!az_known_) { st_ = AzState::Homing; idx_found_since_home_ = false; park_after_close_ = true; return true; }   // find an index strip first, then park
   target_ = cfg.park_az; st_ = AzState::Parking; return true;
 }
 bool WallController::setPark() { if (!az_known_) return false; cfg.park_az = az_; return true; }
 bool WallController::syncToAzimuth(double az, const char** why) {
   if (!remoteAllowed(why)) return false;
-  if (slewing()) { if (why) *why = "dome is moving"; return false; }
-  enc0_ += (int64_t)std::llround(wrap180(az_ - az) / 360.0 * cfg.az_counts_per_rev); az_known_ = true; return true;
+  if (slewing() || std::fabs(speed_) > 0.02) { if (why) *why = "dome is moving"; return false; }
+  double delta = az_known_ ? wrap180(az - az_) : 0.0;
+  enc0_ += (int64_t)std::llround(wrap180(az_ - az) / 360.0 * cfg.az_counts_per_rev); az_known_ = true;
+  for (double& a : cfg.index_az) a = wrap360(a + delta);      // the index strips follow the new zero (true-north calibration)
+  cfg.home_az = cfg.index_az[0];
+  char b[72]; std::snprintf(b, 72, "synced: azimuth shifted %+.2f deg (index map moved too)", delta); say(last_t_, b);
+  return true;
 }
 bool WallController::openShutter(const char** why) {
   if (!remoteAllowed(why)) return false;
@@ -78,16 +97,89 @@ bool WallController::closeShutter(const char** why) {
   pending_ = ShutterCmd::Close; return true;
 }
 
+void WallController::onIndex(const WallIn& in, int k, double c) {
+  ++seen_[k]; last_k_ = k; last_idx_t_ = in.t;
+  const double cpr = cfg.az_counts_per_rev, A = cfg.index_az[k];
+  char b[72];
+  if (!az_known_) {
+    enc0_ = (int64_t)std::llround(c - A / 360.0 * cpr); az_known_ = true; last_err_ = 0;
+    std::snprintf(b, 72, "azimuth found from index strip %d (%.1f deg)", k + 1, A); say(in.t, b);
+  } else if (!tr_.running) {
+    double est = wrap360((c - (double)enc0_) / cpr * 360.0), err = wrap180(est - A); last_err_ = err;
+    if (std::fabs(err) > cfg.drift_warn) {
+      enc0_ += (int64_t)std::llround(err / 360.0 * cpr);
+      if (std::fabs(err) > cfg.drift_alarm) { drift_alarm_ = true; std::snprintf(b, 72, "DRIFT ALARM: %+.2f deg at strip %d (chain jumped?) corrected", err, k + 1); }
+      else std::snprintf(b, 72, "drift %+.2f deg at strip %d: corrected", err, k + 1);
+      say(in.t, b);
+    }
+  }
+  if (st_ == AzState::Homing) idx_found_since_home_ = true;
+}
+
+void WallController::finishTraining(double t) {
+  tr_.running = false; tr_.done = true; tr_.passes = npass_; st_ = AzState::Idle;
+  const double cpr0 = cfg.az_counts_per_rev;
+  double sum[2] = {0, 0}; int n[2] = {0, 0};
+  for (int i = 0; i < npass_; ++i) for (int j = i + 1; j < npass_; ++j)
+    if (passes_[j].k == passes_[i].k && passes_[j].dir == passes_[i].dir) {
+      double d = std::fabs(passes_[j].center - passes_[i].center);
+      if (std::fabs(d / cpr0 - 1.0) < 0.05) { int di = passes_[i].dir > 0 ? 0 : 1; sum[di] += d; ++n[di]; }
+      break;
+    }
+  if (n[0] == 0 || n[1] == 0) { std::snprintf(tr_.msg, sizeof tr_.msg, "not enough passes (%d): nothing changed", npass_); say(t, tr_.msg); return; }
+  tr_.cpr_cw = sum[0] / n[0]; tr_.cpr_ccw = sum[1] / n[1]; double cpr = 0.5 * (tr_.cpr_cw + tr_.cpr_ccw); tr_.cpr = cpr;
+  // centres of every strip, both directions, brought into one turn
+  double ref = -1; for (int i = 0; i < npass_; ++i) if (passes_[i].k == 0 && passes_[i].dir > 0) { ref = passes_[i].center; break; }
+  double cs[Config::N_INDEX][2] = {}; int cn[Config::N_INDEX][2] = {}; double ls[Config::N_INDEX] = {}; int ln[Config::N_INDEX] = {};
+  for (int i = 0; i < npass_; ++i) {
+    const IndexPass& p = passes_[i]; double c = p.center - std::round((p.center - ref) / cpr) * cpr;
+    if (p.k != 0) { double off = c - ref; c -= std::floor(off / cpr) * cpr; }      // keep strips 2-4 ahead of strip 1 within one turn
+    int di = p.dir > 0 ? 0 : 1; cs[p.k][di] += c; ++cn[p.k][di]; ls[p.k] += p.len_deg; ++ln[p.k];
+  }
+  double mid[Config::N_INDEX], lag = 0; int nl = 0;
+  for (int k = 0; k < Config::N_INDEX; ++k) {
+    if (!cn[k][0] || !cn[k][1]) { std::snprintf(tr_.msg, sizeof tr_.msg, "strip %d not seen both ways: nothing changed", k + 1); say(t, tr_.msg); return; }
+    double cw = cs[k][0] / cn[k][0], ccw = cs[k][1] / cn[k][1]; mid[k] = 0.5 * (cw + ccw); lag += 0.5 * (cw - ccw) / cpr * 360.0; ++nl;
+    tr_.len_meas[k] = ls[k] / ln[k];
+  }
+  tr_.lag_deg = lag / nl;
+  for (int k = 0; k < Config::N_INDEX; ++k) tr_.az_new[k] = wrap360(cfg.index_az[0] + (mid[k] - mid[0]) / cpr * 360.0);
+  // apply: new scale, new strip spacing, zero kept on strip 1 (true north comes from the calibration)
+  cfg.az_counts_per_rev = cpr; cfg.sensor_lag_deg = tr_.lag_deg;
+  for (int k = 0; k < Config::N_INDEX; ++k) { cfg.index_az[k] = tr_.az_new[k]; cfg.index_len[k] = tr_.len_meas[k]; }
+  cfg.home_az = cfg.index_az[0];
+  enc0_ = (int64_t)std::llround(mid[0] - cfg.index_az[0] / 360.0 * cpr);
+  tr_.ok = true; tr_.progress = 1;
+  std::snprintf(tr_.msg, sizeof tr_.msg, "trained: %.1f counts/turn (was %.1f, %+.3f %%), sensor lag %.3f deg", cpr, cpr0, (cpr / cpr0 - 1) * 100, tr_.lag_deg);
+  say(t, tr_.msg);
+}
+
 WallOut WallController::update(const WallIn& in) {
   WallOut o;
   double dt = last_t_ < 0 ? 0.0 : in.t - last_t_; last_t_ = in.t;
   // ---- position
   double raw = (double)(in.enc - enc0_) / cfg.az_counts_per_rev * 360.0;
-  double az_new = wrap360(raw + (az_known_ ? 0.0 : 0.0));
+  double az_new = wrap360(raw);
   if (dt > 0) { double d = wrap180(az_new - az_); speed_ = 0.8 * speed_ + 0.2 * (d / dt); }
   az_ = az_new;
-  home_now_ = in.home;
-  bool home_edge = in.home && !home_prev_; home_prev_ = in.home;
+  home_now_ = in.home; last_enc_ = in.enc;
+  // ---- coded index strips: identify by length, correct by centre
+  if (in.home && !idx_in_) { idx_in_ = true; idx_rise_ = in.enc; idx_dir_ = speed_ > 0.05 ? 1 : (speed_ < -0.05 ? -1 : 0); }
+  if (!in.home && idx_in_) {
+    idx_in_ = false;
+    int dir = in.enc > idx_rise_ ? 1 : -1;
+    if (dir == idx_dir_) {
+      double w = std::fabs((double)(in.enc - idx_rise_)), len = w / cfg.az_counts_per_rev * 360.0;
+      int best = -1; double bd = 1e9;
+      for (int k = 0; k < Config::N_INDEX; ++k) { double d = std::fabs(len - cfg.index_len[k]); if (d < cfg.index_tol && d < bd) { bd = d; best = k; } }
+      double raw = 0.5 * (double)(in.enc + idx_rise_);
+      if (best >= 0) {
+        if (tr_.running && npass_ < 48) passes_[npass_++] = {best, dir, raw, len};
+        onIndex(in, best, raw - dir * cfg.sensor_lag_deg / 360.0 * cfg.az_counts_per_rev);
+      } else { char b[72]; std::snprintf(b, 72, "index strip of unknown length (%.2f deg): ignored", len); say(in.t, b); }
+    }
+  }
+  az_ = wrap360((double)(in.enc - enc0_) / cfg.az_counts_per_rev * 360.0);   // an index correction takes effect now
   // ---- key, E-stop
   KeyMode key = in.key_local ? KeyMode::Local : (in.k1_on ? KeyMode::Remote : KeyMode::Off);
   if (key != key_) { char b[64]; std::snprintf(b, 64, "key switch -> %s", key == KeyMode::Off ? "OFF" : key == KeyMode::Local ? "LOCAL" : "REMOTE"); say(in.t, b);
@@ -118,7 +210,7 @@ WallOut WallController::update(const WallIn& in) {
     if ((prev_pb_open_ && !in.pb_open) || (prev_pb_close_ && !in.pb_close)) pending_ = ShutterCmd::Stop;
     if (in.pb_left || in.pb_right) st_ = AzState::Jogging;
     else if (st_ == AzState::Jogging) st_ = AzState::Stopped;
-    if (in.pb_park && !prev_pb_park_) { if (az_known_) { target_ = cfg.park_az; st_ = AzState::Parking; } else { st_ = AzState::Homing; park_after_close_ = true; } }
+    if (in.pb_park && !prev_pb_park_) { if (az_known_) { target_ = cfg.park_az; fine_ = false; st_ = AzState::Parking; } else { st_ = AzState::Homing; park_after_close_ = true; } }
   }
   prev_pb_open_ = in.pb_open; prev_pb_close_ = in.pb_close; prev_pb_park_ = in.pb_park;
   // ---- azimuth motion
@@ -128,29 +220,66 @@ WallOut WallController::update(const WallIn& in) {
   switch (st_) {
     case AzState::Slewing: case AzState::Parking: {
       double err = wrap180(target_ - az_);
-      if (std::fabs(err) <= cfg.az_tol && std::fabs(speed_) < 0.3) {
+      const double tol = fine_ ? cfg.az_fine_tol : cfg.az_tol;
+      if (std::fabs(err) <= tol && std::fabs(speed_) < 0.3) {
         st_ = AzState::Idle; char b[64]; std::snprintf(b, 64, "%s at %.1f deg", st_ == AzState::Parking ? "parked" : "arrived", az_); say(in.t, b);
       } else {
-        double mag = clamp(std::fabs(err) / cfg.az_slow_zone, cfg.az_min_duty, 1.0);
+        double mag = clamp(std::fabs(err) / cfg.az_slow_zone, fine_ ? cfg.az_fine_duty : cfg.az_min_duty, 1.0);
         want = err > 0 ? mag : -mag;
-        if (std::fabs(err) <= cfg.az_tol) want = 0;
+        if (std::fabs(err) <= tol) want = 0;
       }
       break; }
     case AzState::Homing:
       want = cfg.az_home_duty;
-      if (home_edge) {
-        enc0_ = in.enc - (int64_t)std::llround(cfg.home_az / 360.0 * cfg.az_counts_per_rev);
-        az_ = cfg.home_az; az_known_ = true; say(in.t, "home found: azimuth set");
+      if (idx_found_since_home_) {
         if (park_after_close_) { park_after_close_ = false; target_ = cfg.park_az; st_ = AzState::Parking; }
-        else { target_ = cfg.home_az; st_ = AzState::Slewing; }
+        else { target_ = cfg.index_az[0]; st_ = AzState::Slewing; }
       }
       break;
+    case AzState::Training: {
+      double turns = std::fabs((double)(in.enc - tr_start_)) / cfg.az_counts_per_rev;
+      if (tr_phase_ == 0) { want = 0.6; tr_.progress = 0.5 * std::fmin(1.0, turns / 2.1);
+        if (turns >= 2.1) { tr_phase_ = 1; tr_start_ = in.enc; } }
+      else { want = -0.6; tr_.progress = 0.5 + 0.5 * std::fmin(1.0, turns / 2.1);
+        if (turns >= 2.1) { finishTraining(in.t); want = 0; } }
+      break; }
+    case AzState::LearnPark: {
+      // creep across the shoes one way, then back; the shoe centre is the mean of the four edges (radio lag cancels)
+      const double SPAN = 6.0, CREEP = 0.10;
+      bool chg = (dome_.flags & DF_CHARGING) != 0;
+      if (pl_stage_ == 0) {
+        double err = wrap180(pl_.from - SPAN - az_);
+        if (std::fabs(err) > cfg.az_tol) { double mag = clamp(std::fabs(err) / cfg.az_slow_zone, cfg.az_min_duty, 1.0); want = err > 0 ? mag : -mag; }
+        else if (std::fabs(speed_) < 0.3) { pl_stage_ = 1; pl_n_ = 0; pl_on_ = false; }
+      } else if (pl_stage_ == 1 || pl_stage_ == 2) {
+        const double dir = pl_stage_ == 1 ? 1.0 : -1.0; want = dir * CREEP;
+        if (chg && !pl_on_) { pl_on_ = true; pl_e_[pl_n_++ & 3] = az_; }
+        if (!chg && pl_on_) { pl_on_ = false; pl_e_[pl_n_++ & 3] = az_; }
+        bool past = dir > 0 ? wrap180(az_ - pl_.from) > SPAN : wrap180(az_ - pl_.from) < -SPAN;
+        bool done_pass = (pl_stage_ == 1 && pl_n_ >= 2 && wrap180(az_ - pl_e_[1]) > 0.5) || (pl_stage_ == 2 && pl_n_ >= 4 && wrap180(pl_e_[3] - az_) > 0.5);
+        if (done_pass || past) {
+          if (pl_stage_ == 1 && pl_n_ >= 2) { pl_stage_ = 2; pl_on_ = false; }
+          else {
+            pl_.running = false; pl_.done = true; want = 0;
+            if (pl_n_ >= 4) {
+              double ref = pl_e_[0], m = 0; for (int i = 0; i < 4; ++i) m += wrap180(pl_e_[i] - ref); double mid = wrap360(ref + m / 4);
+              pl_.a0 = wrap360(ref + 0.5 * (wrap180(pl_e_[0] - ref) + wrap180(pl_e_[3] - ref)));
+              pl_.a1 = wrap360(ref + 0.5 * (wrap180(pl_e_[1] - ref) + wrap180(pl_e_[2] - ref)));
+              pl_.ok = true; cfg.park_az = mid; target_ = mid; st_ = AzState::Parking;
+              std::snprintf(pl_.msg, sizeof pl_.msg, "shoes charge from %.2f to %.2f deg: park set to %.2f (was %.2f)", pl_.a0, pl_.a1, mid, pl_.from);
+            } else { std::snprintf(pl_.msg, sizeof pl_.msg, "no charging within %.0f deg of %.1f: check the shoes", SPAN, pl_.from); st_ = AzState::Stopped; }
+            say(in.t, pl_.msg);
+          }
+        }
+      }
+      break; }
     case AzState::Jogging: want = in.pb_right ? 0.5 : (in.pb_left ? -0.5 : 0.0); break;
     default: want = 0;
   }
   if (!power) want = 0;
-  duty_ = (want == 0 && std::fabs(duty_) > 0 && st_ != AzState::Slewing && st_ != AzState::Parking) ? 0.0 : ramp(duty_, want, cfg.az_ramp, dt);
+  duty_ = (want == 0 && std::fabs(duty_) > 0 && st_ != AzState::Slewing && st_ != AzState::Parking && st_ != AzState::Training && st_ != AzState::LearnPark) ? 0.0 : ramp(duty_, want, cfg.az_ramp, dt);
   if (st_ == AzState::Idle || st_ == AzState::Stopped || st_ == AzState::Fault) duty_ = 0;
+  if (st_ != AzState::Training && tr_.running) { tr_.running = false; std::snprintf(tr_.msg, sizeof tr_.msg, "training stopped before it finished"); }
   // ---- stall / unit-fault detection
   if (std::fabs(duty_) > 0.4) {
     double expect = std::fabs(duty_) * cfg.az_full_speed;
@@ -163,7 +292,7 @@ WallOut WallController::update(const WallIn& in) {
   o.az_duty = duty_;
   o.drive_enable = power && duty_ != 0;
   // ---- charging: only when parked and stopped (contacts live only then)
-  o.k2_charge = power && atPark() && std::fabs(speed_) < 0.05;
+  o.k2_charge = power && ((atPark() && std::fabs(speed_) < 0.05) || (st_ == AzState::LearnPark && pl_stage_ >= 1));
   o.fault_lamp = estop_ || stalled_ || unit_fault_ || !link_ok_ || (dome_.flags & (DF_STALL | DF_OVERCURRENT | DF_LOW_BATT));
   // ---- radio to the dome: on a new command, otherwise 4 Hz; jog repeats while held
   ShutterCmd cmd = pending_ != ShutterCmd::None ? pending_ : jog;

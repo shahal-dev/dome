@@ -88,7 +88,7 @@ void rain_poll(double t) {
 
 // ---------------------------------------------------------------- HTTP: status JSON, control screen, ASCOM Alpaca
 static const char* SST[] = {"open", "closed", "opening", "closing", "error", "stopped"};
-static const char* AZS[] = {"idle", "slewing", "homing", "parking", "jogging", "stopped", "fault"};
+static const char* AZS[] = {"idle", "slewing", "homing", "parking", "jogging", "stopped", "fault", "training", "learning park"};
 static const char* KEYS[] = {"OFF", "LOCAL", "REMOTE"};
 String status_json() {
   const DomeToWall& d = ctl.dome(); char b[900];
@@ -104,7 +104,18 @@ String status_json() {
     ctl.linkOk() ? "true" : "false", SST[st > 5 ? 4 : st], st, ctl.shutterPos(), d.vbat_mv / 1000.0, d.ibat_ma / 1000.0,
     min(1.0, max(0.0, (d.vbat_mv / 1000.0 - 24.0) / 2.8)), d.imot_ma / 1000.0, (d.flags & DF_CHARGING) ? "true" : "false",
     (unsigned)d.flags, ctl.unitFault() ? "true" : "false");
-  String s(b); s += "\"log\":[";
+  String s(b);
+  { const TrainResult& T = ctl.training(); const ParkLearn& P = ctl.parkLearn(); char x[900];
+    snprintf(x, sizeof x, "\"index\":{\"az\":[%.3f,%.3f,%.3f,%.3f],\"len\":[%.3f,%.3f,%.3f,%.3f],\"seen\":[%d,%d,%d,%d],\"last\":%d,\"last_err\":%.3f,"
+      "\"last_t\":%.1f,\"lag\":%.3f,\"cpr\":%.1f,\"alarm\":%s,\"hall\":%s},\"training\":{\"running\":%s,\"done\":%s,\"ok\":%s,\"progress\":%.3f,"
+      "\"cpr_old\":%.1f,\"cpr\":%.1f,\"lag\":%.3f,\"passes\":%d,\"msg\":\"%s\"},\"park_learn\":{\"running\":%s,\"done\":%s,\"ok\":%s,\"msg\":\"%s\"},",
+      ctl.cfg.index_az[0], ctl.cfg.index_az[1], ctl.cfg.index_az[2], ctl.cfg.index_az[3], ctl.cfg.index_len[0], ctl.cfg.index_len[1], ctl.cfg.index_len[2], ctl.cfg.index_len[3],
+      ctl.indexSeen(0), ctl.indexSeen(1), ctl.indexSeen(2), ctl.indexSeen(3), ctl.lastIndex(), ctl.lastIndexErr(), ctl.lastIndexT(), ctl.cfg.sensor_lag_deg,
+      ctl.cfg.az_counts_per_rev, ctl.driftAlarm() ? "true" : "false", ctl.atHome() ? "true" : "false",
+      T.running ? "true" : "false", T.done ? "true" : "false", T.ok ? "true" : "false", T.progress, T.cpr_old, T.cpr, T.lag_deg, T.passes, T.msg,
+      P.running ? "true" : "false", P.done ? "true" : "false", P.ok ? "true" : "false", P.msg);
+    s += x; }
+  s += "\"log\":[";
   int n = 0; const LogLine* L = ctl.log(n);
   for (int i = 0; i < n; ++i) { char l[120]; snprintf(l, sizeof l, "%s{\"t\":%.1f,\"m\":\"%s\"}", i ? "," : "", L[i].t, L[i].text); s += l; }
   return s + "]}";
@@ -134,7 +145,7 @@ void alpaca_get(const String& m) {
   if (m == "driverinfo") return alpaca_reply(true, "\"IUB CORE dome firmware\"");
   if (m == "driverversion") return alpaca_reply(true, "\"1.0\"");
   if (m == "interfaceversion") return alpaca_reply(true, "2");
-  if (m == "supportedactions") return alpaca_reply(true, "[]");
+  if (m == "supportedactions") return alpaca_reply(true, "[\"iub:train\",\"iub:learnpark\",\"iub:clearalarm\",\"iub:status\"]");
   alpaca_reply(false, "", 0x400, "not implemented");
 }
 void alpaca_put(const String& m) {
@@ -146,7 +157,16 @@ void alpaca_put(const String& m) {
   else if (m == "closeshutter") ok = ctl.closeShutter(&why);
   else if (m == "findhome") ok = ctl.findHome(&why);
   else if (m == "park") ok = ctl.park(&why);
-  else if (m == "setpark") { ok = ctl.setPark(); if (ok) { prefs.putDouble("park", ctl.cfg.park_az); } else why = "azimuth unknown"; }
+  else if (m == "setpark") { ok = ctl.setPark(); if (!ok) why = "azimuth unknown"; }
+  else if (m == "action") {                       // ASCOM Action: the dome's own operations (training, park learning, full status)
+    String a = http.arg("Action"); a.toLowerCase();
+    if (a == "iub:train") ok = ctl.startTraining(&why);
+    else if (a == "iub:learnpark") ok = ctl.learnPark(&why);
+    else if (a == "iub:clearalarm") ctl.clearDriftAlarm();
+    else if (a == "iub:status") { String j = status_json(); j.replace("\\", "\\\\"); j.replace("\"", "\\\""); return alpaca_reply(true, "\"" + j + "\""); }
+    else return alpaca_reply(false, "", 0x40C, "unknown action");
+    return alpaca_reply(true, "\"\"", ok ? 0 : 0x40B, ok ? "" : (why ? why : "refused"));
+  }
   else if (m == "slewtoazimuth" || m == "synctoazimuth") {
     if (!http.hasArg("Azimuth")) return alpaca_reply(false, "", 0x401, "Azimuth missing");
     double az = http.arg("Azimuth").toDouble(); if (az < 0 || az >= 360) return alpaca_reply(false, "", 0x401, "Azimuth must be 0 to 360");
@@ -173,6 +193,24 @@ void discovery_poll() {
   if (strncmp(b, "alpacadiscovery1", 16) == 0) { disc.beginPacket(disc.remoteIP(), disc.remotePort()); disc.print("{\"AlpacaPort\":80}"); disc.endPacket(); }
 }
 
+// ---------------------------------------------------------------- learned values (training, true north, park) kept in flash
+static const char* IK[4] = {"ia0", "ia1", "ia2", "ia3"}; static const char* LK[4] = {"il0", "il1", "il2", "il3"};
+double learned_sum() { double x = ctl.cfg.park_az + ctl.cfg.az_counts_per_rev + 7 * ctl.cfg.sensor_lag_deg;
+  for (int k = 0; k < 4; ++k) x += (k + 2) * ctl.cfg.index_az[k] + (k + 11) * ctl.cfg.index_len[k]; return x; }
+double saved_sum = 0;
+void load_learned() {
+  Config& c = ctl.cfg; c.park_az = prefs.getDouble("park", c.park_az); c.az_counts_per_rev = prefs.getDouble("cpr", c.az_counts_per_rev);
+  c.sensor_lag_deg = prefs.getDouble("lag", c.sensor_lag_deg);
+  for (int k = 0; k < 4; ++k) { c.index_az[k] = prefs.getDouble(IK[k], c.index_az[k]); c.index_len[k] = prefs.getDouble(LK[k], c.index_len[k]); }
+  c.home_az = c.index_az[0]; saved_sum = learned_sum();
+}
+void save_learned_if_changed() {     // checked once a second, written only when something was learned (flash wear is negligible)
+  if (fabs(learned_sum() - saved_sum) < 1e-6 || ctl.slewing()) return;
+  Config& c = ctl.cfg; prefs.putDouble("park", c.park_az); prefs.putDouble("cpr", c.az_counts_per_rev); prefs.putDouble("lag", c.sensor_lag_deg);
+  for (int k = 0; k < 4; ++k) { prefs.putDouble(IK[k], c.index_az[k]); prefs.putDouble(LK[k], c.index_len[k]); }
+  saved_sum = learned_sum(); Serial.println("learned values saved");
+}
+
 // ---------------------------------------------------------------- setup / loop
 void setup() {
   pinMode(P_MOT_EN, OUTPUT); digitalWrite(P_MOT_EN, LOW);
@@ -184,7 +222,7 @@ void setup() {
   analogSetPinAttenuation(P_MOT_IS, ADC_11db);
   Serial.begin(115200); rg.begin(9600, SERIAL_8N1, P_RG_RX, P_RG_TX);
   enc_setup(); LittleFS.begin(true);
-  prefs.begin("dome", false); ctl.cfg.park_az = prefs.getDouble("park", ctl.cfg.park_az);
+  prefs.begin("dome", false); load_learned();
   WiFi.mode(WIFI_STA); WiFi.setHostname(HOSTNAME); WiFi.begin(WIFI_SSID, WIFI_PASS);
   esp_wifi_set_channel(ESPNOW_CHANNEL, WIFI_SECOND_CHAN_NONE);
   Serial.printf("IUB CORE wall controller, MAC %s\n", WiFi.macAddress().c_str());
@@ -194,6 +232,7 @@ void setup() {
 void loop() {
   static double next = 0; double t = now_s();
   http.handleClient(); discovery_poll(); rain_poll(t);
+  static double next_save = 0; if (t > next_save) { next_save = t + 1.0; save_learned_if_changed(); }
   if (t < next) return;
   next = t + 0.01;
   WallIn in; in.t = t; in.enc = enc_read(); in.home = digitalRead(P_HOME) == LOW;

@@ -25,6 +25,12 @@ struct Sim {
   // azimuth plant
   double az = 37.0, w = 0;                  // true slit azimuth (deg), deg/s
   double enc_acc = 0; int64_t enc = 123456;
+  // the dome as it is really built (the controller only knows its own config, until training and calibration)
+  double true_cpr = 99692.3;                // encoder counts per real turn (chain stretch changes it)
+  double strip_az[Config::N_INDEX] = {164.0, 256.3, 345.7, 72.9};   // true azimuth of each index strip's centre
+  double strip_len[Config::N_INDEX] = {0.4, 0.8, 1.2, 1.6};
+  double hall_short = 0.0, hall_lag = 0.0;  // the hall switch sees a strip shorter, and late in the direction of travel
+  double park_true = 0.0;                   // true azimuth where the charging shoes meet
   bool unit_alive[3] = {true, true, true};
   double unit_torque[3] = {0, 0, 0};
   // shutter plant
@@ -47,11 +53,21 @@ struct Sim {
     return 21.0 + (25.6 + 1.6 * (0.1 - 0.5) - 21.0) * (s / 0.1);     // knee below 10 %
   }
   bool k1() const { return key != 0 && !estop_box && !estop_room; }
-  bool parked_contact() const { return std::fabs(wrap180(az - cfg.park_az)) < 0.5; }
+  bool parked_contact() const { return std::fabs(wrap180(az - park_true)) < 0.5; }
+  bool hall() const {
+    double dir = w > 0.02 ? 1 : (w < -0.02 ? -1 : 0);
+    for (int k = 0; k < Config::N_INDEX; ++k) { double h = wrap180(az - strip_az[k] - dir * hall_lag); if (std::fabs(h) < 0.5 * (strip_len[k] - hall_short)) return true; }
+    return false;
+  }
+  void as_built() {                         // realistic installation: nobody has calibrated anything yet
+    true_cpr = 99903.0;                     // chain 0.21 % longer than drawn
+    const double a[4] = {166.85, 258.40, 348.05, 74.60}; for (int k = 0; k < 4; ++k) strip_az[k] = a[k];   // true north 2.85 deg off, spacing off by up to 0.7
+    hall_short = 0.10; hall_lag = 0.07; park_true = 3.35;
+  }
   void step(double dt) {
     t += dt;
     // ----- wall controller
-    WallIn wi; wi.t = t; wi.enc = enc; { double h = wrap180(az - cfg.home_az); wi.home = h >= 0.0 && h < 0.3; }   // magnet 0.3 deg long: rising edge at home_az going +
+    WallIn wi; wi.t = t; wi.enc = enc; wi.home = hall();
     wi.key_local = key == 1 && !estop_box && !estop_room; wi.k1_on = k1(); wi.estop_ok = !estop_box && !estop_room;
     wi.pb_open = pb_open && key == 1; wi.pb_close = pb_close && key == 1; wi.pb_left = pb_left && key == 1; wi.pb_right = pb_right && key == 1; wi.pb_park = pb_park && key == 1;
     double amps = 0; for (int u = 0; u < 3; ++u) if (unit_alive[u]) amps += 0.6 + std::fabs(unit_torque[u]) / 459.0 * 3.2;
@@ -75,7 +91,7 @@ struct Sim {
     double w_new = w + acc * dt;
     if (w != 0 && (w_new * w) < 0) w_new = 0;            // friction stops it, does not reverse it
     w = w_new; az = wrap360(az + w * dt);
-    enc_acc += w * dt / 360.0 * cfg.az_counts_per_rev; int64_t whole = (int64_t)enc_acc; enc += whole; enc_acc -= whole;
+    enc_acc += w * dt / 360.0 * true_cpr; int64_t whole = (int64_t)enc_acc; enc += whole; enc_acc -= whole;
     // ----- dome (shutter) controller
     DomeIn di; di.t = t;
     di.enc_deg = wrap360((sh + enc_drift) / cfg.deg_per_shaft_turn * 360.0 + shaft_ofs); di.enc_ok = enc_ok;
@@ -102,8 +118,25 @@ struct Sim {
 
 static std::string esc(const char* s) { std::string o; for (; *s; ++s) { if (*s == '"' || *s == '\\') o += '\\'; o += *s; } return o; }
 static const char* SST[] = {"open", "closed", "opening", "closing", "error", "stopped"};
-static const char* AZS[] = {"idle", "slewing", "homing", "parking", "jogging", "stopped", "fault"};
+static const char* AZS[] = {"idle", "slewing", "homing", "parking", "jogging", "stopped", "fault", "training", "learning park"};
 static const char* KEYS[] = {"OFF", "LOCAL", "REMOTE"};
+
+static std::string arr(const double* a, int n, const char* f = "%.3f") { std::string o = "["; char b[32]; for (int i = 0; i < n; ++i) { std::snprintf(b, 32, f, a[i]); if (i) o += ","; o += b; } return o + "]"; }
+static std::string extra(Sim* s) {
+  const WallController& c = s->wall; const TrainResult& T = c.training(); const ParkLearn& P = c.parkLearn(); const int N = Config::N_INDEX;
+  int seen[N]; for (int k = 0; k < N; ++k) seen[k] = c.indexSeen(k);
+  char b[2048]; std::string o;
+  std::snprintf(b, sizeof b, "\"index\":{\"az\":%s,\"len\":%s,\"seen\":[%d,%d,%d,%d],\"last\":%d,\"last_err\":%.3f,\"last_t\":%.1f,\"lag\":%.3f,\"cpr\":%.1f,\"alarm\":%s,\"hall\":%s},",
+    arr(c.cfg.index_az, N).c_str(), arr(c.cfg.index_len, N).c_str(), seen[0], seen[1], seen[2], seen[3], c.lastIndex(), c.lastIndexErr(), c.lastIndexT(),
+    c.cfg.sensor_lag_deg, c.cfg.az_counts_per_rev, c.driftAlarm() ? "true" : "false", s->hall() ? "true" : "false"); o += b;
+  std::snprintf(b, sizeof b, "\"training\":{\"running\":%s,\"done\":%s,\"ok\":%s,\"progress\":%.3f,\"cpr_old\":%.1f,\"cpr_cw\":%.1f,\"cpr_ccw\":%.1f,\"cpr\":%.1f,\"lag\":%.3f,\"passes\":%d,\"az_old\":%s,\"az_new\":%s,\"len\":%s,\"msg\":\"%s\"},",
+    T.running ? "true" : "false", T.done ? "true" : "false", T.ok ? "true" : "false", T.progress, T.cpr_old, T.cpr_cw, T.cpr_ccw, T.cpr, T.lag_deg, T.passes,
+    arr(T.az_old, N).c_str(), arr(T.az_new, N).c_str(), arr(T.len_meas, N).c_str(), esc(T.msg).c_str()); o += b;
+  std::snprintf(b, sizeof b, "\"park_learn\":{\"running\":%s,\"done\":%s,\"ok\":%s,\"a0\":%.2f,\"a1\":%.2f,\"msg\":\"%s\"},",
+    P.running ? "true" : "false", P.done ? "true" : "false", P.ok ? "true" : "false", P.a0, P.a1, esc(P.msg).c_str()); o += b;
+  std::snprintf(b, sizeof b, "\"truth\":{\"cpr\":%.1f,\"strip_az\":%s,\"park\":%.2f,\"lag\":%.3f},", s->true_cpr, arr(s->strip_az, N).c_str(), s->park_true, s->hall_lag); o += b;
+  return o;
+}
 
 extern "C" {
 void* sim_new() { return new Sim(); }
@@ -137,6 +170,14 @@ int sim_cmd(void* p, const char* name, double arg, char* why, int nwhy) {
   else if (n == "pb_park") s->pb_park = arg != 0;
   else if (n == "battery") s->soc = arg;
   else if (n == "enc_drift") s->enc_drift = arg;
+  else if (n == "train") ok = c.startTraining(&w);
+  else if (n == "learn_park") ok = c.learnPark(&w);
+  else if (n == "as_built") s->as_built();
+  else if (n == "chain_jump") s->enc += (int64_t)std::llround(arg / 360.0 * s->true_cpr);    // encoder idler skips: counts lost
+  else if (n == "power_cycle") { c.forgetAzimuth(); s->enc = 500000 + std::rand() % 100000; }
+  else if (n == "set_lag") c.cfg.sensor_lag_deg = arg;
+  else if (n == "clear_alarm") c.clearDriftAlarm();
+  else if (n == "ideal") { Sim* f = new Sim(); s->true_cpr = f->true_cpr; for (int k = 0; k < 4; ++k) s->strip_az[k] = f->strip_az[k]; s->hall_short = 0; s->hall_lag = 0; s->park_true = 0; delete f; }
   else { ok = false; w = "unknown command"; }
   if (why && nwhy > 0) std::snprintf(why, nwhy, "%s", (!ok && w) ? w : "");
   return ok ? 1 : 0;
@@ -152,7 +193,7 @@ int sim_status(void* p, char* buf, int n) {
     "\"park_az\":%.2f,\"home_az\":%.2f,\"az_speed\":%.2f,\"key\":\"%s\",\"estop\":%s,\"estop_box\":%s,\"estop_room\":%s,\"rain\":%s,\"rain_latch\":%s,"
     "\"link\":%s,\"shutter\":\"%s\",\"shutter_code\":%d,\"shutter_pos\":%.2f,\"shutter_true\":%.2f,\"vbat\":%.2f,\"ibat\":%.2f,\"soc\":%.3f,"
     "\"imot\":%.2f,\"charging\":%s,\"dome_flags\":%u,\"unit_fault\":%s,\"units\":[%s,%s,%s],\"unit_torque\":[%.0f,%.0f,%.0f],"
-    "\"maint\":%s,\"true_az\":%.3f,\"log\":%s}",
+    "\"maint\":%s,\"true_az\":%.3f,%s\"log\":%s}",
     s->t, c.azimuth(), c.azKnown() ? "true" : "false", c.target(), AZS[(int)c.azState()], c.slewing() ? "true" : "false",
     c.atHome() ? "true" : "false", c.atPark() ? "true" : "false", c.cfg.park_az, c.cfg.home_az, s->w, KEYS[(int)c.keyMode()],
     c.estop() ? "true" : "false", s->estop_box ? "true" : "false", s->estop_room ? "true" : "false", s->rain ? "true" : "false",
@@ -160,6 +201,6 @@ int sim_status(void* p, char* buf, int n) {
     dm.vbat_mv / 1000.0, dm.ibat_ma / 1000.0, s->soc, dm.imot_ma / 1000.0, (dm.flags & DF_CHARGING) ? "true" : "false",
     (unsigned)dm.flags, c.unitFault() ? "true" : "false",
     s->unit_alive[0] ? "true" : "false", s->unit_alive[1] ? "true" : "false", s->unit_alive[2] ? "true" : "false",
-    s->unit_torque[0], s->unit_torque[1], s->unit_torque[2], s->maint ? "true" : "false", s->az, lg.c_str());
+    s->unit_torque[0], s->unit_torque[1], s->unit_torque[2], s->maint ? "true" : "false", s->az, extra(s).c_str(), lg.c_str());
 }
 }
