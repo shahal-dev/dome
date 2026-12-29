@@ -3,7 +3,7 @@
 Pure Python (standard library only), so it can move into CRITO's backend unchanged.
 
 Geometry (from the rev C model):
-  * The EQ8-R's two axes cross at the centre of the dome sphere (offset pier on the wedge).
+  * The pier stands on the dome centre; the EQ8-R's two axes cross 238 mm north of the dome sphere's centre, at its height.
   * The tube's optical axis is 416.25 mm from that point, along the declination axis.  So the slit must be over the point
     where the *offset* tube axis meets the dome, not over the telescope's own azimuth.  The difference is up to ~21 deg.
   * Dome sphere radius 1150 mm; slit 628 mm wide (flanges at +-314 mm); fully open it runs from 5.1 deg above the
@@ -18,6 +18,7 @@ SITE = {"name": "IUB, Bashundhara, Dhaka", "lat": 23.8151, "lon": 90.4255, "elev
 GEOM = {
     "R": 1.150,              # dome sphere radius (m)
     "tube_off": 0.41625,     # tube axis to RA/Dec axis crossing, along the Dec axis (m)
+    "axes_north": 0.23789,   # the axes cross this far north of the dome centre, at the dome centre's height (m)
     "ap_r": 0.178,           # aperture radius (m)
     "slit_hw": 0.314,        # half the slit width (m)
     "low": (-1.4812085762900278, -0.5116956300996975),   # lower panel, closed (rad along the slit, 0 = zenith)
@@ -101,7 +102,7 @@ def normal_side(ha):
 def tube_origin(p, side):
     """Point on the tube axis nearest the axes crossing: offset along the Dec axis, on the side the pier side puts it."""
     s = 1.0 if side == 0 else -1.0
-    return mul(unit(cross(pole(), p)), s * GEOM["tube_off"])
+    return add((0.0, GEOM["axes_north"], 0.0), mul(unit(cross(pole(), p)), s * GEOM["tube_off"]))
 
 
 def hit_sphere(o, d, R=None):

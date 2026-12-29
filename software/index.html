@@ -1,19 +1,24 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IUB CORE — Dome control software</title><meta name="description" content="Firmware, ASCOM Alpaca interface, control screen and simulator for the IUB CORE dome.">
+<title>IUB CORE — Dome control software</title><meta name="description" content="Firmware, dome console, telescope slaving, true-north calibration, ASCOM Alpaca and simulator for the IUB CORE dome.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css">
-</head><body><nav class="site"><a class="logo" href="/"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><path d="M4 22a12 12 0 0 1 24 0z" fill="#e8ecf5"/><rect x="14" y="9" width="4" height="13" fill="#0b1020"/><rect x="3" y="22" width="26" height="6" rx="1" fill="#f2a93b"/></svg>IUB CORE</a><button class="burger" onclick="this.parentNode.classList.toggle('open')" aria-label="Menu">☰</button><div class="links"><a href="/">Home</a><a href="/dome/">Explore 3D</a><a href="/parts/">Parts</a><a href="/manual/">Build manual</a><a href="/wiring/">Wiring</a><a href="/software/" class=on>Software</a><a href="/checks/">Checks</a><a href="/feasibility/">Feasibility</a><a href="/drawings/">Drawings</a><a href="/downloads/">Downloads</a></div></nav><main><div class="doc"><aside class="toc"><b>Contents</b><div class="toc">
+</head><body><nav class="site"><a class="logo" href="/"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><path d="M4 22a12 12 0 0 1 24 0z" fill="#e8ecf5"/><rect x="14" y="9" width="4" height="13" fill="#0b1020"/><rect x="3" y="22" width="26" height="6" rx="1" fill="#f2a93b"/></svg>IUB CORE</a><button class="burger" onclick="this.parentNode.classList.toggle('open')" aria-label="Menu">☰</button><div class="links"><a href="/">Home</a><a href="/dome/">Explore 3D</a><a href="/parts/">Parts</a><a href="/manual/">Manual</a><a href="/wiring/">Wiring</a><a href="/software/" class=on>Software</a><a href="/checks/">Checks</a><a href="/feasibility/">Design review</a><a href="/drawings/">Drawings</a><a href="/downloads/">Documents</a></div></nav><main><div class="doc"><aside class="toc"><b>Contents</b><div class="toc">
 <ul>
 <li><a href="#what-runs-where">What runs where</a></li>
-<li><a href="#the-control-screen">The control screen</a></li>
+<li><a href="#the-dome-console">The dome console</a><ul>
+<li><a href="#slaving-to-the-telescope">Slaving to the telescope</a></li>
+<li><a href="#training-true-north-and-park">Training, true north and park</a></li>
+<li><a href="#the-direction-sensor">The direction sensor</a></li>
+</ul>
+</li>
 <li><a href="#for-crito-and-other-programs-ascom-alpaca">For CRITO and other programs: ASCOM Alpaca</a></li>
-<li><a href="#what-it-does-on-its-own">What it does on its own</a></li>
+<li><a href="#what-the-controllers-do-on-their-own">What the controllers do on their own</a></li>
 <li><a href="#tested-in-the-simulator">Tested in the simulator</a></li>
 <li><a href="#try-it-on-a-pc">Try it on a PC</a></li>
 </ul>
 </div>
-</aside><article><h1>Dome control software</h1><p>The dome now has software for both controller boards, a control screen for any phone or PC, an ASCOM Alpaca interface that CRITO and other observatory programs can drive, and a simulator. The simulator runs the same control code against a model of the dome. The code is in the repo under <a href="https://github.com/shahal-dev/dome/tree/main/software"><code>software/</code></a>. It can move to its own repo later.</p>
-<p><img alt="The control screen, connected to the simulator: shutter opening while the dome slews" src="/software/control-opening.png" /></p>
+</aside><article><h1>Dome control software</h1><p>The dome runs on three pieces of software: firmware on the two controller boards, a dome service with its console on the observatory PC, and a simulator that runs the same control code against a model of the dome and the telescope. The code is in the repo under <a href="https://github.com/shahal-dev/dome/tree/main/software"><code>software/</code></a>. The console uses CRITO's layout and colours, so it can become a CRITO tab.</p>
+<p><img alt="The dome console: slaved to the telescope, with the beam's path through the slit" src="/software/console-slaving.png" /></p>
 <h2 id="what-runs-where">What runs where</h2>
 <table>
 <thead>
@@ -26,54 +31,103 @@
 <tbody>
 <tr>
 <td><code>core/dome_core.cpp</code></td>
-<td>both boards, the simulator and the tests</td>
-<td>All decisions: motion, position, safety rules, the radio protocol. Plain C++17, no hardware calls, so the same code is tested here and runs on the boards</td>
+<td>Both boards, the simulator and the tests</td>
+<td>All control decisions: motion, position, index strips, training, park learning, safety rules, the radio protocol. Plain C++17 with no hardware calls, so the code tested here is the code on the boards</td>
 </tr>
 <tr>
 <td><code>firmware/wall</code></td>
-<td>board A1 (WB-1), control box</td>
-<td>Three dome drives on one PWM, ring encoder, home and park, charge relay, rain sensor, both E-stops, key switch, box buttons, Wi-Fi, the control screen and the Alpaca API</td>
+<td>Board A1 (WB-1), motor control box</td>
+<td>Three dome drives, ring encoder, index strips, charge relay, rain sensor, E-stops, key switch, box buttons, Wi-Fi, ASCOM Alpaca, its own small control screen; learned values kept in flash</td>
 </tr>
 <tr>
 <td><code>firmware/dome</code></td>
-<td>board A2 (DB-1), on the dome</td>
-<td>Shutter drive, AS5600 position with hall and limit re-zeroing, battery monitor, dome E-stop, maintenance switch, and the dome's own safety rules</td>
+<td>Board A2 (DB-1), on the dome</td>
+<td>Shutter drive, AS5600 position with hall and limit re-zeroing, battery monitor, dome E-stop, maintenance switch, the dome's own safety rules</td>
 </tr>
 <tr>
-<td><code>ui/index.html</code></td>
-<td>any browser</td>
-<td>The control screen. The wall board serves it; so does the simulator</td>
+<td><code>sim/server.py</code>, <code>sim/sky.py</code></td>
+<td>Observatory PC</td>
+<td>The dome service: the console, telescope slaving, true-north calibration; ASCOM Alpaca Dome 0. Python standard library only</td>
 </tr>
 <tr>
-<td><code>sim/</code></td>
-<td>a PC</td>
-<td>The model of the dome plus the real control code, with the same web and Alpaca interface as the wall board</td>
+<td><code>ui/console.html</code></td>
+<td>Any browser</td>
+<td>The dome console</td>
+</tr>
+<tr>
+<td><code>sim/domesim.cpp</code></td>
+<td>Observatory PC</td>
+<td>The dome model with the real control code, used in place of the hardware</td>
 </tr>
 </tbody>
 </table>
-<p>Both firmware projects build with PlatformIO for the ESP32-WROOM-32E. Checked on 28 Dec 2026: the wall firmware uses 68 % of flash and the dome firmware 59 %. <strong>They have not yet run on the real boards.</strong> Commission them with the chains off first, as section 8 of the build manual says.</p>
-<h2 id="the-control-screen">The control screen</h2>
-<p><img alt="Rain arrives while drive 2 has failed: the shutter closes and the dome heads for park on two drives" src="/software/control-rain-fault.png" /></p>
-<p>The screen shows:</p>
-<ul>
-<li>the slit azimuth on a dial (click it to slew), with the target, park and home marks;</li>
-<li>the shutter position, drawn as the two panels on their arcs;</li>
-<li>the three drive units and the torque each one carries;</li>
-<li>the dome battery and whether it is charging;</li>
-<li>the key position, the radio link, rain and both E-stops;</li>
-<li>a log of everything the controller decided.</li>
-</ul>
-<p>It works on a phone:</p>
-<p><img alt="On a phone" src="/software/control-phone.png" /></p>
+<p>Both firmware projects build with PlatformIO for the ESP32-WROOM-32E (wall 69 % of flash, dome 59 %). Commission them on the real boards with the chains off first, as the build manual's commissioning section says.</p>
+<h2 id="the-dome-console">The dome console</h2>
+<p>The console has seven pages, in a sidebar on a computer and an icon bar on a phone.</p>
+<table>
+<thead>
+<tr>
+<th>Page</th>
+<th>What it is for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Control</td>
+<td>The azimuth dial (click to slew), the two shutter panels on their arcs, the battery and the three drive units</td>
+</tr>
+<tr>
+<td>Telescope slaving</td>
+<td>The mount's position, where its beam meets the dome, how much of the beam is clear, and slaving on or off with its deadband and look-ahead</td>
+</tr>
+<tr>
+<td>True north</td>
+<td>Star, sun and landmark sightings, their scatter, and the correction to apply</td>
+</tr>
+<tr>
+<td>Training</td>
+<td>The setup sequence, the ring training and park learning, with their results</td>
+</tr>
+<tr>
+<td>Direction sensor</td>
+<td>The four index strips on a ring map, each strip's passes, and the drift at every pass</td>
+</tr>
+<tr>
+<td>Events</td>
+<td>Everything the controller decided</td>
+</tr>
+<tr>
+<td>Simulator</td>
+<td>Weather, faults, the door key, clocks, and what the simulator knows that the controller does not</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="True north: four star sightings and one sun sighting, with the correction ready to apply" src="/software/console-north.png" /></p>
+<h3 id="slaving-to-the-telescope">Slaving to the telescope</h3>
+<p>The slit has to sit over the spot where the telescope's beam reaches the dome, not at the telescope's azimuth. The EQ8-R's axes cross 238 mm north of the dome centre and the tube sits 416 mm from them, so the two azimuths differ by tens of degrees near the meridian and the zenith, and swap sides at a meridian flip. The service computes the slit azimuth from the mount's RA, Dec and pier side every 0.2 s. It moves the dome when the slit is more than the deadband (2°) from the beam, or when any of the 356 mm beam would be clipped. It aims halfway between the beam's position now and its position after the look-ahead time (120 s), and during a slew it sends the dome to where the beam will be.</p>
+<p>With a real mount the service only reads the telescope, through ASCOM Alpaca; CRITO does the pointing.</p>
+<h3 id="training-true-north-and-park">Training, true north and park</h3>
+<p><img alt="Training: the setup sequence and the measured ring" src="/software/console-training.png" /></p>
+<ol>
+<li><strong>Find azimuth:</strong> the dome turns until an index strip passes the sensor, within 90°.</li>
+<li><strong>Train the ring:</strong> two turns each way, about 11 minutes. It measures counts per real turn, the strip map and the hall sensor's lag.</li>
+<li><strong>True north:</strong> three or four sightings of plate-solved stars (by eye, or by the slit-edge method, ±0.05°), the sun's patch of light through the slit, or a surveyed landmark. The console fits one correction and syncs the dome.</li>
+<li><strong>Learn park:</strong> the dome creeps across the charging contacts both ways and parks on their middle.</li>
+<li><strong>Slave and check:</strong> slave to the telescope and watch the drift log for a night.</li>
+</ol>
+<h3 id="the-direction-sensor">The direction sensor</h3>
+<p><img alt="The four index strips on the ring, and the drift corrected at each pass" src="/software/console-sensors.png" /></p>
+<p>Four magnet strips of different lengths pass one hall sensor. The controller tells them apart by length and uses each one's middle as an exact position, so after a power cut it knows its true azimuth within 90° of turning. Every pass checks the encoder: under 0.15° it corrects silently; over 1° it raises a drift alarm.</p>
 <h2 id="for-crito-and-other-programs-ascom-alpaca">For CRITO and other programs: ASCOM Alpaca</h2>
-<p>The wall board is an <strong>ASCOM Alpaca Dome, device 0</strong>. It answers Alpaca discovery on UDP port 32227, so CRITO, NINA, Voyager or ASCOM Remote find it on the network with no driver to install.</p>
+<p>The dome service and the wall board are both an <strong>ASCOM Alpaca Dome, device 0</strong>, and answer Alpaca discovery on UDP port 32227, so CRITO, NINA, Voyager or ASCOM Remote find them with no driver to install.</p>
 <ul>
-<li>It can slew to an azimuth, sync, find home, park and set the park position.</li>
-<li>It can open and close the shutter, and abort.</li>
-<li>It reports azimuth, at-home and at-park, shutter state and slewing.</li>
-<li>Commands are accepted only with the key in REMOTE and no E-stop pressed. Closing is always allowed. Opening is refused in rain, with a low dome battery, or without the radio link.</li>
+<li>Slew, sync, find home, park, set park, open, close and abort.</li>
+<li>Azimuth, at-home, at-park, shutter state, slewing.</li>
+<li><code>Slaved = true</code> hands the dome to the service's slaving.</li>
+<li>Actions <code>iub:train</code>, <code>iub:learnpark</code>, <code>iub:clearalarm</code> and <code>iub:status</code>.</li>
+<li>Commands are accepted only with the key in REMOTE and no E-stop pressed. Closing is always allowed; opening is refused in rain, with a low dome battery or without the radio link.</li>
 </ul>
-<h2 id="what-it-does-on-its-own">What it does on its own</h2>
+<h2 id="what-the-controllers-do-on-their-own">What the controllers do on their own</h2>
 <table>
 <thead>
 <tr>
@@ -88,31 +142,39 @@
 </tr>
 <tr>
 <td>Radio link lost for 60 s</td>
-<td>The dome board closes the shutter by itself, even if the wall board, the PC and the network are all dead</td>
+<td>The dome board closes the shutter by itself, even if the wall board, the PC and the network are down</td>
 </tr>
 <tr>
 <td>Dome battery below 24.0 V</td>
 <td>Shutter closes and will not open</td>
 </tr>
 <tr>
-<td>One of the three dome drives dies</td>
-<td>Its slip clutch lets the other two carry on at 4°/s; the controller flags the high current and the fault lamp lights</td>
+<td>One of the three dome drives fails</td>
+<td>Its slip clutch lets the other two carry on at 4°/s; the high current is flagged and the fault lamp lights</td>
 </tr>
 <tr>
 <td>Dome jammed</td>
 <td>No movement for 3 s: drives stop, fault lamp on</td>
 </tr>
 <tr>
-<td>E-stop (control box or CASSA room)</td>
+<td>Chain jumps a tooth on the encoder idler</td>
+<td>Corrected at the next index strip; drift alarm</td>
+</tr>
+<tr>
+<td>Power cut</td>
+<td>Azimuth found again at the first index strip</td>
+</tr>
+<tr>
+<td>E-stop (box or CASSA room)</td>
 <td>K1 drops the drive power in hardware; the shutter is stopped by radio; nothing restarts on release</td>
 </tr>
 <tr>
-<td>Dome E-stop (on the shutter controller)</td>
+<td>Dome E-stop</td>
 <td>Cuts the shutter driver's enables in hardware</td>
 </tr>
 <tr>
 <td>Shutter encoder slips</td>
-<td>The 30° and 60° hall switches and the limit switches correct the position as the shutter passes them</td>
+<td>The 30° and 60° halls and the limit switches correct it</td>
 </tr>
 <tr>
 <td>Parked</td>
@@ -121,24 +183,29 @@
 </tbody>
 </table>
 <h2 id="tested-in-the-simulator">Tested in the simulator</h2>
-<p><code>make test</code> runs the real control code against the dome model through 11 scenarios. All <strong>32 checks pass</strong>:</p>
+<p><code>make test</code> runs the real control code against the dome model through 12 scenarios; all <strong>48 checks pass</strong>:</p>
 <ol>
-<li>Find home, then slew the short way round (10° to 350° goes through 0°, 20° in under 12 s, stops within 0.4°).</li>
-<li>Open and close the shutter from the PC (opens in 45–75 s).</li>
-<li>Rain while open (closed within 70 s, dome parked, charging, re-opening blocked for 10 minutes).</li>
-<li>Radio link lost while open (the dome closes by itself after 60 s).</li>
-<li>Low dome battery (opening refused).</li>
-<li>E-stop while slewing and while the shutter moves (both stop; nothing restarts on release).</li>
-<li>Key switch modes (OFF and LOCAL refuse the PC; LOCAL buttons are hold-to-run).</li>
-<li>One drive unit dies mid-slew (slew completes, fault flagged, the next 60° slew takes under 25 s).</li>
-<li>Shutter encoder slips 3° (corrected to under 0.5° at the 30° hall).</li>
-<li>Wall board dead (the dome still closes).</li>
-<li>Jammed dome (stall detected, drives off).</li>
+<li>Find home, then slew the short way round.</li>
+<li>Open and close the shutter from the PC.</li>
+<li>Rain while open: closed, parked, charging, re-opening blocked for 10 minutes.</li>
+<li>Radio link lost while open: the dome closes by itself after 60 s.</li>
+<li>Low dome battery: opening refused.</li>
+<li>E-stop while slewing and while the shutter moves: both stop; nothing restarts on release.</li>
+<li>Key switch modes.</li>
+<li>One drive unit dies mid-slew: the slew completes and the fault is flagged.</li>
+<li>Shutter encoder slips 3°: corrected at the 30° hall.</li>
+<li>Wall board dead: the dome still closes.</li>
+<li>Jammed dome: stall detected, drives off.</li>
+<li>A dome as built (north 2.85° off, chain 0.21 % long, strips misplaced, sensor lag): azimuth from the nearest strip, training within 3 counts per turn, north to 0.03°, a 0.1° nudge, park learning, a chain jump caught and corrected, and true azimuth back within 45 s after a power cut.</li>
 </ol>
+<p>The whole setup was also run through the console against the simulator: after training, four star sightings and one sun sighting, the dome read within 0.1° of its true azimuth and the beam stayed 100 % clear while slaved.</p>
 <h2 id="try-it-on-a-pc">Try it on a PC</h2>
 <p>You need a C++ compiler and Python 3; nothing else.</p>
 <p><code>git clone https://github.com/shahal-dev/dome
 cd dome/software
-make test     # expect: 32 passed, 0 failed
+make test     # expect: 48 passed, 0 failed
 make run      # then open http://localhost:11111</code></p>
-<p>The simulator panel on the screen can make it rain, cut the radio link, press either E-stop, turn the key, kill a drive unit or flatten the battery. The clock runs at 1×, 10× or 30×.</p></article></div></main><footer class="site">IUB CORE — a 2.3 m rotating dome observatory for CASSA, Independent University, Bangladesh. Design by Md. Shahadat Hossain Shahal. Loads and sizes here are engineering estimates; have a qualified structural engineer check the design before it is built.</footer></body></html>
+<p>The simulator starts the dome as a new installation really is: true north 2.85° off, the chain 0.21 % longer than drawn, and the magnet strips up to 0.7° from their drawn places. Work through the Training page in order and watch the Simulator page's errors go to zero. <code>python3 sim/server.py --speed 30</code> runs everything 30 times faster.</p>
+<p>With the real dome, the same service runs on the observatory PC:</p>
+<p><code>python3 sim/server.py --dome http://iubcore-dome.local --telescope http://&lt;CRITO or ASCOM Remote host&gt;:&lt;port&gt;/0</code></p>
+<p><img alt="On a phone" src="/software/console-phone.png" /></p></article></div></main><footer class="site">IUB CORE — a 2.3 m rotating dome observatory for CASSA, Independent University, Bangladesh. Design by Md. Shahadat Hossain Shahal. Loads and sizes here are engineering estimates; have a qualified structural engineer check the design before it is built.</footer><script src="/pdfview.js" defer></script></body></html>

@@ -172,7 +172,7 @@ svg text{font-family:ui-sans-serif,system-ui,sans-serif}
         </div>
         <div class="card">
           <h2>Why the slit is not at the telescope's azimuth</h2>
-          <div class="note">The EQ8-R's axes cross at the dome's centre, but the tube sits <b>416 mm</b> to one side of that point, along the declination axis.
+          <div class="note">The EQ8-R's axes cross <b>238 mm</b> north of the dome's centre, and the tube sits <b>416 mm</b> to one side of that point, along the declination axis.
             The slit has to be over the spot where the tube's beam reaches the dome, which can be <b>tens of degrees</b> from the telescope's own azimuth near the meridian and the zenith,
             and it changes when the mount flips. Right now the difference is <b id="gemDiff">—</b>.
             The service works it out from the mount's RA, Dec and pier side every 0.2 s, and moves the dome when the slit drifts more than the deadband from centre, or when any part of the 356 mm beam would be clipped.
@@ -479,7 +479,7 @@ function vSlaving() {
   // telescope: tube from its offset origin along the pointing, projected; beam hit point
   const alt = m.alt * D, az = m.az * D, p = [Math.cos(alt) * Math.sin(az), Math.cos(alt) * Math.cos(az), Math.sin(alt)];
   const lat = o.site.lat * D, pole = [0, Math.cos(lat), Math.sin(lat)];
-  let u = [pole[1] * p[2] - pole[2] * p[1], pole[2] * p[0] - pole[0] * p[2], pole[0] * p[1] - pole[1] * p[0]]; const un = Math.hypot(...u) || 1; u = u.map(x => x / un * (m.side === 0 ? 1 : -1) * g.tube_off * 1000);
+  let u = [pole[1] * p[2] - pole[2] * p[1], pole[2] * p[0] - pole[0] * p[2], pole[0] * p[1] - pole[1] * p[0]]; const un = Math.hypot(...u) || 1; u = u.map(x => x / un * (m.side === 0 ? 1 : -1) * g.tube_off * 1000); u[1] += g.axes_north * 1000;
   const tx = (v) => [v[0], -v[1]];
   const o0 = tx(u), front = tx([u[0] + p[0] * 500, u[1] + p[1] * 500]), back = tx([u[0] - p[0] * 290, u[1] - p[1] * 290]);
   const b2 = u[0] * p[0] + u[1] * p[1] + u[2] * p[2], c2 = u[0] ** 2 + u[1] ** 2 + u[2] ** 2 - Rm * Rm, tt = -b2 + Math.sqrt(b2 * b2 - c2);

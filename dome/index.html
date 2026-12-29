@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Explore the dome in 3D</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><script>window.__EXPLORE__ = true;</script>
-<meta name="claude:search" content="An animated 3D walkthrough of a 2.3 m rotating dome observatory being assembled part by part, from rooftop base plates to the shutter. It then shows the rotation rollers, the two-panel shutter opening and a cutaway, with chapter controls, x-ray and free camera. Includes a rendered film, a build-order table, mechanism notes and open items.">
+<meta name="claude:search" content="An animated 3D walkthrough of a 2.3 m rotating dome observatory being assembled part by part, from rooftop base plates to the shutter. It then shows the rotation rollers, the two-panel shutter opening and a cutaway, with chapter controls, x-ray and free camera. Includes a build-order table, the mechanisms and the key figures.">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -190,7 +190,7 @@ nav.site .burger{display:none;background:none;border:1px solid #26314f;color:#e8
 </style>
 </head>
 <body>
-<nav class="site"><a class="logo" href="/"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><path d="M4 22a12 12 0 0 1 24 0z" fill="#e8ecf5"/><rect x="14" y="9" width="4" height="13" fill="#0b1020"/><rect x="3" y="22" width="26" height="6" rx="1" fill="#f2a93b"/></svg>IUB CORE</a><button class="burger" onclick="this.parentNode.classList.toggle('open')" aria-label="Menu">☰</button><div class="links"><a href="/">Home</a><a href="/dome/" class=on>Explore 3D</a><a href="/parts/">Parts</a><a href="/manual/">Build manual</a><a href="/wiring/">Wiring</a><a href="/software/">Software</a><a href="/checks/">Checks</a><a href="/feasibility/">Feasibility</a><a href="/drawings/">Drawings</a><a href="/downloads/">Downloads</a></div></nav>
+<nav class="site"><a class="logo" href="/"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><path d="M4 22a12 12 0 0 1 24 0z" fill="#e8ecf5"/><rect x="14" y="9" width="4" height="13" fill="#0b1020"/><rect x="3" y="22" width="26" height="6" rx="1" fill="#f2a93b"/></svg>IUB CORE</a><button class="burger" onclick="this.parentNode.classList.toggle('open')" aria-label="Menu">☰</button><div class="links"><a href="/">Home</a><a href="/dome/" class=on>Explore 3D</a><a href="/parts/">Parts</a><a href="/manual/">Manual</a><a href="/wiring/">Wiring</a><a href="/software/">Software</a><a href="/checks/">Checks</a><a href="/feasibility/">Design review</a><a href="/drawings/">Drawings</a><a href="/downloads/">Documents</a></div></nav>
 <div class="wrap"><h1 style="font-size:22px;margin:16px 0 4px">The dome in 3D</h1><p style="margin:0 0 12px;color:var(--mute)">Drag to orbit, scroll to zoom, right-drag to pan. Step the timeline back and forth to add the parts in build order (← → keys work too). At the end the control room takes over: point the telescope, turn the dome, open the shutter.</p>
   <div class="stage">
     <div>
@@ -210,7 +210,7 @@ nav.site .burger{display:none;background:none;border:1px solid #26314f;color:#e8
         <button id="cut" title="Cut the building in half">Cutaway</button>
         <button id="free" title="Drag to look around yourself">Free camera</button>
         <button id="live" title="Drive the dome, shutter and telescope yourself">Control room</button>
-        <button id="look" class="on" title="Bloom, reflections, light shafts and colour grade. Turn off on slow devices.">Cinematic</button>
+        <button id="look" style="display:none"></button>
       </div>
       <div class="card live" id="liveCard" style="display:none">
         <h3>Control room</h3>
@@ -232,7 +232,7 @@ nav.site .burger{display:none;background:none;border:1px solid #26314f;color:#e8
       </div>
       <div class="legend">
         <span style="--c:#e9e9e2">Profile sheet</span><span style="--c:#4b5160">MS steel frame</span><span style="--c:#d77a1c">PU load rollers</span>
-        <span style="--c:#e8e2c8">Nylon wheels</span><span style="--c:#24426d">Pier</span><span style="--c:#f29e1f">Drive units</span><span style="--c:#2e4d73">Motors</span><span style="--c:#1f1f21">Roller chain</span><span style="--c:#1f7350">Battery</span><span style="--c:#ff7a18">Upper drive chain</span><span style="--c:#34d27a">Its sprockets</span><span style="--c:#e02020">Slip clutches</span><span style="--c:#1f7bff">Arm that pulls it</span><span style="--c:#d9c98a">Insulation</span>
+        <span style="--c:#e8e2c8">Acetal wheels</span><span style="--c:#24426d">Pier</span><span style="--c:#f29e1f">Drive units</span><span style="--c:#2e4d73">Motors</span><span style="--c:#1f1f21">Roller chain</span><span style="--c:#1f7350">Battery</span><span style="--c:#ff7a18">Upper drive chain</span><span style="--c:#34d27a">Its sprockets</span><span style="--c:#e02020">Slip clutches</span><span style="--c:#1f7bff">Arm that pulls it</span><span style="--c:#d9c98a">Insulation</span>
       </div>
     </div>
     <aside class="side">
@@ -242,19 +242,6 @@ nav.site .burger{display:none;background:none;border:1px solid #26314f;color:#e8
     </aside>
   </div>
 
-  <section>
-    <h2>What changed in revision C (28 Dec 2026)</h2>
-<div class="grid2" style="margin-bottom:28px">
-<div class="card"><h3>One shutter drive, no hole in the dome</h3><p>The 2:1 coupling (design A) is gone. The motor drives an upper cross shaft through an
-11:19 chain step; that shaft crosses the slit lane under the parked panels and leaves through the two vertical slit flanges in sealed flange
-bearings, so the skin has no opening. Each panel is clamped to its chain at three links, not one.</p></div>
-<div class="card"><h3>Three dome drives, insulation, safety</h3><p>Three gearmotors 120° apart, each behind a slip clutch: any two turn the dome at
-4°/s. A ring-chain encoder keeps the azimuth true. Foil-faced foam lines the wall, door, dome and floor. Key switch and lamps on the door;
-control box with E-stop inside; a second E-stop in the CASSA room; a backup battery for the controls.</p></div>
-</div><h2>Film</h2>
-    <video id="film" controls preload="metadata" poster="/dome/poster.jpg" src="/dome/IUB-CORE-dome-build.mp4"></video>
-    <p class="note">The build sequence as a rendered film, 1920 × 1080. It was rendered on 23 Dec 2026, before the revision C (28 Dec: one geared shutter drive, three dome drives, insulation), so many parts differ from the 3D model above.</p>
-  </section>
 
   <section>
     <h2>How it goes together</h2>
@@ -265,47 +252,47 @@ control box with E-stop inside; a second E-stop in the CASSA room; a backup batt
     <h2>The mechanisms</h2>
     <div class="grid2">
       <div class="card"><h3>Rotation</h3>
-        <p>The dome sits on a rolled 75×40 channel ring, web down, flanges up. Twelve Ø75 PU load rollers carry it. Their axles point at the dome centre, so each wheel rolls along the ring. Six Ø50 nylon guide rollers on vertical axles bear on the inner flange and keep the dome centred. Four hook-shaped clips hang under the curb with a 6 mm gap against wind uplift.</p>
-        <p><b>Drive:</b> an 08B roller chain is fixed round the inside of the ring's inner flange and acts as a rack. A gearmotor on a wall post turns a 13-tooth sprocket in it. It can't slip, so the encoder count stays true. A home sensor and two spring charging contacts sit at the park position, with the slit to the front.</p></div>
+        <p>The dome stands on a fabricated channel ring: a 6 mm plate web, plasma-cut in four segments, with rolled 40 × 6 flanges welded on. Twelve Ø75 PU load rollers carry it, each axle pointing at the dome centre so the wheel rolls true. Six Ø60 nylon guide rollers on slotted adjusters bear on the inner flange and keep it centred. Twelve hook clips run 6 mm under the curb against uplift, and four storm pins lock the dome at park before a cyclone.</p>
+        <p><b>Drive:</b> 540 links of 08B roller chain on a shim strip round the ring form the rack. Three worm gearmotors on the wall, at 82°, 202° and 322°, each drive a 13-tooth sprocket through a slip clutch set to 9.7 N·m. Any two turn the dome at 4°/s; a failed unit locks and its clutch slips. Each unit sits on a sprung pivot plate with a red hand-release lever, so the dome can be pushed by hand.</p></div>
+      <div class="card"><h3>Knowing where the dome points</h3>
+        <p>A free idler in the ring chain carries a 600-pulse encoder: about 99,700 counts per turn, unaffected by the clutches. Four strips of magnets (8, 16, 24 and 32 mm long) sit about 90° apart on the skirt and pass one hall sensor on the wall. The controller tells the strips apart by their length and uses each one's middle as an exact position.</p>
+        <p>After a power cut it knows its true azimuth within 90° of turning. Each pass also checks the encoder and corrects it; a jump of more than 1° raises an alarm. Training measures the chain and the strips; a star, sun or landmark sighting fixes true north once at setup.</p></div>
       <div class="card"><h3>Shutter</h3>
-        <p>The 600 mm slit is open to the sky from the sill (EL 1,660) to 361 mm past the zenith. The cut-out in the dome runs on to 32.7° past the zenith. That last part is the lane for the drive arms, and the parked panels always cover it.</p>
-        <p><b>Opening:</b> the chain drive pulls the lower panel (800 wide, R 1,290) up the upstands. The same motor turns an upper cross shaft through an 11:19 chain step; that shaft drives a fixed chain loop each side, outside the skin, which pulls the upper panel (940 wide, R 1,335, 68.5° long) at exactly half the lower panel's speed. Both panels move at once and arrive together at park, 19.4° past the zenith. <b>Closing</b> is the same motion in reverse. The shaft leaves the slit through the vertical flanges in sealed bearings: the dome skin has no opening.</p></div>
-      <div class="card"><h3>Shutter drive — all inside</h3>
-        <p>An 08B chain loop runs along the inside edge of each slit arch on UHMW guides, from an idler near the sill to a drive sprocket at the back of the slit. One self-locking worm gearmotor sits on the shaft that joins the two rear sprockets, inside the dome, with a torque arm to the arch. It moved there from under the sill because a 0.6 m telescope swings through that space.</p>
-        <p>Each side of the lower panel has a drive arm that reaches down into the slit and clamps to its chain. Driving both sides stops the panel from twisting. The upper panel has no motor of its own. Limit switches at both ends of the arm's travel stop the motor.</p>
-        <p><b>Power:</b> a 24 V LiFePO4 battery rides on a shelf at the back of the ring, more than 900 mm from the telescope's axes. It charges through the contacts whenever the dome is parked, as Pulsar and NexDome domes do.</p></div>
+        <p>The slit is 640 mm between its upstands and 628 mm clear between the chain channels. It opens from the sill at EL 1,660 to 19.4° past the zenith. Two panels close it: the lower panel (800 wide) rides on the upstands, the upper panel (940 wide, 68.5° long) on rails outside them.</p>
+        <p><b>Opening:</b> one worm gearmotor at the back of the slit turns a chain loop along each side, which pulls the lower panel. An 11:19 chain step turns an upper cross shaft that drives a second chain loop each side, outside the skin, which pulls the upper panel. The tooth counts make it move exactly half as far, so both panels arrive at park together. The cross shaft leaves the slit through the upstands in sealed flange bearings: the skin has no opening.</p></div>
+      <div class="card"><h3>Shutter drive details</h3>
+        <p>Each chain loop runs in a captive channel of two 4 mm steel cheeks and rolls on free idler sprockets every 7°, so it never slides on a guide. Each panel is clamped to its chain by a saddle bolted to three attachment links (six M5 bolts), with a safety factor of 9.4 at motor stall.</p>
+        <p>An absolute magnetic encoder on the half shaft gives the shutter position; hall sensors at 30° and 60° and limit switches at both ends correct it. A hand crank on the motor tail shaft opens or closes the shutter without power.</p></div>
+      <div class="card"><h3>Power, control and safety</h3>
+        <p>The shutter runs from a 24 V 20 Ah LiFePO4 battery on the dome, about 13 days of normal use per charge, charged through contacts at park. Its controller closes the shutter by itself on rain, on 60 s without a message from the wall, or on low battery, even if the wall controller and the network are down.</p>
+        <p>The motor control box, with E-stop and hold-to-run buttons, is inside the wall, with a backup battery that runs the controls for about 56 hours. The door carries a key switch (OFF, LOCAL, REMOTE) and three lamps. A second E-stop is in the CASSA room next to the dome, and a third on the dome's own controller.</p></div>
+      <div class="card"><h3>Heat</h3>
+        <p>40 mm PIR board lines the wall, 25 mm foil-faced foam the dome and the door, and the floor is 25 mm XPS under plywood. On a 36 °C day the inside peaks at about 37 °C with the day fan running, against 43 °C uninsulated. At night the inner surfaces stay above the dew point, and cooling the room to 28 °C would take about 600 W instead of 2.7 kW.</p></div>
       <div class="card"><h3>Telescope</h3>
-        <p>Celestron EdgeHD 14: 356 mm aperture, f/11, a 787 mm tube 400 mm across, 21 kg. It sits on a Sky-Watcher EQ8-R Pro, a German equatorial mount for 50 kg, set to 23.8° latitude. Behind the tube: a motorised SCT focuser that moves the camera (not the mirror), a filter wheel and a ToupTek full-frame camera.</p>
-        <p>The pier stands on the dome centre. The mount's axes then cross 238 mm north of it, at EL 1,500. The tube is clamped where it balances, and the stock pair of 10 kg weights sits about 0.5 m out on the bar. Everything swings within about 0.8 m of the axes. Swept over the whole sky, the telescope clears the dome, shutter drive and battery.</p>
-        <p class="note">The mount's housing sizes, the pivot height and the focuser and filter-wheel bodies are estimates from photos. Confirm the EQ8-R Pro pier-adapter drawing before the pier is cut. The PlaneWave CDK600 version is kept separately.</p></div>
-      <div class="card"><h3>Sizing (preliminary)</h3>
-        <p>Both panels together ≈ 33 kg (estimate, weigh when built). On the back slope that is ≈ 320 N in the chain, ≈ 8.5 N·m at a 13-tooth sprocket. Use a 24 V worm gearmotor of ≥ 20 N·m at ~15 rpm: the shutter opens in about 50 s.</p>
-        <p>Rotating dome ≈ 250 kg (estimate). Rolling and guide friction ≈ 100–150 N, ≈ 4 N·m at the sprocket. Use a gearmotor of ≥ 10 N·m at ~25 rpm: one full turn in about 90 s.</p>
-        <p class="note">These are first estimates for choosing motors, not checked designs.</p></div>
-      <div class="card"><h3>Key dimensions</h3>
+        <p>Celestron EdgeHD 14: 356 mm aperture, f/11, a 787 mm tube 400 mm across. It sits on a Sky-Watcher EQ8-R Pro set to 23.8° latitude. Behind the tube: a motorised focuser, a filter wheel and a ToupTek full-frame camera.</p>
+        <p>The pier stands on the dome centre and never touches the building; the mount's axes cross 238 mm north of the centre at EL 1,500, with the tube 416 mm from them. Over the whole sky the telescope clears the dome by at least 133 mm.</p></div>
+      <div class="card"><h3>Key figures</h3>
         <div class="kv">
-          <div>Dome</div><div>Hemisphere R 1,150 (Ø 2.30 m)</div>
-          <div>Wall</div><div>1,500 high, 12 posts SHS 40×40×2.5</div>
-          <div>Total height</div><div>≈ 2.65 m above the roof slab</div>
-          <div>Slit</div><div>600 wide, sill at EL 1,660; open to 361 mm past zenith; cut-out to 32.7°</div>
+          <div>Dome</div><div>Hemisphere R 1,150 (Ø 2.30 m), total height ≈ 2.65 m above the roof</div>
+          <div>Wall</div><div>12 posts SHS 40 × 40 × 2.5, X-braced in five bays</div>
           <div>Door</div><div>1,000 × 1,300, curved, opens outward</div>
-          <div>Cladding</div><div>Colour-coated trapezoidal profile sheet 0.47 mm, ribs vertical</div>
-          <div>Fixing</div><div>Rooftop: steel expansion / chemical anchors, no plastic plugs</div>
-          <div>Steel + sheet</div><div>≈ 600 kg (from the parts list)</div>
+          <div>Rotating mass</div><div>≈ 443 kg; needs 210 N·m at the ring to turn, 334 N·m design</div>
+          <div>Each drive unit</div><div>459 N·m at the ring (58 W, 27 rpm); any two suffice</div>
+          <div>Storm hold</div><div>1,203 N·m held at the ring against 179 N·m of wind</div>
+          <div>Shutter</div><div>Opens in about 50 s; 1,758 N in the chain at motor stall</div>
+          <div>Cladding</div><div>Colour-coated profile sheet 0.47 mm (wall), 0.5 mm flat-sheet gores (dome)</div>
         </div></div>
     </div>
   </section>
 
   <section>
-    <h2>Still open</h2>
-    <div class="card"><table id="open"><thead><tr><th>Item</th><th>Status</th><th>Note</th></tr></thead><tbody>
-      <tr><td>Motor models and gear ratios</td><td><span class="pill conf">To confirm</span></td><td>Sizing above is preliminary; weigh the panels and the dome when built.</td></tr>
-      <tr><td>Geared upper-panel drive</td><td><span class="pill conf">To confirm</span></td><td>Modelled and clearance-checked through the full travel. Build a full-size mock-up of one side and set the chain tensions before cutting steel.</td></tr>
-      <tr><td>Rain seal between panels and upstands</td><td><span class="pill conf">To confirm</span></td><td>The wheels now run on UHMW wear caps on the upstands; the seal moves to brush strips inside the panel skirts.</td></tr>
-      <tr><td>Dome skin method</td><td><span class="pill open">Open</span></td><td>Model shows factory-curved profile-sheet strips; a faceted dome or plain GP sheet are the alternatives.</td></tr>
-      <tr><td>Wall post length</td><td><span class="pill cor">Correction</span></td><td>1,359.5 mm, not 1,379, to suit the roller stack.</td></tr>
-      <tr><td>Shutter wheel size</td><td><span class="pill conf">To confirm</span></td><td>Ø40 in the model; Ø19 on the drawings is too small.</td></tr>
-      <tr><td>Pier position and mount adapter</td><td><span class="pill conf">To confirm</span></td><td>Pier on the dome centre, top EL 1,250, from estimated EQ8-R Pro dimensions. Get the pier-adapter drawing; set the room's north before setting out the pier.</td></tr>
+    <h2>To confirm before construction</h2>
+    <div class="card"><table id="open"><thead><tr><th>Item</th><th>How</th></tr></thead><tbody>
+      <tr><td>Roof slab, anchors and storm loads</td><td>Structural engineer's sign-off on the slab under the 12 base plates and the pier, the bonded anchors, and the hold-down clips.</td></tr>
+      <tr><td>Mount adapter and pier height</td><td>Get Sky-Watcher's EQ8-R Pro pier-adapter drawing before the pier top is cut.</td></tr>
+      <tr><td>Shutter drive</td><td>Build one side full size on the workshop floor and run it before the dome steel is cut.</td></tr>
+      <tr><td>Ring roundness</td><td>Lay out the rotating ring on the floor and set the rollers to it (±3 mm).</td></tr>
+      <tr><td>Masses</td><td>Weigh the panels and the finished dome; the drive sizes carry about 60 % margin.</td></tr>
     </tbody></table></div>
   </section>
 </div>
@@ -349,8 +336,8 @@ const STEPS = [
  {k:"Build 6", t:"Profile sheet walls", ids:"C-01 · C-11 · C-12 · C-13", parts:["drip_flashing","cladding","closures","jamb_flashing","vent_inlets","vent_fan","wall_insulation","wall_liner"], d:"Insulation (yellow): 40 mm foil-faced PIR boards fill every bay between the posts behind the cladding, with a 0.4 mm GP liner inside. With the dome insulation and a day fan this keeps the inside about 6 °C cooler on a 36 °C day, and stops dew forming on the inside at night. Colour-coated trapezoidal sheet, ribs vertical, 37 ribs around. Foam closures seal the ribs at top and bottom."},
  {k:"Build 7", t:"Curved door", ids:"C-02 … C-09", parts:["door_frame","door_stiles","door_skin","hinges","door_hasp","door_sweep","door_insulation","door_station","door_key_switch","door_pilot_lamps","door_cable_loop"], d:"The door follows the wall's curve, is clad in the same sheet, is lined with 25 mm PIR, and swings outward on three hinges. Outside, by the hinges, an IP65 door station holds the key switch (OFF / LOCAL / REMOTE) and the three lamps (power, local, fault); its cable crosses in a loop at the hinges."},
  {k:"Build 8", t:"Load and guide rollers", ids:"D-01 … D-06", parts:["roller_brackets","roller_axles","roller_*","guide_brackets","guide_eccentrics","guide_roller_*"], d:"12 Ø75 PU rollers with their axles pointing at the dome centre, so each one rolls along the ring. 6 Ø60 guide rollers keep the dome centred. Their 12 mm brackets hang from the curb below the hold-down clips' path; each roller's axle sits in a slotted tab to set it to the ring."},
- {k:"Build 9", t:"Rotating ring and its chain", ids:"E-01 · D-07 · L-01", parts:["base_ring_rot","ring_splices","hold_downs","ring_chain_shim","ring_chain","ring_chain_rollers_a","ring_chain_rollers_b","charge_shoes","home_magnet"], d:"Fabricated channel: a 6 mm plate web plasma-cut in four segments with two rolled 40×6 flats welded on as flanges (a channel can't be rolled this way locally). 540 links of 08B chain on a 2.6 mm shim strip form the drive rack. Twelve hook clips under the curb hold the dome down; four storm pins lock it in place in a storm."},
- {k:"Build 10", t:"Dome drive: three units", ids:"L-01 · L-02 · L-08 · M-01", parts:["az_bracket","az_pivot","az_spring","az_gearbox","az_motor","az_sprocket","az_clutches","az_encoder_idler","az_encoder","home_sensor","charge_posts","earth_brush","storm_lock_blocks","storm_lock_pins","az_release_lever","az_release_latch","control_box","estop","control_panel_*","rain_sensor","ups_battery_box","control_cable_tray","remote_estop","remote_estop_station","remote_estop_conduit"], d:"Three identical worm gearmotors, 120° apart, each on a sprung pivot plate with a red hand-release lever. Each 13-tooth sprocket drives the ring chain through a red slip clutch set to 9.7 N·m. If one unit dies, its worm locks and its clutch slips, and the other two still turn the dome at 4°/s. A free idler in the chain carries the azimuth encoder, so a slipping clutch never upsets the position. Inside the wall is the control box (E-stop and hold-to-run buttons) with the backup battery below it. A second E-stop sits in the CASSA room next door. Home sensor, charging contacts and earth brush sit at park; four storm-lock pins hold the dome down before a cyclone."},
+ {k:"Build 9", t:"Rotating ring and its chain", ids:"E-01 · D-07 · L-01", parts:["base_ring_rot","ring_splices","hold_downs","ring_chain_shim","ring_chain","ring_chain_rollers_a","ring_chain_rollers_b","charge_shoes","home_magnet"], d:"Fabricated channel: a 6 mm plate web plasma-cut in four segments with two rolled 40×6 flats welded on as flanges (a channel can't be rolled this way locally). 540 links of 08B chain on a 2.6 mm shim strip form the drive rack. Twelve hook clips under the curb hold the dome down; four storm pins lock it in place in a storm. Four strips of magnets on the skirt tell the controller where the dome points."},
+ {k:"Build 10", t:"Dome drive: three units", ids:"L-01 … L-05 · L-24 · L-25 · M-03", parts:["az_bracket","az_pivot","az_spring","az_gearbox","az_motor","az_sprocket","az_clutches","az_encoder_idler","az_encoder","home_sensor","charge_posts","earth_brush","storm_lock_blocks","storm_lock_pins","az_release_lever","az_release_latch","control_box","estop","control_panel_*","rain_sensor","ups_battery_box","control_cable_tray","remote_estop","remote_estop_station","remote_estop_conduit"], d:"Three identical worm gearmotors, 120° apart, each on a sprung pivot plate with a red hand-release lever. Each 13-tooth sprocket drives the ring chain through a red slip clutch set to 9.7 N·m. If one unit dies, its worm locks and its clutch slips, and the other two still turn the dome at 4°/s. A free idler in the chain carries the azimuth encoder, so a slipping clutch never upsets the position. Inside the wall is the control box (E-stop and hold-to-run buttons) with the backup battery below it. A second E-stop sits in the CASSA room next door. The index hall sensor sits on the curb; the charging contacts and earth brush sit at park; four storm-lock pins hold the dome down before a cyclone."},
  {k:"Build 11", t:"Slit arches and upstands", ids:"E-02 · E-03 · E-07", parts:["slit_arches","slit_flange_L","slit_flange_R","flange_splices","flange_seals","slit_end_dam","slit_end_cap","flange_keeper_lips","sill_beam","stops"], d:"Two arches frame the 600 mm slit. 120 mm upstands, plasma-cut from 6 mm plate in two pieces each, carry the lower panel's wheels on UHMW wear caps. A 25×5 lip along each one keeps the panel from lifting. A 5 mm end dam with a UHMW cap closes the slit across its rear end, so wind-driven rain can't run in from behind."},
  {k:"Build 12", t:"Dome ribs and mid ring", ids:"E-04 … E-06 · E-08", parts:["dome_ribs","gussets","mid_ring"], d:"Eight rolled ribs run from the base ring to the slit arches, braced by a ring at 45°."},
  {k:"Build 13", t:"Dome skin", ids:"F-01 · F-03", parts:["dome_skin_side_R","dome_skin_side_L","dome_skin_rear","dome_skin_front","gore_caps","rim_flashing","dome_insulation"], d:"25 mm foil-faced closed-cell foam is bonded under the skin in every bay between the ribs. 32 flat-sheet gores, each bent along its meridian, lapped and sealed with a cap strip over every seam. A rim flashing at the bottom carries rain out over the ring channel to drip outside the skirt. The slit cut-out runs 32.7° past the zenith."},
@@ -372,7 +359,7 @@ const M = {
   rot:  {t0: TB,       dur: 13, k:"Mechanism 1", t:"Turning the dome", ids:"D-01 … D-07 · L-01", d:"Three gearmotors on the wall drive 13-tooth sprockets in the roller chain fixed round the ring, each through a slip clutch. The ring rolls over 12 load rollers; 6 guide rollers keep it centred."},
   drv:  {t0: TB + 13,  dur: 9,  k:"Mechanism 2", t:"The shutter drive, inside", ids:"L-03 … L-07", d:"One worm gearmotor at the back of the slit turns a shaft through both rear sprockets, driving a chain loop along each side of the slit. The battery rides on the dome. (Telescope hidden here.)"},
   shut: {t0: TB + 22,  dur: 15, k:"Mechanism 3", t:"Opening the shutter", ids:"G · H · L-03", d:"The chain drive lifts the lower panel; an upper cross shaft geared 11:19 drives the outer chain loops, so the upper panel moves at half speed. Both slide back together and park behind the zenith."},
-  cut:  {t0: TB + 37,  dur: 9,  k:"Cutaway", t:"Inside the observatory", ids:"K · E · L", d:"The telescope rides on its own pier, clear of the building. The slit opens from the horizon to 18° past the zenith; the dome turns to follow the telescope."},
+  cut:  {t0: TB + 37,  dur: 9,  k:"Cutaway", t:"Inside the observatory", ids:"K · E · L", d:"The telescope rides on its own pier, clear of the building. The slit opens from 5° above the horizon to 19.4° past the zenith; the dome turns to follow the telescope."},
   close:{t0: TB + 46,  dur: 10, k:"Ready", t:"Closed and weather-tight", ids:"", d:"The telescope goes home: counterweight down, tube at the pole. Closing is the same motion in reverse; the gearing keeps both panels in step."},
 };
 const TEND = M.close.t0 + M.close.dur;
@@ -499,7 +486,7 @@ function addPart(name, mesh) {
 }
 
 /* ================= LOOK: procedural PBR, instancing, reflections, bloom, volumetrics, grading ================= */
-let LOOK = !new URLSearchParams(location.search).has("plain");
+let LOOK = new URLSearchParams(location.search).has("cinematic");
 // ---- procedural PBR surfaces: no UVs in the model, so surfaces are computed from object-space position in the shader
 const NOISE_GLSL = `
 float h3(vec3 p){ p = fract(p*0.3183099+0.1); p *= 17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
@@ -1340,7 +1327,7 @@ document.querySelectorAll("[data-warp]").forEach(b => b.addEventListener("click"
 document.getElementById("look").onclick = () => setLook(!LOOK);
 /* ---------------- load ---------------- */
 let ready = false;
-new GLTFLoader().load("/dome/IUB-CORE-dome.glb?v=9f83dfd1e1", gltf => {
+new GLTFLoader().load("/dome/IUB-CORE-dome.glb?v=2018655c41", gltf => {
   const meshes = [];
   gltf.scene.traverse(o => { if (o.isMesh) meshes.push(o); });
   for (const m of meshes) {

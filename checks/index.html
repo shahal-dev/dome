@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IUB CORE — Engineering checks</title><meta name="description" content="How every part of the IUB CORE dome was checked against the parts it touches, drives or powers: clearances, loads, heat, batteries and control logic.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css">
-</head><body><nav class="site"><a class="logo" href="/"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><path d="M4 22a12 12 0 0 1 24 0z" fill="#e8ecf5"/><rect x="14" y="9" width="4" height="13" fill="#0b1020"/><rect x="3" y="22" width="26" height="6" rx="1" fill="#f2a93b"/></svg>IUB CORE</a><button class="burger" onclick="this.parentNode.classList.toggle('open')" aria-label="Menu">☰</button><div class="links"><a href="/">Home</a><a href="/dome/">Explore 3D</a><a href="/parts/">Parts</a><a href="/manual/">Build manual</a><a href="/wiring/">Wiring</a><a href="/software/">Software</a><a href="/checks/" class=on>Checks</a><a href="/feasibility/">Feasibility</a><a href="/drawings/">Drawings</a><a href="/downloads/">Downloads</a></div></nav><main><div class="doc"><aside class="toc"><b>Contents</b><div class="toc">
+</head><body><nav class="site"><a class="logo" href="/"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><path d="M4 22a12 12 0 0 1 24 0z" fill="#e8ecf5"/><rect x="14" y="9" width="4" height="13" fill="#0b1020"/><rect x="3" y="22" width="26" height="6" rx="1" fill="#f2a93b"/></svg>IUB CORE</a><button class="burger" onclick="this.parentNode.classList.toggle('open')" aria-label="Menu">☰</button><div class="links"><a href="/">Home</a><a href="/dome/">Explore 3D</a><a href="/parts/">Parts</a><a href="/manual/">Manual</a><a href="/wiring/">Wiring</a><a href="/software/">Software</a><a href="/checks/" class=on>Checks</a><a href="/feasibility/">Design review</a><a href="/drawings/">Drawings</a><a href="/downloads/">Documents</a></div></nav><main><div class="doc"><aside class="toc"><b>Contents</b><div class="toc">
 <ul>
 <li><a href="#1-clearances-through-every-motion">1. Clearances through every motion</a><ul>
 <li><a href="#the-closest-planned-gaps-measured-in-the-model">The closest planned gaps (measured in the model)</a></li>
@@ -13,10 +13,10 @@
 <li><a href="#4-batteries">4. Batteries</a></li>
 <li><a href="#5-shutter-attachments">5. Shutter attachments</a></li>
 <li><a href="#6-control-logic-in-the-simulator">6. Control logic in the simulator</a></li>
-<li><a href="#still-to-prove-on-real-parts">Still to prove on real parts</a></li>
+<li><a href="#to-prove-on-real-parts">To prove on real parts</a></li>
 </ul>
 </div>
-</aside><article><h1>Engineering checks (revision C, 28 Dec 2026)</h1><p>This page records how each part was checked against the parts it touches, drives, powers or protects. It covers sizes, angles, clearances, loads, power, heat and control logic. Everything here comes from the 3D model, from calculations run on that model, or from the control code running in the simulator. None of it has been tested on built parts yet; <em>Still to prove on real parts</em> at the end lists what must be.</p>
+</aside><article><h1>Engineering checks</h1><p>Each part of the dome is checked here against the parts it touches, drives, powers or protects: sizes, angles, clearances, loads, power, heat and control logic. The results come from the 3D model, from calculations on that model, and from the control code running in the simulator. <em>To prove on real parts</em> at the end lists what must still be shown on built parts.</p>
 <h2 id="1-clearances-through-every-motion">1. Clearances through every motion</h2>
 <table>
 <thead>
@@ -38,7 +38,7 @@
 <td>No contact other than the intended ones (rollers on the ring, sprockets in the ring chain, brush on the cladding). Closest: hold-down clips 3.3 mm from the curb (by design)</td>
 </tr>
 <tr>
-<td>Telescope (EdgeHD 14 on the EQ8-R Pro): tube, camera train, mount and counterweights against the pier, the wall and everything on the dome, including the new dome foam</td>
+<td>Telescope (EdgeHD 14 on the EQ8-R Pro): tube, camera train, mount and counterweights against the pier, the wall and everything on the dome, including the dome insulation</td>
 <td>every pointing above the horizon on a 30° grid in declination and hour angle</td>
 <td>No contact. Closest: 133 mm, the tube's front cell to the shutter chain channel at 7° elevation</td>
 </tr>
@@ -82,7 +82,7 @@
 <tr>
 <td>Lower arm and the dome ribs</td>
 <td>12.2 mm</td>
-<td>fully open (rib legs now turned away from the slit)</td>
+<td>fully open (rib legs turned away from the slit)</td>
 </tr>
 <tr>
 <td>Upper cross shaft and the shutter gearbox</td>
@@ -189,7 +189,7 @@
 <td>Three drives</td>
 <td>24 V supply, K1, fuses</td>
 <td>one unit dead: two units at the clutch limit, about 2 × 3 A</td>
-<td>supply raised to 240 W (10 A), K1 to 16 A, a 5 A fuse per driver</td>
+<td>240 W (10 A) supply, 16 A K1, a 5 A fuse per driver</td>
 </tr>
 <tr>
 <td>Insulation</td>
@@ -231,7 +231,7 @@
 <td>Remote E-stop</td>
 <td>K1</td>
 <td>NC in series with the box E-stop: a cut cable stops the dome</td>
-<td>E-02 rev C</td>
+<td>schematic E-02</td>
 </tr>
 <tr>
 <td>E-stops</td>
@@ -252,10 +252,22 @@
 <td>tested</td>
 </tr>
 <tr>
+<td>Index strips (8, 16, 24, 32 mm)</td>
+<td>hall sensor, encoder</td>
+<td>strips must differ in length by more than the measurement error</td>
+<td>lengths 0.4° apart, identified within ±0.19°; drift corrected at each pass</td>
+</tr>
+<tr>
 <td>Firmware pin map</td>
 <td>boards WB-1 and DB-1</td>
 <td>each GPIO matches the board's net</td>
 <td>taken from the board netlists; both firmware projects compile</td>
+</tr>
+<tr>
+<td>Telescope geometry</td>
+<td>slaving</td>
+<td>the axes cross 238 mm north of the dome centre and the tube sits 416 mm from them</td>
+<td>slit azimuth computed from the real geometry; beam 100 % clear while slaved in the simulator</td>
 </tr>
 <tr>
 <td>Ring encoder (600 PPR)</td>
@@ -334,6 +346,7 @@
 </tbody>
 </table>
 <h2 id="5-shutter-attachments">5. Shutter attachments</h2>
+<p>Each drive arm clamps its chain with a saddle on three attachment links. A clamp on a single link with two bolts would see 2 609 N on its worst bolt at stall, a safety factor of only 2.6.</p>
 <table>
 <thead>
 <tr>
@@ -345,13 +358,7 @@
 </thead>
 <tbody>
 <tr>
-<td>One link (rev B)</td>
-<td>2 × M5</td>
-<td>2 609 N</td>
-<td>2.6</td>
-</tr>
-<tr>
-<td>Three links (rev C)</td>
+<td>Three-link saddle</td>
 <td>6 × M5</td>
 <td>725 N</td>
 <td><strong>9.4</strong></td>
@@ -359,12 +366,12 @@
 </tbody>
 </table>
 <h2 id="6-control-logic-in-the-simulator">6. Control logic in the simulator</h2>
-<p>The same control code that runs on the boards passes 32 of 32 checks in 11 scenarios. They cover rain, a lost link, a low battery, both E-stops, the key switch, a dead drive, encoder slip, a dead wall board and a jammed dome. Details are on <a href="/software/">Software</a>.</p>
-<h2 id="still-to-prove-on-real-parts">Still to prove on real parts</h2>
+<p>The same control code that runs on the boards passes 48 of 48 checks in 12 scenarios. They cover rain, a lost link, a low battery, the E-stops, the key switch, a dead drive, encoder slip, a dead wall board, a jammed dome, and a dome as built: finding true azimuth from the index strips, training, the north correction, park learning, a chain jump and a power cut. Details are on <a href="/software/">Software</a>.</p>
+<h2 id="to-prove-on-real-parts">To prove on real parts</h2>
 <ol>
 <li>A full-size mock-up of one shutter side: both chain tensions, the flange bearing seal in a hose test, and the 3-link saddles over a full cycle by hand.</li>
 <li>The slip clutches: set each to 9.7 N·m on a torque wrench, then lock one drive and check that the other two turn the dome.</li>
 <li>The heat model is a lumped estimate. Log inside and outside temperatures for a week after building, and set the fan thermostat from them.</li>
 <li>The firmware on the boards, with the chains off, through commissioning tests 1–8 in the build manual.</li>
-<li>A structural engineer to confirm the roof slab, the anchors and the storm restraints, as before.</li>
-</ol></article></div></main><footer class="site">IUB CORE — a 2.3 m rotating dome observatory for CASSA, Independent University, Bangladesh. Design by Md. Shahadat Hossain Shahal. Loads and sizes here are engineering estimates; have a qualified structural engineer check the design before it is built.</footer></body></html>
+<li>A structural engineer to confirm the roof slab, the anchors and the storm restraints.</li>
+</ol></article></div></main><footer class="site">IUB CORE — a 2.3 m rotating dome observatory for CASSA, Independent University, Bangladesh. Design by Md. Shahadat Hossain Shahal. Loads and sizes here are engineering estimates; have a qualified structural engineer check the design before it is built.</footer><script src="/pdfview.js" defer></script></body></html>
